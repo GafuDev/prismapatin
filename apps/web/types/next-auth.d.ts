@@ -1,0 +1,26 @@
+import { DefaultSession } from "next-auth";
+import { Role } from "@repo/types";
+
+declare module "next-auth" {
+  interface Session {
+    user: DefaultSession["user"] & {
+      id: string;
+      role: Role;
+      tenantId: string;
+    };
+  }
+
+  interface User {
+    id: string;
+    role: Role;
+    tenantId: string;
+  }
+}
+
+declare module "next-auth/jwt" {
+  interface JWT {
+    id?: string;
+    role?: Role;
+    tenantId?: string;
+  }
+}

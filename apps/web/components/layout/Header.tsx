@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { useSession } from "next-auth/react";
 import Link from "next/link";
 
 const navLinks = [
@@ -13,6 +14,7 @@ const navLinks = [
 ];
 
 export default function Header() {
+  const { status } = useSession();
   const [isOpen, setIsOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
 
@@ -21,7 +23,7 @@ export default function Header() {
   }, []);
 
   if (!mounted) {
-    return null; // O un placeholder de la misma altura para evitar saltos visuales
+    return null;
   }
 
   return (
@@ -32,7 +34,7 @@ export default function Header() {
           <div className="w-10 h-10 bg-primary rounded-full flex items-center justify-center text-white font-bold text-xl">
             P
           </div>
-          <span className="font-bold text-main-black tracking-tight text-xl">PRISMA</span>
+          <span className="font-bold text-main-black tracking-tight text-xl uppercase">Prisma</span>
         </Link>
 
         {/* Desktop Menu */}
@@ -51,12 +53,21 @@ export default function Header() {
 
         {/* Action Button */}
         <div className="hidden md:block">
-          <Link
-            href="/join"
-            className="bg-primary text-white px-6 py-2.5 rounded-full font-semibold hover:opacity-90 transition-all transform hover:-translate-y-0.5 shadow-md shadow-primary/20"
-          >
-            Únete Ahora
-          </Link>
+          {status === "authenticated" ? (
+            <Link
+              href="/dashboard"
+              className="bg-primary text-white px-6 py-2.5 rounded-full font-semibold hover:opacity-90 transition-all transform hover:-translate-y-0.5 shadow-md shadow-primary/20"
+            >
+              Panel
+            </Link>
+          ) : (
+            <Link
+              href="/api/auth/signin"
+              className="bg-primary text-white px-6 py-2.5 rounded-full font-semibold hover:opacity-90 transition-all transform hover:-translate-y-0.5 shadow-md shadow-primary/20"
+            >
+              Entrar
+            </Link>
+          )}
         </div>
 
         {/* Mobile Toggle */}
@@ -94,13 +105,23 @@ export default function Header() {
               {link.name}
             </Link>
           ))}
-          <Link
-            href="/join"
-            className="bg-primary text-white px-6 py-3 rounded-xl font-bold text-center mt-2"
-            onClick={() => setIsOpen(false)}
-          >
-            Únete Ahora
-          </Link>
+          {status === "authenticated" ? (
+            <Link
+              href="/dashboard"
+              className="bg-primary text-white px-6 py-3 rounded-xl font-bold text-center mt-2"
+              onClick={() => setIsOpen(false)}
+            >
+              Panel de Control
+            </Link>
+          ) : (
+            <Link
+              href="/api/auth/signin"
+              className="bg-primary text-white px-6 py-3 rounded-xl font-bold text-center mt-2"
+              onClick={() => setIsOpen(false)}
+            >
+              Entrar
+            </Link>
+          )}
         </div>
       )}
     </header>

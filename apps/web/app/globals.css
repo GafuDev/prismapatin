@@ -12,12 +12,12 @@
   --surface: #ffffff;
   --text: #0f172a;
   --muted: #64748b;
-  --primary: #60a5fa;
+  --primary: #f472b6;
   --secondary: #a78bfa;
-  --accent: #f472b6;
-  --accent-soft: #fce7f3;
+  --accent: #60a5fa;
+  --accent-soft: #fdf2f8;
   --surface-soft: rgba(255, 255, 255, 0.88);
-  --panel-shadow: 0 24px 64px rgba(15, 23, 42, 0.08);
+  --panel-shadow: 0 24px 64px rgba(15, 23, 42, 0.04);
   --radius: 32px;
   --radius-soft: 24px;
   --max-width: 1220px;
@@ -192,35 +192,36 @@ a.button {
   align-items: center;
   justify-content: center;
   min-height: 52px;
-  padding: 0 24px;
+  padding: 0 32px;
   border-radius: 999px;
   border: 1px solid transparent;
-  font-weight: 600;
+  font-weight: 700;
   font-size: 1rem;
   cursor: pointer;
-  transition: transform 0.3s var(--transition), box-shadow 0.3s var(--transition), background 0.3s var(--transition);
-  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.1);
+  transition: all 0.3s var(--transition);
+  box-shadow: 0 10px 25px -5px rgba(244, 114, 182, 0.2);
 }
 
 .button:hover,
 .button:focus-visible {
-  transform: translateY(-3px);
-  box-shadow: 0 20px 48px rgba(15, 23, 42, 0.16);
+  transform: translateY(-2px);
+  box-shadow: 0 20px 40px -10px rgba(244, 114, 182, 0.4);
 }
 
 .button:active {
-  transform: translateY(-1px);
+  transform: translateY(0);
 }
 
 .button.primary {
   color: #fff;
   background: linear-gradient(135deg, var(--primary), var(--secondary));
+  border: none;
 }
 
 .button.secondary {
   color: var(--text);
   background: var(--surface);
-  border-color: rgba(15, 23, 42, 0.08);
+  border: 1px solid rgba(15, 23, 42, 0.08);
 }
 
 .hero-metrics {

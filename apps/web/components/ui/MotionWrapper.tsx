@@ -8,13 +8,15 @@ interface MotionWrapperProps {
   delay?: number;
   direction?: "up" | "down" | "left" | "right";
   duration?: number;
+  className?: string;
 }
 
 export default function MotionWrapper({ 
   children, 
   delay = 0, 
   direction = "up", 
-  duration = 0.6 
+  duration = 0.6,
+  className = ""
 }: MotionWrapperProps) {
   const directions = {
     up: { y: 20 },
@@ -25,6 +27,7 @@ export default function MotionWrapper({
 
   return (
     <motion.div
+      className={className}
       initial={{ 
         opacity: 0, 
         ...directions[direction] 

@@ -3,12 +3,12 @@ import PageHero from "../../../components/layout/PageHero";
 
 export default function GaleriaPage() {
   const items = [
-    { title: "Gala de Invierno 2024", category: "Eventos", span: "md:col-span-2 md:row-span-2", color: "from-blue-400 to-purple-500" },
-    { title: "Entrenamiento Matutino", category: "Clases", color: "from-pink-400 to-orange-400" },
-    { title: "Competencia Nacional", category: "Torneos", color: "from-indigo-500 to-blue-600" },
-    { title: "Práctica de Saltos", category: "Técnica", color: "from-emerald-400 to-teal-500" },
-    { title: "Nuestras Patinadoras", category: "Comunidad", color: "from-rose-400 to-pink-500" },
-    { title: "Show de Fin de Año", category: "Eventos", span: "md:col-span-2", color: "from-amber-400 to-orange-500" },
+    { title: "Gala de Invierno 2024", category: "Eventos", span: "md:col-span-2 md:row-span-2", color: "from-primary to-secondary" },
+    { title: "Entrenamiento Matutino", category: "Clases", color: "from-secondary to-accent" },
+    { title: "Competencia Nacional", category: "Torneos", color: "from-accent to-primary" },
+    { title: "Práctica de Saltos", category: "Técnica", color: "from-pink-300 to-primary" },
+    { title: "Nuestras Patinadoras", category: "Comunidad", color: "from-purple-300 to-secondary" },
+    { title: "Show de Fin de Año", category: "Eventos", span: "md:col-span-2", color: "from-primary to-pink-500" },
   ];
 
   return (

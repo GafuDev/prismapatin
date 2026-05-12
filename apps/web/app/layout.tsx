@@ -27,16 +27,20 @@ export const metadata: Metadata = {
   }
 };
 
+import SessionProvider from "../components/providers/SessionProvider";
+
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   try {
     return (
       <html lang="es">
         <body className="bg-background">
-          <Header />
-          <main className="pt-32 min-h-screen">
-            {children}
-          </main>
-          <Footer />
+          <SessionProvider>
+            <Header />
+            <main className="pt-32 min-h-screen">
+              {children}
+            </main>
+            <Footer />
+          </SessionProvider>
         </body>
       </html>
     );

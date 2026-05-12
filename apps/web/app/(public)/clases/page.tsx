@@ -9,14 +9,14 @@ export default function ClasesPage() {
       desc: "Para quienes dan sus primeros pasos sobre ruedas. Foco en equilibrio y confianza.",
       price: "$35.000",
       features: ["2 clases semanales", "Préstamo de patines", "Evaluación mensual"],
-      color: "bg-blue-50 text-blue-600 border-blue-100",
+      color: "bg-pink-50 text-primary border-pink-100",
     },
     {
       title: "Intermedio",
       desc: "Desarrollo de técnica, giros básicos y primeras coreografías artísticas.",
       price: "$45.000",
       features: ["3 clases semanales", "Técnica de saltos", "Coreografía base"],
-      color: "bg-purple-50 text-purple-600 border-purple-100",
+      color: "bg-purple-50 text-secondary border-purple-100",
       highlight: true,
     },
     {
@@ -24,7 +24,7 @@ export default function ClasesPage() {
       desc: "Preparación para alta competencia y perfeccionamiento de elementos complejos.",
       price: "$60.000",
       features: ["Clases diarias", "Preparación física", "Seguimiento personalizado"],
-      color: "bg-pink-50 text-pink-600 border-pink-100",
+      color: "bg-blue-50 text-accent border-blue-100",
     },
   ];
 

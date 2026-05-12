@@ -1,343 +1,353 @@
-# 🧠 CODEX / ANTIGRAVITY PROMPT — FRONTEND EXPANSION (PRODUCTION READY)
+# 🏁 ROADMAP MAESTRO — PRISMA PATÍN (PRODUCTION READY)
 
-## CONTEXTO
+## 🎯 OBJETIVO GENERAL
 
-Proyecto Next.js multi-tenant ya operativo con sistema "Glide UI".
-
-Stack:
-
-* Next.js App Router
-* TypeScript estricto
-* Prisma + Auth ya implementado
-* Seguridad base activa (CSP, CORS, rate limit, validación)
-
-Objetivo:
-Expandir frontend sin generar deuda técnica.
+Construir una plataforma real para gestión de club + experiencia emocional (progreso + reconocimiento), con seguridad, escalabilidad y mantenimiento sostenible.
 
 ---
 
-# 🚨 REGLAS CRÍTICAS
+# 🧱 PRINCIPIOS BASE (NO NEGOCIABLES)
 
-* NO romper funcionalidades existentes
+* 1 responsabilidad por componente
 * NO duplicar lógica
 * NO usar any
-* NO usar dangerouslySetInnerHTML
-* Máx 300 líneas por archivo
-* 1 responsabilidad por componente
-* Server Components por defecto
-* Cliente solo donde sea necesario
-* Código tipado con @repo/types
-* Manejo de errores obligatorio
-* Logging obligatorio (sin console.log)
+* Validación en frontend y backend
+* Seguridad desde el inicio (no al final)
+* Simplicidad > complejidad
+* UX emocional > features innecesarias
 
 ---
 
-# 🎯 FASE 1 — FOOTER INDUSTRIAL
+# 🟢 FASE 0 — BASE ESTABLE (YA COMPLETADA)
+
+✔ Sistema UI (Glide)
+✔ Home + rutas
+✔ Footer + diseño consistente
+✔ SEO + GEO
+✔ Motion UI
+✔ Docker + build
+
+---
+
+# 🟡 FASE 1 — HARDENING CONTINUO (PARALELO)
 
 ## Objetivo
 
-Crear Footer global robusto, reutilizable y consistente.
+Evitar fallos estructurales desde el inicio.
 
-## Archivos
+## Incluye
 
-* /apps/web/components/layout/Footer.tsx
-* /apps/web/app/layout.tsx
+* logging básico activo
+* validación inputs (Zod)
+* control multi-tenant en queries
+* rate limit en login + endpoints críticos
+* sanitización XSS
+* cookies seguras
 
-## Requisitos
+## Resultado
 
-### UI
-
-* 4 columnas:
-
-  1. Marca + propuesta
-  2. Navegación
-  3. Legal
-  4. Redes + newsletter
-
-* Estética:
-
-  * fondo oscuro (slate-950 o gradiente)
-  * hover con #F472B6
-  * tipografía consistente
-
-### Arquitectura
-
-* links centralizados en constante
-* componente desacoplado
-
-### Seguridad
-
-* enlaces externos:
-  rel="noopener noreferrer"
-
-### Logging
-
-* errores de render (si existen)
+Base segura desde el inicio (no parcheada después)
 
 ---
 
-## Validación
-
-* visible en todas las páginas
-* responsive
-* sin romper layout
-
----
-
-## Done
-
-Footer consistente, reutilizable, limpio
-
----
-
-# 🏗️ FASE 2 — RUTAS BASE (ANTI-404)
+# 🏗️ FASE 2 — DASHBOARD CORE
 
 ## Objetivo
 
-Eliminar errores de navegación y preparar SEO.
+Construir núcleo operativo del sistema
 
-## Rutas
+## Features
 
-* /nosotros
-* /clases
-* /blog
-* /galeria
-* /contacto
+* Sidebar persistente (Glide UI)
+* Secciones:
 
-## Requisitos
-
-### Estructura
-
-Cada página:
-
-* Hero (título + breadcrumb)
-* Placeholder elegante
-
-### UX
-
-* consistente con Home
-* jerarquía clara
-
-### RSC
-
-* Server Components por defecto
-
----
-
-## Validación
-
-* rutas accesibles
-* sin errores de navegación
-
----
-
-## Done
-
-Router limpio, sin 404
-
----
-
-# 🎨 FASE 3 — CONTENIDO VISUAL
-
-## Objetivo
-
-Dar valor real a cada página.
-
----
-
-## /nosotros
-
-* historia
-* misión
-* layout imagen/texto
-
-## /clases
-
-* cards por nivel
-* precios y horarios
-
-## /galeria
-
-* grid optimizado (next/image)
-* lightbox simple
-
-## /contacto
-
-* formulario validado (Zod)
-* server actions
-* mapa placeholder
-
----
+  * Resumen
+  * Miembros
+  * Progreso
+  * Configuración
 
 ## Seguridad
 
-* sanitización inputs
-* validación estricta
+* rutas protegidas
+* roles:
+  ADMIN / COACH / USER
+
+## Performance
+
+* render rápido
+* sin carga innecesaria
 
 ---
 
+# 👥 FASE 3 — MEMBERS (CRUD REAL)
+
+## Objetivo
+
+Gestión completa de patinadoras
+
+## Features
+
+* listado con filtros
+* ficha técnica
+* crear / editar
+
+## Seguridad
+
+* ADMIN/COACH editan
+* USER solo ve
+
 ## Validación
 
-* UX clara
+* Zod + backend obligatorio
+
+## Performance
+
+* paginación
+* evitar listas grandes sin control
+
+---
+
+# 🎨 FASE 4 — PROGRESS SYSTEM (CORE DIFERENCIAL)
+
+## Objetivo
+
+Visualizar progreso de forma clara y motivadora
+
+## Features
+
+* skills por nivel
+* checklist simple
+* progreso visual (barras)
+
+## UX
+
+* entendible en <5 segundos
 * sin sobrecarga
 
----
+## Seguridad
 
-## Done
-
-páginas funcionales y útiles
+* datos aislados por usuario/tenant
 
 ---
 
-# 🔍 FASE 4 — SEO + GEO
+# 🏅 FASE 5 — GAMIFICACIÓN LIGERA (CLAVE)
 
 ## Objetivo
 
-Optimización profesional para buscadores.
+Motivar sin complejidad técnica
+
+## Filosofía
+
+Sistema emocional, NO sistema de puntos
 
 ---
 
-## Implementar
+## Elementos
 
-### Metadata API
+### 🏅 Badges
 
-* title
-* description
-* openGraph
+* logros simples (primer salto, constancia)
 
-### Archivos
+### 🏆 Trofeos
 
-* sitemap.ts
-* robots.txt
-* manifest.json
+* hitos importantes
 
-### GEO
+### 🎖️ Títulos
 
-* lang="es"
-* region CL
+* identidad emocional ("La Elegante", "La Valiente")
 
----
+### 🖼️ Marcos
 
-## Validación
-
-* metadatos correctos
-* rutas indexables
+* decoración de perfil
 
 ---
 
-## Done
+## Implementación (simple)
 
-SEO técnico completo
+Tablas:
 
----
-
-# 🧊 FASE 5 — MOTION GLIDE
-
-## Objetivo
-
-Refinar experiencia visual.
+* Badge / UserBadge
+* Title / UserTitle
+* Frame / UserFrame
 
 ---
 
-## Reglas
+## Lógica
 
-* animaciones sutiles:
-
-  * fade
-  * slide
-* opcional framer-motion
+* asignación manual (coach)
+* NO automatización compleja
 
 ---
 
 ## UX
 
-* fluido
-* sin exageración
+* perfil visual atractivo
+* feedback emocional inmediato
 
 ---
 
-## Validación
+# 🧊 FASE 6 — EXPERIENCIA VISUAL (GLIDE PRO)
 
-* sin impacto performance
+## Objetivo
 
----
+Convertir la UI en experiencia premium
 
-## Done
+## Incluye
 
-UI viva pero elegante con Motion Glide (Framer Motion) ✅
+* Hero animado (patín + curva)
+* microinteracciones
+* motion suave
 
----
+## Regla
 
-# 🛡️ FASE 6 — HARDENING FINAL
-
-## Seguridad obligatoria
-
-✔ CSP estricta
-✔ XSS bloqueado
-✔ CORS restrictivo
-✔ Rate limit en endpoints
-✔ cookies seguras
+sutil > espectacular
 
 ---
 
-## Logging
+# 🛡️ FASE 7 — HARDENING AVANZADO
 
-Debe registrar:
+## Objetivo
 
-* errores reales
-* intentos fallidos
-* eventos críticos
+Nivel producción real
 
----
+## Seguridad
 
-## Principio mínimo privilegio
+* CSP estricta (con control real)
+* headers completos
+* protección XSS
+* rate limit global
+* validación completa
 
-* UI no expone acciones indebidas
+## Auth
 
----
+* cookies seguras
+* control sesiones
 
-## Validación
+## Multi-tenant
 
-* sin warnings críticos
-* sin console.log
-
----
-
-## Done
-
-frontend seguro
+* validación en TODAS las queries
 
 ---
 
-# 📘 FASE 7 — README
+# 📊 FASE 8 — OBSERVABILIDAD REAL
 
-Actualizar README.md con:
+## Objetivo
 
-* arquitectura actual
-* rutas creadas
-* decisiones técnicas
-* cómo ejecutar
-* seguridad aplicada
+Poder detectar y reaccionar a problemas
+
+## Incluye
+
+* logs estructurados
+* errores frontend
+* errores backend
+* correlationId
+
+## Futuro
+
+* integración con sistema externo (opcional)
+
+---
+
+# 🧪 FASE 9 — TESTING (CRÍTICO)
+
+## Objetivo
+
+Evitar regresiones
+
+## Tipos
+
+* unit tests (utils, hooks)
+* API tests
+* auth tests
+
+## Regla
+
+NO avanzar con tests fallando
+
+---
+
+# 🚀 FASE 10 — CI/CD + DEVOPS
+
+## Objetivo
+
+Automatización y estabilidad
+
+## Pipeline
+
+1. install
+2. lint
+3. typecheck
+4. test
+5. build
+
+## Infra
+
+* Docker optimizado
+* multi-stage build
+* entorno staging (ideal)
+
+---
+
+# 📈 FASE 11 — PERFORMANCE & ACCESIBILIDAD
+
+## Objetivo
+
+Nivel profesional real
+
+## Performance
+
+* LCP < 2.5s
+* lazy loading
+* optimización imágenes
+
+## Accesibilidad
+
+* navegación teclado
+* aria-labels
+* contraste WCAG
 
 ---
 
 # 🧪 VALIDACIÓN FINAL
 
-NO finalizar hasta que:
-
-* docker levanta sin errores
-* todas las rutas funcionan
-* UI consistente
-* seguridad activa
-* logs funcionando
-* sin errores consola
+✔ Multi-tenant seguro
+✔ Sin errores UI
+✔ Logs funcionando
+✔ Seguridad activa
+✔ Performance OK
+✔ UX clara
 
 ---
 
-# 🧠 COMPORTAMIENTO
+# 🧭 RESULTADO FINAL
 
-Actuar como:
-Senior Engineer + Auditor de Seguridad
+Sistema:
 
-No generar código innecesario.
-Priorizar claridad, seguridad y mantenibilidad.
+✔ usable por club real
+✔ motivador para niñas
+✔ seguro
+✔ mantenible
+✔ escalable
+
+---
+
+# ⚠️ REGLA FINAL
+
+Si algo:
+
+* agrega complejidad innecesaria → DESCARTAR
+* mejora claridad / seguridad → IMPLEMENTAR
+
+---
+
+# 🧠 FILOSOFÍA DEL PRODUCTO
+
+No estás construyendo solo software.
+
+Estás construyendo:
+
+👉 motivación
+👉 disciplina
+👉 identidad
+
+para cada patinadora.

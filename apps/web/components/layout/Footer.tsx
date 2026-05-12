@@ -7,12 +7,12 @@ import NewsletterForm from "../ui/NewsletterForm";
 export default function Footer() {
   try {
     return (
-      <footer className="bg-slate-950 text-white pt-20 pb-10 px-6 md:px-12 border-t border-white/5">
+      <footer className="bg-gradient-to-br from-[#0F172A] via-[#1E1B2E] to-[#2A1F3D] text-white pt-20 pb-10 px-6 md:px-12 border-t border-white/10">
         <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 lg:gap-8">
           {/* Columna 1: Marca + Propuesta */}
           <div className="space-y-6">
             <Link href="/" className="flex items-center gap-2 group">
-              <div className="w-10 h-10 bg-primary rounded-full flex items-center justify-center text-white font-bold text-xl group-hover:scale-110 transition-transform">
+              <div className="w-10 h-10 bg-primary rounded-full flex items-center justify-center text-white font-bold text-xl group-hover:scale-110 transition-transform shadow-lg shadow-primary/20">
                 P
               </div>
               <span className="font-bold text-white tracking-tight text-xl uppercase">PRISMA</span>
@@ -70,7 +70,7 @@ export default function Footer() {
                     href={item.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="w-10 h-10 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-slate-400 hover:bg-primary hover:text-white hover:border-primary transition-all group"
+                    className="w-10 h-10 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-slate-400 hover:bg-primary hover:text-white hover:border-primary transition-all group shadow-sm"
                     aria-label={item.name}
                   >
                     <span className="text-xs font-bold group-hover:scale-110 transition-transform">
