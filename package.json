@@ -1,0 +1,36 @@
+{
+  "name": "patinaje-app",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "overrides": {},
+  "scripts": {
+    "postinstall": "echo skipping prisma generate",
+    "backup:db": "powershell -ExecutionPolicy Bypass -File scripts/backup-db.ps1",
+    "build": "npm run build --workspaces",
+    "db:generate": "npm run generate -w @repo/db",
+    "db:deploy": "npm run deploy -w @repo/db",
+    "db:migrate": "npm run migrate -w @repo/db",
+    "dev": "npm run dev -w @repo/web",
+    "format": "prettier --write .",
+    "lint": "eslint .",
+    "start": "npm run start -w @repo/web",
+    "typecheck": "npm run typecheck --workspaces"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.18.0",
+    "@next/eslint-plugin-next": "^15.1.4",
+    "@types/node": "^22.10.7",
+    "eslint": "^9.18.0",
+    "eslint-config-prettier": "^10.0.1",
+    "prettier": "^3.4.2",
+    "typescript": "^5.7.3",
+    "typescript-eslint": "^8.20.0"
+  },
+  "dependencies": {
+    "@prisma/config": "^7.8.0",
+    "dotenv": "^17.4.2"
+  }
+}
