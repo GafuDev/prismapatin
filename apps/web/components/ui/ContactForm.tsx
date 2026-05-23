@@ -16,7 +16,8 @@ export default function ContactForm() {
         </div>
         <h3 className="font-black text-2xl mb-2">¡Mensaje recibido!</h3>
         <p className="font-medium opacity-80">Te contactaremos muy pronto para que comiences a brillar sobre ruedas.</p>
-        <button 
+        <button
+          type="button"
           onClick={() => window.location.reload()}
           className="mt-8 text-xs font-black uppercase tracking-widest bg-white px-6 py-3 rounded-xl shadow-sm hover:scale-105 transition-all"
         >

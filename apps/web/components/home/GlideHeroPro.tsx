@@ -11,33 +11,50 @@
 
 import { motion } from "framer-motion";
 import Link from "next/link";
-import { useMemo } from "react";
+import { Star, Sparkles } from "lucide-react";
+
+const BADGE_GRADIENTS = [
+  "from-pink-100 to-purple-100",
+  "from-pink-200 to-purple-200",
+  "from-pink-300 to-purple-300",
+  "from-pink-400 to-purple-400",
+];
+
+const PARTICLES = [
+  { id: 0, delay: 0, x: 12, y: 10 },
+  { id: 1, delay: 0.4, x: 30, y: 18 },
+  { id: 2, delay: 0.8, x: 55, y: 26 },
+  { id: 3, delay: 1.2, x: 75, y: 15 },
+  { id: 4, delay: 1.6, x: 22, y: 42 },
+  { id: 5, delay: 2.0, x: 40, y: 50 },
+  { id: 6, delay: 2.4, x: 62, y: 38 },
+  { id: 7, delay: 2.8, x: 85, y: 48 },
+  { id: 8, delay: 3.2, x: 15, y: 55 },
+  { id: 9, delay: 3.6, x: 45, y: 60 },
+  { id: 10, delay: 4.0, x: 68, y: 52 },
+  { id: 11, delay: 4.4, x: 90, y: 30 },
+  { id: 12, delay: 4.8, x: 28, y: 26 },
+  { id: 13, delay: 5.2, x: 52, y: 14 },
+  { id: 14, delay: 5.6, x: 72, y: 8 },
+];
 
 export default function GlideHeroPro() {
-  // Generación de partículas ligera (memoizada)
-  const particles = useMemo(() => {
-    return Array.from({ length: 15 }).map((_, i) => ({
-      id: i,
-      delay: i * 0.4,
-      x: Math.random() * 100,
-      y: Math.random() * 60,
-    }));
-  }, []);
+  const particles = PARTICLES;
 
   return (
     <section className="relative overflow-hidden pt-20 pb-32 px-6 md:px-12 rounded-[3rem] bg-white shadow-sm border border-pink-50">
       {/* Fondo Ambiente */}
-      <div className="absolute inset-0 bg-gradient-to-br from-pink-50 via-white to-purple-50 opacity-60" />
-      
+      <div className="absolute inset-0 bg-gradient-to-br from-pink-50 via-white to-purple-50 opacity-60 pointer-events-none" />
+
       {/* Círculos de luz suaves */}
-      <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-primary/5 rounded-full blur-[120px] -z-10 animate-pulse" />
-      <div className="absolute bottom-0 left-0 w-[400px] h-[400px] bg-secondary/5 rounded-full blur-[100px] -z-10" />
+      <div className="absolute top-0 right-0 w-125 h-125 bg-primary/5 rounded-full blur-[120px] -z-10 animate-pulse pointer-events-none" />
+      <div className="absolute bottom-0 left-0 w-100 h-100 bg-secondary/5 rounded-full blur-[100px] -z-10 pointer-events-none" />
 
       {/* CONTENIDO PRINCIPAL */}
       <div className="relative z-10 max-w-7xl mx-auto grid lg:grid-cols-2 gap-16 items-center">
-        <motion.div 
+        <motion.div
           className="space-y-8 text-left"
-          initial={{ opacity: 0, x: -30 }}
+          initial={false}
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 0.8, ease: "easeOut" }}
         >
@@ -58,7 +75,8 @@ export default function GlideHeroPro() {
           </h1>
 
           <p className="text-main-gray text-lg md:text-xl max-w-lg leading-relaxed font-medium">
-            En Prisma Patín formamos más que patinadoras, formamos sueños sobre ruedas. Técnica, pasión y amistad en cada giro.
+            En Prisma Patín formamos más que patinadoras, formamos sueños sobre ruedas. Técnica,
+            pasión y amistad en cada giro.
           </p>
 
           <div className="flex flex-wrap gap-4 pt-4">
@@ -79,69 +97,86 @@ export default function GlideHeroPro() {
 
           <div className="flex items-center gap-6 pt-6">
             <div className="flex -space-x-3">
-              {[1, 2, 3, 4].map((i) => (
-                <div key={i} className="w-12 h-12 rounded-full border-4 border-white bg-slate-100 overflow-hidden shadow-sm">
-                  <div className={`w-full h-full bg-gradient-to-br from-pink-${i}00 to-purple-${i}00`} />
+              {BADGE_GRADIENTS.map((gradient, index) => (
+                <div
+                  key={index}
+                  className="w-12 h-12 rounded-full border-4 border-white bg-slate-100 overflow-hidden shadow-sm"
+                >
+                  <div
+                    className={`w-full h-full bg-gradient-to-br ${gradient}`}
+                  />
                 </div>
               ))}
             </div>
             <div className="space-y-1">
-              <div className="flex text-primary text-sm">★★★★★</div>
+              <div className="flex gap-1 text-amber-400">
+                {[1, 2, 3, 4, 5].map((i) => (
+                  <Star key={i} className="w-4 h-4 fill-current" />
+                ))}
+              </div>
               <p className="text-main-gray font-bold text-sm">+120 patinadoras activas</p>
             </div>
           </div>
         </motion.div>
 
         {/* ÁREA VISUAL DERECHA (PATINADORA / COMPOSICIÓN) */}
-        <div className="relative aspect-square max-w-xl mx-auto w-full">
+        {/* Agregado overflow-hidden y position relative para evitar desbordes */}
+        <div className="relative aspect-square max-w-xl mx-auto w-full overflow-hidden rounded-[3rem]">
           <motion.div
-            className="absolute inset-0 rounded-full bg-gradient-to-tr from-primary/10 to-secondary/10 border border-white shadow-inner"
-            initial={{ scale: 0.8, opacity: 0 }}
+            className="absolute inset-0 rounded-full bg-gradient-to-tr from-primary/10 to-secondary/10 border border-white shadow-inner pointer-events-none"
+            initial={false}
             animate={{ scale: 1, opacity: 1 }}
             transition={{ duration: 1, delay: 0.2 }}
           />
-          
-          {/* Texto flotante cursivo */}
-          <motion.div 
-            className="absolute right-0 top-1/4 z-20"
-            animate={{ y: [0, -15, 0] }}
-            transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
+
+          {/* Texto flotante cursivo controlado y limitado */}
+          <motion.div
+            className="absolute right-8 top-1/4 z-20 pointer-events-none"
+            animate={{ y: [0, -8, 0] }}
+            transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
           >
-            <span className="text-primary font-serif italic text-3xl md:text-4xl drop-shadow-sm select-none opacity-80">
-              Deslízate<br/>brilla<br/>inspira
+            <span className="text-primary font-serif italic text-3xl md:text-4xl drop-shadow-sm select-none opacity-80 block max-w-[200px] text-right">
+              Deslízate
+              <br />
+              brilla
+              <br />
+              inspira
             </span>
           </motion.div>
 
           {/* Círculo de acento rosa */}
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[85%] h-[85%] bg-primary/5 rounded-full blur-2xl" />
-          
-          {/* Elemento central (Placeholder para imagen de patinadora) */}
-          <div className="absolute inset-12 rounded-full overflow-hidden flex items-center justify-center">
-             <div className="w-full h-full bg-gradient-to-br from-pink-100/50 to-purple-100/50 flex items-center justify-center text-primary/30 font-black text-8xl opacity-40 italic">
-               PRISMA
-             </div>
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[85%] h-[85%] bg-primary/5 rounded-full blur-2xl pointer-events-none" />
+
+          {/* Elemento central */}
+          <div className="absolute inset-12 rounded-full overflow-hidden flex items-center justify-center pointer-events-none">
+            <div className="w-full h-full bg-gradient-to-br from-pink-100/50 to-purple-100/50 flex flex-col items-center justify-center opacity-80 border border-white/50 shadow-inner">
+              <Sparkles className="w-16 h-16 text-primary/40 mb-2" />
+              <span className="font-black text-2xl text-primary/40 tracking-widest uppercase">
+                Prisma
+              </span>
+            </div>
           </div>
 
-          {/* Partículas animadas */}
+          {/* Partículas animadas controladas */}
           {particles.map((p) => (
             <motion.div
               key={p.id}
-              className="absolute w-1.5 h-1.5 rounded-full bg-primary/30"
+              className="absolute w-1.5 h-1.5 rounded-full bg-primary/30 pointer-events-none"
               style={{
                 left: `${p.x}%`,
-                bottom: `${p.y}%`,
+                bottom: `${p.y}%`
               }}
               initial={{ opacity: 0, scale: 0 }}
               animate={{
-                opacity: [0, 0.8, 0],
-                scale: [0, 1.5, 0],
-                y: [0, -40],
+                opacity: [0, 0.6, 0],
+                scale: [0, 1.2, 0],
+                y: [0, -20]
               }}
               transition={{
                 duration: 4,
                 delay: p.delay,
                 repeat: Infinity,
-                ease: "easeOut",
+                ease: "easeOut"
               }}
             />
           ))}
@@ -150,10 +185,11 @@ export default function GlideHeroPro() {
 
       {/* TRAZO CURVO (HIELO) - SVG ANIMADO */}
       <motion.svg
-        className="absolute bottom-0 left-0 w-full h-[200px] pointer-events-none opacity-20"
+        className="absolute bottom-0 left-0 w-full h-50 pointer-events-none opacity-20"
         viewBox="0 0 1200 200"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
+        preserveAspectRatio="none"
       >
         <motion.path
           d="M0 150 C 300 50, 900 250, 1200 100"
@@ -165,7 +201,14 @@ export default function GlideHeroPro() {
           transition={{ duration: 5, ease: "easeInOut", repeat: Infinity, repeatType: "reverse" }}
         />
         <defs>
-          <linearGradient id="glide-gradient" x1="0" y1="0" x2="1200" y2="0" gradientUnits="userSpaceOnUse">
+          <linearGradient
+            id="glide-gradient"
+            x1="0"
+            y1="0"
+            x2="1200"
+            y2="0"
+            gradientUnits="userSpaceOnUse"
+          >
             <stop stopColor="#F472B6" />
             <stop offset="1" stopColor="#A78BFA" />
           </linearGradient>

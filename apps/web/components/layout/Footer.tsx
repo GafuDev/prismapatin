@@ -13,7 +13,6 @@ export default function Footer() {
           <div className="space-y-6">
             <Link href="/" className="flex items-center gap-2 group">
               <div className="w-10 h-10 bg-primary rounded-full flex items-center justify-center text-white font-bold text-xl group-hover:scale-110 transition-transform shadow-lg shadow-primary/20">
-                P
               </div>
               <span className="font-bold text-white tracking-tight text-xl uppercase">PRISMA</span>
             </Link>

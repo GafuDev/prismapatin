@@ -72,6 +72,7 @@ export default function Header() {
 
         {/* Mobile Toggle */}
         <button
+          type="button"
           className="md:hidden text-main-black p-2"
           onClick={() => setIsOpen(!isOpen)}
           aria-label="Toggle menu"

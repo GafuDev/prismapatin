@@ -8,6 +8,14 @@
       "ES2022"
     ],
     "moduleResolution": "Bundler",
+    "baseUrl": ".",
+    "paths": {
+      "@prisma/client": ["../../node_modules/@prisma/client"],
+      "@repo/auth": ["../../packages/auth/src/index.ts"],
+      "@repo/db": ["../../packages/db/src/index.ts"],
+      "@repo/logger": ["../../packages/logger/src/index.ts"],
+      "@repo/types": ["../../packages/types/src/index.ts"]
+    },
     "plugins": [
       {
         "name": "next"

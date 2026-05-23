@@ -1,5 +1,5 @@
-import { DefaultSession } from "next-auth";
-import { Role } from "@repo/types";
+import type { DefaultSession } from "next-auth";
+import type { Role } from "@repo/types";
 
 declare module "next-auth" {
   interface Session {

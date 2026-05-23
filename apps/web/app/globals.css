@@ -6,18 +6,38 @@
   font-weight: 400;
   font-size: 16px;
   line-height: 1.6;
-  background: #f8fafc;
-  color: #0f172a;
-  --bg: #f8fafc;
-  --surface: #ffffff;
-  --text: #0f172a;
-  --muted: #64748b;
-  --primary: #f472b6;
-  --secondary: #a78bfa;
-  --accent: #60a5fa;
-  --accent-soft: #fdf2f8;
+  background: #F8FAFC;
+  color: #0F172A;
+
+  /* Fondos y superficies */
+  --bg: #F8FAFC;
+  /* fondo global claro */
+  --surface: #FFFFFF;
+  /* cards y paneles */
+  --text: #0F172A;
+  /* texto principal oscuro */
+  --muted: #64748B;
+  /* texto secundario gris */
+
+  /* Colores de marca */
+  --accent: #F472B6;
+  /* ROSA — acción / emoción (principal Prisma) */
+  --secondary: #A78BFA;
+  /* VIOLETA — elegancia / transición */
+  --primary: #60A5FA;
+  /* AZUL — soporte / datos */
+
+  /* Aliases Tailwind — mapean a las clases text-primary, bg-primary, etc. */
+  --color-primary: #F472B6;
+  /* en Tailwind usamos primary = rosa (acción) */
+  --color-secondary: #A78BFA;
+  --color-accent: #60A5FA;
+
+  /* Sistema visual */
+  --accent-soft: #FDF2F8;
+  /* rosa muy suave para fondos de cards activas */
   --surface-soft: rgba(255, 255, 255, 0.88);
-  --panel-shadow: 0 24px 64px rgba(15, 23, 42, 0.04);
+  --panel-shadow: 0 4px 24px rgba(15, 23, 42, 0.06);
   --radius: 32px;
   --radius-soft: 24px;
   --max-width: 1220px;
@@ -32,11 +52,16 @@ html {
   scroll-behavior: smooth;
 }
 
+/* Body: fondo claro con gradientes ambientales amplios y muy suaves (5-10% opacidad).
+   Genera la sensación de "Glide", luminoso, profundo pero limpio. */
 body {
   margin: 0;
   min-height: 100vh;
-  background: radial-gradient(circle at top right, rgba(96, 165, 250, 0.12), transparent 32%),
-    radial-gradient(circle at 20% 15%, rgba(167, 139, 250, 0.12), transparent 24%),
+  /* Gradiente base Glide: Rosa en la esquina superior, Violeta suave a la izquierda */
+  background:
+    radial-gradient(80% 80% at 90% 10%, rgba(244, 114, 182, 0.08) 0%, transparent 100%),
+    radial-gradient(70% 70% at 10% 40%, rgba(167, 139, 250, 0.06) 0%, transparent 100%),
+    radial-gradient(100% 100% at 50% 100%, rgba(96, 165, 250, 0.05) 0%, transparent 100%),
     var(--bg);
   color: var(--text);
 }
@@ -198,23 +223,27 @@ a.button {
   font-weight: 700;
   font-size: 1rem;
   cursor: pointer;
-  transition: all 0.3s var(--transition);
-  box-shadow: 0 10px 25px -5px rgba(244, 114, 182, 0.2);
+  /* Transición suave de Glide */
+  transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  box-shadow: 0 4px 14px rgba(244, 114, 182, 0.15);
 }
 
 .button:hover,
 .button:focus-visible {
+  /* Hover lift ligero y brillo */
   transform: translateY(-2px);
-  box-shadow: 0 20px 40px -10px rgba(244, 114, 182, 0.4);
+  box-shadow: 0 10px 24px rgba(244, 114, 182, 0.3), 0 0 12px rgba(167, 139, 250, 0.2);
 }
 
 .button:active {
   transform: translateY(0);
+  box-shadow: 0 2px 8px rgba(244, 114, 182, 0.2);
 }
 
 .button.primary {
   color: #fff;
-  background: linear-gradient(135deg, var(--primary), var(--secondary));
+  /* Gradiente rosa -> violeta Glide */
+  background: linear-gradient(135deg, #F472B6 0%, #A78BFA 100%);
   border: none;
 }
 
@@ -325,19 +354,26 @@ a.button {
 }
 
 .card {
-  background: var(--surface);
-  border-radius: var(--radius-soft);
+  background: #FFFFFF;
+  /* Fondo blanco puro */
+  border-radius: 16px;
+  /* Bordes a 16px exactos */
   padding: 28px;
-  box-shadow: var(--panel-shadow);
-  border: 1px solid rgba(15, 23, 42, 0.05);
-  transition: transform 0.3s var(--transition), box-shadow 0.3s var(--transition), border-color 0.3s var(--transition), background 0.3s var(--transition);
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.03);
+  /* Sombra suave y sutil */
+  border: 1px solid rgba(15, 23, 42, 0.04);
+  /* Transición suave y no brusca para Glide */
+  transition: transform 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+    box-shadow 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+    border-color 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
 }
 
 .card:hover {
-  transform: translateY(-6px);
-  border-color: rgba(96, 165, 250, 0.16);
-  box-shadow: 0 28px 72px rgba(15, 23, 42, 0.12);
-  background: rgba(248, 250, 252, 0.5);
+  /* Hover lift ligero */
+  transform: translateY(-4px);
+  border-color: rgba(244, 114, 182, 0.15);
+  /* Borde reacciona levemente al rosa */
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.06), 0 0 12px rgba(244, 114, 182, 0.05);
 }
 
 .feature-card h3,
@@ -413,9 +449,17 @@ a.button {
   box-shadow: 0 12px 28px rgba(96, 165, 250, 0.28);
 }
 
-.progress-fill.fill-92 { width: 92%; }
-.progress-fill.fill-84 { width: 84%; }
-.progress-fill.fill-78 { width: 78%; }
+.progress-fill.fill-92 {
+  width: 92%;
+}
+
+.progress-fill.fill-84 {
+  width: 84%;
+}
+
+.progress-fill.fill-78 {
+  width: 78%;
+}
 
 .news-grid {
   display: grid;
@@ -504,11 +548,13 @@ a.button {
 }
 
 @keyframes ambientDrift {
+
   0%,
   100% {
     transform: translate(0, 0) scale(1);
     opacity: 0.9;
   }
+
   50% {
     transform: translate(12px, -10px) scale(1.01);
     opacity: 0.95;
@@ -520,6 +566,7 @@ a.button {
     opacity: 0;
     transform: translateY(16px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);
@@ -527,6 +574,7 @@ a.button {
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   *,
   *::before,
   *::after {

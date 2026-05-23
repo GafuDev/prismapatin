@@ -33,7 +33,8 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   try {
     return (
       <html lang="es">
-        <body className="bg-background">
+        {/* body usa el fondo claro del sistema de diseño — nunca oscuro global */}
+        <body className="bg-[#F8FAFC] text-[#0F172A]">
           <SessionProvider>
             <Header />
             <main className="pt-32 min-h-screen">

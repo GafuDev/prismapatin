@@ -6,6 +6,8 @@ import MemberForm from "./MemberForm";
 import MemberDetail from "./MemberDetail";
 import { Trash2, ExternalLink, Search } from "lucide-react";
 import { deleteMember } from "../../app/actions/member-actions";
+// FASE 2: botón de asignación de puntos (Motor 1 — Coach)
+import AssignPointsButton from "../gamification/AssignPointsButton";
 
 interface Member {
   id: string;
@@ -117,6 +119,11 @@ export default function MembersList({ initialMembers }: MembersListProps) {
                       </td>
                       <td className="px-8 py-6 text-right">
                         <div className="flex justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                          {/* Botón de puntos — Motor 1, solo visible al hacer hover */}
+                          <AssignPointsButton
+                            memberId={member.id}
+                            memberName={`${member.firstName} ${member.lastName}`}
+                          />
                           <button 
                             onClick={() => setSelectedMember(member)}
                             className="p-2 rounded-lg bg-slate-50 text-main-gray hover:text-primary transition-colors"

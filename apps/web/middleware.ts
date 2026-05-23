@@ -6,20 +6,39 @@ import { maxBodyBytes } from "./app/lib/limits";
 type RateEntry = { count: number; expiresAt: number };
 
 const rateLimits = new Map<string, RateEntry>();
-const rateLimitMax = 20;
+const rateLimitMax = 50; //cambiar esto en prod a 20
 const rateLimitWindowMs = 60_000;
 
 export async function middleware(request: NextRequest) {
+  const requestId = getRequestId(request);
+  const pathname = request.nextUrl.pathname;
+
+  // 1. EXCEPCIÓN DE AUTH: Vital para evitar el 403 en el login
+  if (pathname.startsWith("/api/auth")) {
+    return withSecurityHeaders(NextResponse.next(), request, requestId);
+  }
+
   try {
-    const requestId = getRequestId(request);
+    // 2. CORS Guard
     const cors = handleCors(request, requestId);
     if (cors) return cors;
+
+    // 3. Payload & Rate Limit Guards
     const guard = await handleRequestGuards(request, requestId);
     if (guard) return guard;
-    const auth = await handleAuth(request);
-    return auth ? withSecurityHeaders(auth, request, requestId) : nextResponse(request, requestId);
+
+    // 4. Auth Guard (Solo para rutas protegidas)
+    const authResponse = await handleAuth(request);
+    if (authResponse) return authResponse;
+
+    return nextResponse(request, requestId);
   } catch {
-    return withSecurityHeaders(NextResponse.json({ error: "Forbidden" }, { status: 403 }), request, getRequestId(request));
+    // Fallback de seguridad: Si algo falla, bloqueamos por defecto
+    return withSecurityHeaders(
+      NextResponse.json({ error: "Forbidden", requestId }, { status: 403 }),
+      request,
+      requestId
+    );
   }
 }
 
@@ -28,14 +47,25 @@ export const config = {
 };
 
 async function handleAuth(request: NextRequest): Promise<NextResponse | null> {
-  try {
-    if (!isProtectedPath(request.nextUrl.pathname)) return null;
-    const token = await getToken({ req: request, secret: process.env.NEXTAUTH_SECRET });
-    if (token?.tenantId) return null;
-    return isApiPath(request) ? NextResponse.json({ error: "Unauthorized" }, { status: 401 }) : redirectHome(request);
-  } catch {
-    return isApiPath(request) ? NextResponse.json({ error: "Unauthorized" }, { status: 401 }) : redirectHome(request);
+  const pathname = request.nextUrl.pathname;
+
+  // Solo protegemos dashboard y APIs sensibles
+  if (!pathname.startsWith("/dashboard") && !pathname.startsWith("/api/posts")) {
+    return null;
   }
+
+  const token = await getToken({
+    req: request,
+    secret: process.env.NEXTAUTH_SECRET,
+    // En desarrollo (HTTP), secureCookie debe ser false para que el login funcione
+    secureCookie: process.env.NODE_ENV === "production"
+  });
+
+  if (token?.tenantId) return null;
+
+  return pathname.startsWith("/api")
+    ? NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+    : NextResponse.redirect(new URL("/", request.url));
 }
 
 async function handleRequestGuards(request: NextRequest, requestId: string): Promise<NextResponse | null> {
@@ -116,10 +146,6 @@ function allowedOrigins(): string[] {
   }
 }
 
-function isProtectedPath(pathname: string): boolean {
-  return pathname.startsWith("/dashboard") || pathname.startsWith("/api/posts");
-}
-
 function isRateLimitedPath(request: NextRequest): boolean {
   return request.nextUrl.pathname.startsWith("/api/posts") || request.nextUrl.pathname.startsWith("/api/auth");
 }
@@ -147,10 +173,6 @@ function isApiPath(request: NextRequest): boolean {
   return request.nextUrl.pathname.startsWith("/api");
 }
 
-function redirectHome(request: NextRequest): NextResponse {
-  return NextResponse.redirect(new URL("/", request.url));
-}
-
 function guardedJson(request: NextRequest, requestId: string, error: string, status: number): NextResponse {
   return withSecurityHeaders(NextResponse.json({ error }, { status }), request, requestId);
 }
@@ -166,5 +188,16 @@ function getRequestId(request: NextRequest): string {
 }
 
 function csp(): string {
-  return "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' http://localhost:3000 http://127.0.0.1:3000; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'";
+  // Hardening: Permitimos localhost/127.0.0.1 solo en connect-src para el handshake de Auth
+  return [
+    "default-src 'self'",
+    "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data: blob: https://www.transparenttextures.com",
+    "font-src 'self' data:",
+    "connect-src 'self' http://localhost:3000 http://127.0.0.1:3000",
+    "frame-ancestors 'none'",
+    "form-action 'self'",
+    "base-uri 'self'"
+  ].join("; ");
 }

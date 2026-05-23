@@ -26,7 +26,7 @@ export default function MemberForm({ onClose, onSuccess }: MemberFormProps) {
             <h2 className="text-2xl font-black text-main-black tracking-tight">Nueva Patinadora</h2>
             <p className="text-xs font-bold text-primary uppercase tracking-widest">Añadir al registro del club</p>
           </div>
-          <button 
+          <button aria-label="Cerrar modal"
             onClick={onClose}
             className="w-10 h-10 rounded-full bg-slate-50 border border-slate-100 flex items-center justify-center text-main-gray hover:text-rose-500 transition-colors"
           >
@@ -63,7 +63,7 @@ export default function MemberForm({ onClose, onSuccess }: MemberFormProps) {
 
           <div className="space-y-2">
             <label className="text-[10px] font-black text-main-gray uppercase tracking-widest ml-1">Fecha de Nacimiento</label>
-            <input
+            <input title="Fecha de Nacimiento"
               name="birthDate"
               type="date"
               className="w-full px-6 py-4 rounded-2xl bg-slate-50 border border-slate-100 focus:border-primary focus:ring-4 focus:ring-primary/5 transition-all outline-none text-sm font-medium"
