@@ -1,99 +1,82 @@
-# Patinaje App
+# ⛸️ Prisma Patín — Plataforma de Gestión Deportiva
 
-Monorepo fullstack multi-tenant para una plataforma de patinaje con Next.js, Prisma, NextAuth y PostgreSQL.
+¡Bienvenido al repositorio oficial de Prisma Patín! Esta plataforma fue diseñada a medida para gestionar clubes de patinaje artístico, combinando herramientas operativas con un sistema innovador de gamificación para mantener a las patinadoras motivadas y enfocadas en su desarrollo técnico.
 
-## Requisitos
+## 🛠️ Stack Tecnológico
 
-- Node.js 22+
-- Docker y Docker Compose
-- npm 10+
+La plataforma está construida sobre tecnologías modernas, orientadas a la escalabilidad, mantenibilidad y rendimiento óptimo:
 
-## Configuracion
+*   **Next.js 15 (App Router):** Framework principal de React para frontend y backend ligero.
+*   **Turborepo:** Sistema de build de alto rendimiento para monorepos, que nos permite separar la lógica en `apps` y `packages`.
+*   **Prisma ORM:** Manejo de base de datos tipo seguro (type-safe) y migraciones.
+*   **PostgreSQL:** Motor de base de datos relacional robusto.
+*   **Docker & Docker Compose:** Contenerización completa para entornos de desarrollo y producción estandarizados.
+*   **Tailwind CSS v4:** Sistema de utilidades para un diseño ágil, responsivo y fiel a nuestra paleta de colores.
 
-1. Copia `.env.example` a `.env` para Docker o a `.env.local` para desarrollo local.
-2. Ajusta `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `DATABASE_URL`, `NEXTAUTH_SECRET`, `NEXTAUTH_URL` y `ALLOWED_ORIGINS`.
-3. Instala dependencias con `npm install`.
-4. Genera Prisma Client con `npm run db:generate`.
+## 🏗️ Arquitectura del Sistema
 
-## Scripts
+*   **Multi-tenant (Multiusuario):** El sistema fue diseñado desde sus cimientos para soportar múltiples clubes (`Tenant`) de forma aislada. Todos los registros críticos de la base de datos están vinculados por un `tenantId`. La seguridad a nivel de consultas de base de datos previene la fuga de información entre clubes.
+*   **Server Actions:** Utilizamos la última arquitectura de Next.js. Las mutaciones de datos (CRUD) se manejan a través de Server Actions seguras, lo que elimina la necesidad de endpoints de API tradicionales, reduce la carga del cliente y mejora el SEO.
+*   **Doble Motor de Gamificación:** Un enfoque innovador que permite recompensar hitos de forma automática (Motor del Sistema) o premiar el esfuerzo de forma manual (Motor del Coach).
 
-- `npm run dev`: inicia Next.js en modo desarrollo.
-- `npm run build`: compila todos los workspaces.
-- `npm run start`: inicia la app web compilada.
-- `npm run lint`: ejecuta ESLint.
-- `npm run typecheck`: valida TypeScript.
-- `npm run backup:db`: genera un backup SQL con `pg_dump` desde el contenedor `db`.
-- `npm run db:deploy`: aplica migraciones Prisma en produccion.
-- `npm run db:migrate`: aplica migraciones Prisma en desarrollo.
+## 🛡️ Seguridad y Hardening Avanzado (FASE 7)
 
-## Docker
+La seguridad no es una característica opcional, es un principio base de esta aplicación a nivel industrial:
 
-```bash
-docker-compose up --build
-```
+*   **CSP (Content Security Policy) Estricta:** Implementada vía middleware. Bloquea ejecución de scripts externos no autorizados y previene ataques de inyección (XSS) y Clickjacking (`X-Frame-Options: DENY`).
+*   **Aislamiento de Datos (Multi-Tenant):** Las operaciones de base de datos están inyectadas a nivel de backend con el `tenantId` derivado de la sesión encriptada. Es imposible que un club acceda a la información técnica de otro club.
+*   **Zod Validation:** Todas las entradas de usuario, tanto en el frontend como en Server Actions, son estrictamente validadas y sanitizadas con esquemas `zod`.
+*   **Protección Rate Limiting:** Middleware integrado para prevenir abusos y ataques DDoS básicos (`429 Too Many Requests`), con limitación basada en ráfagas de acceso (100req/sec controladas a nivel de app).
+*   **Logging Estructurado (`@repo/logger`):** Trazabilidad total de cada evento.
+*   **Auditoría Activa:** Se incluye un script de auditoría en Python (`scripts/security_audit.py`) diseñado para testear resiliencia contra SQLi, XSS y evasión de autenticación.
 
-El servicio `web` queda disponible en `http://localhost:3000` y PostgreSQL en `localhost:5432`. Docker Compose exige las variables del archivo `.env.example` para evitar secretos embebidos en el repositorio. El contenedor web ejecuta `prisma migrate deploy` antes de iniciar Next.js.
+## ✨ Funcionalidades y Gamificación (Doble Motor)
 
-La imagen final usa dependencias de produccion y no copia `.env`. Para auth con cookies seguras en produccion, usa HTTPS; en `NODE_ENV=production` las cookies de sesion requieren transporte seguro.
+1.  **Dashboard de Gestión:** Un panel centralizado (`/dashboard`) donde los administradores y coaches pueden tener una visión global del estado del club.
+2.  **CRUD de Miembros (`/dashboard/members`):** Gestión completa del ciclo de vida de los atletas del club.
+3.  **Progress System (`/dashboard/progress`):** Seguimiento detallado del avance técnico mediante barras de progreso interactivas para cada habilidad.
+4.  **Sistema de Gamificación (Doble Motor):**
+    *   **Motor 1 (Manual/Coach):** El entrenador cuenta con una interfaz rápida para otorgar puntos ("Esfuerzo", "Actitud") premiando habilidades blandas.
+    *   **Motor 2 (Automático/Sistema):** Al llegar una habilidad técnica al 100%, el sistema inyecta automáticamente 50 puntos. Si se completa todo el nivel, inyecta 200 puntos + una medalla.
+    *   **Badges:** Reconocimiento visual ("Constante", "Imparable") basado en cruces de umbrales automáticos, que fomentan la retención y la disciplina.
 
-## Variables de entorno
+## 🎨 Sistema de Diseño Emocional
 
-- `POSTGRES_DB`: nombre de base de datos usada por el contenedor PostgreSQL.
-- `POSTGRES_USER`: usuario de PostgreSQL.
-- `POSTGRES_PASSWORD`: password de PostgreSQL, obligatorio y no versionado.
-- `DATABASE_URL`: URL PostgreSQL usada por Prisma.
-- `NEXTAUTH_SECRET`: secreto de NextAuth, minimo 32 caracteres.
-- `NEXTAUTH_URL`: origen principal permitido, por ejemplo `http://localhost:3000`.
-- `ALLOWED_ORIGINS`: lista separada por comas para CORS, sin usar `*`.
+Más que una base de datos, Prisma Patín es un motivador. El diseño sigue el principio "90% claro, 10% color":
+*   **Blanco Hielo (`#F8FAFC`):** Espacio y legibilidad, huyendo del agotamiento visual del modo oscuro global.
+*   **Acento Rosa (`#F472B6`):** Para elementos accionables y carga emocional.
+*   **Acento Violeta (`#A78BFA`):** Utilizado para enmarcar logros consolidados y transiciones elegantes.
 
-## Arquitectura
+## ⚖️ Aspectos Legales Completados
 
-- `apps/web`: aplicacion Next.js con App Router, paginas publicas, dashboard protegido, middleware de seguridad y API routes.
-- `packages/db`: Prisma schema, Prisma Client singleton y acceso centralizado a base de datos.
-- `packages/auth`: NextAuth credentials, JWT, `tenantId`, `role` y rate limit basico por IP.
-- `packages/types`: tipos compartidos entre API, auth y UI.
-- `packages/logger`: logger JSON para salida estructurada en stdout/stderr y Docker.
+El sistema incorpora páginas informativas con contenido real adaptado a operaciones modernas (SaaS):
+*   `/legal/terminos`: Reglas de la plataforma.
+*   `/legal/privacidad`: Tratamiento de los datos de menores y deportistas en general.
+*   `/legal/cookies`: Aclaratoria sobre el uso exclusivo de cookies esenciales de NextAuth (sin rastreadores intrusivos).
 
-## Endpoints
+## 🚀 Inicio Rápido (Desarrollo)
 
-- `GET /api/health`: retorna estado de la app y disponibilidad de base de datos.
-- `GET /api/posts`: lista posts del tenant de la sesion.
-- `POST /api/posts`: crea posts con `title`, `content` y `published`; `tenantId` y `authorId` salen de la sesion.
-- `GET /api/posts/:id`: obtiene un post del tenant de la sesion.
-- `PUT /api/posts/:id`: actualiza campos permitidos de un post del tenant de la sesion.
-- `PATCH /api/posts/:id`: alias compatible para actualizacion parcial.
-- `DELETE /api/posts/:id`: elimina un post del tenant de la sesion.
+1.  **Requisitos:** Node.js (v20+), Docker, y Docker Compose.
+2.  **Clonar y configurar:**
+    ```bash
+    git clone https://github.com/GafuDev/prismapatin.git
+    cd prismapatin
+    npm install
+    ```
+3.  **Levantar Base de Datos y Aplicación:**
+    ```bash
+    docker-compose up -d db
+    npm run db:deploy # Ejecuta las migraciones
+    npm run dev       # Levanta el servidor local en http://localhost:3000
+    ```
 
-## Frontend Expansion (Glide UI)
+## 🔑 Credenciales de Prueba
 
-Se ha implementado un sistema de diseño moderno y emocional denominado **Glide UI**, enfocado en una experiencia de usuario fluida y profesional.
+Para probar el sistema localmente o en un entorno staging:
 
-### Avances Recientes:
-- **Fase 1 — Footer Industrial**: Implementación de un Footer global robusto con 4 columnas (Marca, Navegación, Legal, Redes/Newsletter), fondo oscuro y enlaces centralizados.
-- **Fase 2 — Rutas Base (Anti-404)**: Creación de las páginas principales (`/nosotros`, `/clases`, `/blog`, `/galeria`, `/contacto`) con una estructura consistente de Hero y Breadcrumbs.
-- **Fase 5 — Motion Glide**: Experiencia fluida con animaciones de entrada y scroll-triggered mediante **Framer Motion**.
-- **Sistema de Componentes**: Desarrollo de componentes reutilizables como `PageHero`, `CardBlog`, `CardProgreso`, `Header` y `MotionWrapper`.
+*   **Tenant Slug (Club):** `prisma`
+*   **Email:** `admin@prisma.com`
+*   **Password:** `prisma1234`
 
-## Seguridad
-
-La aplicacion valida variables de entorno al iniciar, bloquea CORS desconocido, protege `/dashboard` y `/api/posts`, aplica headers de seguridad (HSTS, CSP, Permissions-Policy), limita payloads JSON, usa Prisma sin SQL raw y evita acceso cruzado con `getTenantFilter(session)`.
-
-## Security considerations
-
-- Auth segura: NextAuth usa cookies `httpOnly`, `sameSite=strict`, `secure` en produccion y sesiones JWT con `maxAge` definido.
-- Rate limiting: middleware en memoria limita `/api/posts` y `/api/auth/*` por IP + endpoint a 20 requests/min.
-- CSP: `default-src 'self'; script-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'self'`.
-- Multi-tenant isolation: las queries sensibles usan `getTenantFilter(session)` y no aceptan `tenantId` del cliente.
-- Validacion de inputs: payload maximo 1MB, Zod estricto en posts y sanitizacion basica de HTML.
-- Observabilidad: cada request recibe `x-request-id`, propagado en respuestas y logs JSON.
-- Error handling: las APIs devuelven `{ "error": "..." }` sin stacktrace ni detalles internos.
-
-## Backups
-
-Con Docker levantado y variables de entorno cargadas:
-
-```bash
-npm run backup:db
-```
-
-El script usa `pg_dump` dentro del servicio `db` y escribe el archivo en `backups/`, directorio ignorado por Git.
+---
+*No estamos haciendo software. Estamos creando motivación, autoestima y disciplina para cada patinadora.* 💜

@@ -1,66 +1,71 @@
+# ---------- DEPS ----------
 FROM node:22-alpine AS deps
 WORKDIR /app
-
-# Copiar solo package.json files para resolver dependencias
+ 
 COPY package.json package-lock.json* ./
 COPY apps/web/package.json apps/web/
 COPY packages/auth/package.json packages/auth/
 COPY packages/db/package.json packages/db/
 COPY packages/logger/package.json packages/logger/
 COPY packages/types/package.json packages/types/
-
-# Instalar todas las dependencias (incluidas dev para build)
+ 
 RUN npm ci
-
+ 
+# ---------- BUILDER ----------
 FROM node:22-alpine AS builder
 WORKDIR /app
 ENV NEXT_TELEMETRY_DISABLED=1
 ENV NODE_ENV=production
-
-# Copiar node_modules del stage deps
+ 
 COPY --from=deps /app/node_modules ./node_modules
 
-# Copiar TODA la estructura del proyecto
+COPY apps/web/tailwind.config.mjs apps/web/
+COPY apps/web/postcss.config.mjs apps/web/
+
 COPY . .
-
-# Generar Prisma Client
+ 
 RUN npm run db:generate
-
-# Build de la aplicación
 RUN npm run build
-
+ 
+# ---------- RUNNER ----------
 FROM node:22-alpine AS runner
 WORKDIR /app
-
+ 
 ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
-
-# Crear usuario no-root para seguridad
+ENV PORT=3000
+# 👇 CAMBIO: Definición explícita de HOSTNAME para evitar bugs de bind en runtime
+ENV HOSTNAME="0.0.0.0"
+# 👆 FIN CAMBIO
+ 
 RUN addgroup -g 1001 -S nodejs && adduser -S nextjs -u 1001
-
-# Copiar el build standalone de Next.js
+ 
+# Standalone (estructura monorepo)
 COPY --from=builder --chown=nextjs:nodejs /app/apps/web/.next/standalone ./
+ 
+# Static (CRÍTICO para UI)
+#COPY --from=builder --chown=nextjs:nodejs /app/apps/web/.next/static ./.next/static
+COPY --from=builder /app/apps/web/.next/static ./.next/static
 
-# Copiar static assets
-COPY --from=builder --chown=nextjs:nodejs /app/apps/web/.next/static ./apps/web/.next/static
-
-# Copiar Prisma schema y client generado
+# 👇 CAMBIO: Copia de la carpeta public requerida para recursos estáticos globales
+#COPY --from=builder --chown=nextjs:nodejs /app/apps/web/public ./public
+# 👆 FIN CAMBIO
+ 
+# Prisma
 COPY --from=builder --chown=nextjs:nodejs /app/packages/db/prisma ./packages/db/prisma
+ 
+# 👇 CAMBIO: Copia estricta de las dependencias raíz y de prisma.config para que Prisma 7 resuelva la base de datos
+COPY --from=builder /app/package.json /app/package-lock.json* ./
+COPY --from=builder /app/prisma.config.* ./
+# 👆 FIN CAMBIO
 
-# Copiar solo node_modules necesarios (instalar en runner para obtener pruned deps)
-COPY --from=builder --chown=nextjs:nodejs /app/node_modules ./node_modules
-COPY --from=builder /app/package.json /app/package-lock.json* /app/prisma.config.mjs ./
-
-# Optimizar node_modules para producción (remover deps de dev)
-RUN npm prune --production && \
-    npm cache clean --force
-
-# Cambiar a usuario no-root
 USER nextjs
-
+ 
 EXPOSE 3000
-
-HEALTHCHECK --interval=30s --timeout=10s --start-period=40s --retries=3 \
-  CMD node -e "require('http').get('http://localhost:3000', (r) => {if (r.statusCode !== 200) throw new Error(r.statusCode)})"
-
-CMD ["sh", "-c", "npx prisma migrate deploy --schema packages/db/prisma/schema.prisma && node apps/web/server.js"]
+ 
+# Healthcheck robusto (Node, no wget)
+HEALTHCHECK --interval=20s --timeout=5s --start-period=30s --retries=3 \
+  CMD node -e "require('http').get('http://127.0.0.1:3000', r => process.exit(r.statusCode === 200 ? 0 : 1)).on('error', () => process.exit(1))"
+ 
+# Startup limpio + Prisma
+CMD ["node", "apps/web/server.js"]

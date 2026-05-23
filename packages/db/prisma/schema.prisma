@@ -27,6 +27,7 @@ model Tenant {
   badges    Badge[]
   titles    Title[]
   frames    Frame[]
+  pointLogs PointLog[] // Historial de puntos del tenant
 }
 
 model User {
@@ -75,6 +76,7 @@ model Member {
   badges    MemberBadge[]
   titles    MemberTitle[]
   frames    MemberFrame[]
+  pointLogs PointLog[] // Eventos de puntos asociados a este miembro
   tenant    Tenant     @relation(fields: [tenantId], references: [id], onDelete: Cascade)
   user      User?      @relation(fields: [userId], references: [id], onDelete: SetNull)
 
@@ -183,4 +185,23 @@ model MemberFrame {
   frame     Frame    @relation(fields: [frameId], references: [id], onDelete: Cascade)
 
   @@unique([memberId, frameId])
+}
+
+// PointLog — Motor unificado de gamificación
+// Registra CUALQUIER evento de puntos: manual (coach) o automático (sistema)
+// Esto permite calcular el score total sumando todos los registros del miembro
+model PointLog {
+  id          String   @id @default(cuid())
+  tenantId    String
+  memberId    String
+  points      Int                            // Puntos otorgados (positivos)
+  reason      String                         // Descripción del evento, ej: "Esfuerzo"
+  type        String   @default("manual")    // "manual" | "system"
+  createdAt   DateTime @default(now())
+  createdById String?                        // userId del coach que otorgó el punto (null si es automático)
+  member      Member   @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId])
+  @@index([memberId])
 }

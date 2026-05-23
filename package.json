@@ -7,9 +7,9 @@
   ],
   "overrides": {},
   "scripts": {
-    "postinstall": "echo skipping prisma generate",
+    "postinstall": "npm run db:generate",
     "backup:db": "powershell -ExecutionPolicy Bypass -File scripts/backup-db.ps1",
-    "build": "npm run build --workspaces",
+    "build": "npm run build -w @repo/web",
     "db:generate": "npm run generate -w @repo/db",
     "db:deploy": "npm run deploy -w @repo/db",
     "db:migrate": "npm run migrate -w @repo/db",
@@ -22,11 +22,11 @@
   "devDependencies": {
     "@eslint/js": "^9.18.0",
     "@next/eslint-plugin-next": "^15.1.4",
-    "@types/node": "^22.10.7",
+    "@types/node": "^22.19.19",
     "eslint": "^9.18.0",
     "eslint-config-prettier": "^10.0.1",
     "prettier": "^3.4.2",
-    "typescript": "^5.7.3",
+    "typescript": "5.4.5",
     "typescript-eslint": "^8.20.0"
   },
   "dependencies": {

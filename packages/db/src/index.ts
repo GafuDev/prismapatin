@@ -2,53 +2,59 @@ import { PrismaClient } from "@prisma/client";
 import { PrismaPg } from "@prisma/adapter-pg";
 import pg from "pg";
 
+// Namespace para compatibilidad TS moderna
+import * as PrismaTypes from "@prisma/client";
+
+// EXPORTS TIPADOS
+export type {
+  Skill,
+  Progress,
+  Badge,
+  MemberBadge,
+  Member,
+  User,
+} from "@prisma/client";
+
+export { PrismaTypes };
+
+// Para uso de enums, etc.
 export * from "@prisma/client";
 
-type PrismaGlobal = typeof globalThis & { prismaClient?: PrismaClient };
+type PrismaGlobal = typeof globalThis & {
+  prismaClient?: PrismaClient;
+};
 
 const prismaGlobal = globalThis as PrismaGlobal;
 
 function validateDatabaseUrl(): string {
-  try {
-    const value = process.env.DATABASE_URL;
-    if (!value || !/^postgres(ql)?:\/\//.test(value)) throw new Error("DATABASE_URL is invalid");
-    return value;
-  } catch (error) {
-    throw new Error(`Database configuration failed: ${(error as Error).message}`);
+  const value = process.env.DATABASE_URL;
+  if (!value || !/^postgres(ql)?:\/\//.test(value)) {
+    throw new Error("DATABASE_URL is invalid");
   }
+  return value;
 }
 
 function createPrismaClient(): PrismaClient {
-  try {
-    const connectionString = validateDatabaseUrl();
-    const pool = new pg.Pool({ connectionString });
-    const adapter = new PrismaPg(pool);
-    
-    // Se centraliza el cliente para proteger el pool en hot reload y serverless.
-    return new PrismaClient({ 
-      adapter,
-      log: ["error", "warn"] 
-    });
-  } catch (error) {
-    throw new Error(`Prisma initialization failed: ${(error as Error).message}`);
-  }
+  const connectionString = validateDatabaseUrl();
+  const pool = new pg.Pool({ connectionString });
+  const adapter = new PrismaPg(pool);
+
+  return new PrismaClient({
+    adapter,
+    log: ["error", "warn"],
+  });
 }
 
 export function getPrismaClient(): PrismaClient {
-  try {
-    prismaGlobal.prismaClient ??= createPrismaClient();
-    return prismaGlobal.prismaClient;
-  } catch (error) {
-    throw new Error(`Database client unavailable: ${(error as Error).message}`);
+  if (!prismaGlobal.prismaClient) {
+    prismaGlobal.prismaClient = createPrismaClient();
   }
+  return prismaGlobal.prismaClient;
 }
 
+// Evitar multiples instancias
 export const prisma = new Proxy({} as PrismaClient, {
   get(_target, property, receiver) {
-    try {
-      return Reflect.get(getPrismaClient(), property, receiver);
-    } catch (error) {
-      throw new Error(`Database proxy failed: ${(error as Error).message}`);
-    }
-  }
+    return Reflect.get(getPrismaClient(), property, receiver);
+  },
 });
