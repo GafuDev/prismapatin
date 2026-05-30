@@ -17,7 +17,7 @@ const BADGE_GRADIENTS = [
   "from-pink-100 to-purple-100",
   "from-pink-200 to-purple-200",
   "from-pink-300 to-purple-300",
-  "from-pink-400 to-purple-400",
+  "from-pink-400 to-purple-400"
 ];
 
 const PARTICLES = [
@@ -35,20 +35,19 @@ const PARTICLES = [
   { id: 11, delay: 4.4, x: 90, y: 30 },
   { id: 12, delay: 4.8, x: 28, y: 26 },
   { id: 13, delay: 5.2, x: 52, y: 14 },
-  { id: 14, delay: 5.6, x: 72, y: 8 },
+  { id: 14, delay: 5.6, x: 72, y: 8 }
 ];
 
 export default function GlideHeroPro() {
   const particles = PARTICLES;
 
   return (
-    <section className="relative overflow-hidden pt-20 pb-32 px-6 md:px-12 rounded-[3rem] bg-white shadow-sm border border-pink-50">
+    <section className=" relative overflow-hidden pt-20 pb-32 px-6 md:px-12 rounded-[3rem] border border-white/40 bg-gradient-to-br from-[#FFF1F8] via-[#FDF7FF] to-[#EEF4FF] shadow-[0_30px_80px_rgba(167,139,250,0.15)] backdrop-blur-xl">
       {/* Fondo Ambiente */}
-      <div className="absolute inset-0 bg-gradient-to-br from-pink-50 via-white to-purple-50 opacity-60 pointer-events-none" />
-
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(244,114,182,0.18),transparent_35%),radial-gradient(circle_at_bottom_right,rgba(167,139,250,0.18),transparent_35%)] pointer-events-none" />
       {/* Círculos de luz suaves */}
-      <div className="absolute top-0 right-0 w-125 h-125 bg-primary/5 rounded-full blur-[120px] -z-10 animate-pulse pointer-events-none" />
-      <div className="absolute bottom-0 left-0 w-100 h-100 bg-secondary/5 rounded-full blur-[100px] -z-10 pointer-events-none" />
+      <div className="absolute -top-40 -right-20 w-[32rem] h-[32rem] bg-pink-400/20 rounded-full blur-[140px] animate-pulse pointer-events-none" />
+      <div className="absolute -bottom-40 -left-20 w-[32rem] h-[32rem] bg-purple-400/20 rounded-full blur-[140px] pointer-events-none" />
 
       {/* CONTENIDO PRINCIPAL */}
       <div className="relative z-10 max-w-7xl mx-auto grid lg:grid-cols-2 gap-16 items-center">
@@ -69,7 +68,17 @@ export default function GlideHeroPro() {
           <h1 className="text-5xl md:text-7xl font-black text-main-black leading-[1.05] tracking-tight">
             Aquí comienzan <br />
             tus mejores <br />
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-secondary">
+            <span
+              className="
+    bg-gradient-to-r
+    from-[#F472B6]
+    via-[#C084FC]
+    to-[#60A5FA]
+    bg-clip-text
+    text-transparent
+    drop-shadow-[0_2px_12px_rgba(244,114,182,0.35)]
+  "
+            >
               piruetas
             </span>
           </h1>
@@ -89,7 +98,7 @@ export default function GlideHeroPro() {
             </Link>
             <Link
               href="/info"
-              className="bg-white text-main-black border-2 border-slate-100 px-10 py-4 rounded-full font-bold text-lg hover:bg-slate-50 transition-all shadow-sm"
+              className="bg-white/70 backdrop-blur-md text-main-black border border-white/60 px-10 py-4 rounded-full font-bold text-lg hover:scale-105 hover:bg-white transition-all shadow-lg shadow-purple-200/30"
             >
               Conocer más
             </Link>
@@ -102,9 +111,7 @@ export default function GlideHeroPro() {
                   key={index}
                   className="w-12 h-12 rounded-full border-4 border-white bg-slate-100 overflow-hidden shadow-sm"
                 >
-                  <div
-                    className={`w-full h-full bg-gradient-to-br ${gradient}`}
-                  />
+                  <div className={`w-full h-full bg-gradient-to-br ${gradient}`} />
                 </div>
               ))}
             </div>
@@ -131,29 +138,106 @@ export default function GlideHeroPro() {
 
           {/* Texto flotante cursivo controlado y limitado */}
           <motion.div
-            className="absolute right-8 top-1/4 z-20 pointer-events-none"
-            animate={{ y: [0, -8, 0] }}
-            transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
+            className="
+    absolute
+    right-6
+    top-10
+    z-20
+    pointer-events-none
+  "
+            animate={{ y: [0, -10, 0] }}
+            transition={{
+              duration: 5,
+              repeat: Infinity,
+              ease: "easeInOut"
+            }}
           >
-            <span className="text-primary font-serif italic text-3xl md:text-4xl drop-shadow-sm select-none opacity-80 block max-w-[200px] text-right">
-              Deslízate
-              <br />
-              brilla
-              <br />
-              inspira
-            </span>
+            <div
+              className="
+      px-8
+      py-6
+      rounded-[2rem]
+      bg-white/30
+      backdrop-blur-xl
+      border
+      border-white/40
+      shadow-[0_20px_50px_rgba(244,114,182,0.18)]
+    "
+            >
+              <span
+                className="
+        text-transparent
+        bg-clip-text
+        bg-gradient-to-br
+        from-[#F472B6]
+        via-[#C084FC]
+        to-[#60A5FA]
+        font-black
+        italic
+        text-3xl
+        md:text-4xl
+        leading-tight
+        block
+        text-right
+      "
+              >
+                Deslízate
+                <br />
+                brilla
+                <br />
+                inspira
+              </span>
+            </div>
           </motion.div>
 
           {/* Círculo de acento rosa */}
           <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[85%] h-[85%] bg-primary/5 rounded-full blur-2xl pointer-events-none" />
 
           {/* Elemento central */}
-          <div className="absolute inset-12 rounded-full overflow-hidden flex items-center justify-center pointer-events-none">
-            <div className="w-full h-full bg-gradient-to-br from-pink-100/50 to-purple-100/50 flex flex-col items-center justify-center opacity-80 border border-white/50 shadow-inner">
-              <Sparkles className="w-16 h-16 text-primary/40 mb-2" />
-              <span className="font-black text-2xl text-primary/40 tracking-widest uppercase">
+          <div className="absolute inset-10 rounded-full overflow-hidden flex items-center justify-center pointer-events-none">
+            <div
+              className="
+      relative
+      w-full
+      h-full
+      rounded-full
+      bg-gradient-to-br
+      from-white/50
+      via-pink-100/30
+      to-purple-100/40
+      border
+      border-white/50
+      shadow-inner
+      backdrop-blur-2xl
+      flex
+      flex-col
+      items-center
+      justify-center
+    "
+            >
+              <div className="absolute inset-0 bg-[radial-gradient(circle,rgba(244,114,182,0.18),transparent_60%)]" />
+
+              <Sparkles className="w-20 h-20 text-primary/40 mb-4" />
+
+              <span
+                className="
+        text-transparent
+        bg-clip-text
+        bg-gradient-to-r
+        from-primary
+        to-secondary
+        font-black
+        text-4xl
+        uppercase
+        tracking-[0.4em]
+      "
+              >
                 Prisma
               </span>
+
+              <div className="mt-3 text-xs uppercase tracking-[0.5em] text-main-black/40 font-bold">
+                Patínaje Artístico
+              </div>
             </div>
           </div>
 
