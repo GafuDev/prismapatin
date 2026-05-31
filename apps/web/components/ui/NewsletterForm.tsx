@@ -23,7 +23,7 @@ export default function NewsletterForm() {
           name="email"
           type="email"
           placeholder="Tu email"
-          className={`bg-white/5 border ${state.error ? 'border-rose-500' : 'border-white/10'} rounded-xl px-4 py-3 text-sm w-full focus:outline-none focus:border-primary/50 transition-all text-white`}
+          className={`bg-white/5 border ${state.error ? "border-rose-500" : "border-white/10"} rounded-xl px-4 py-3 text-sm w-full focus:outline-none focus:border-primary/50 transition-all text-white`}
           aria-label="Email para newsletter"
           disabled={isPending}
         />
@@ -35,9 +35,7 @@ export default function NewsletterForm() {
           {isPending ? "..." : "OK"}
         </button>
       </form>
-      {state.error && (
-        <p className="text-[10px] font-bold text-rose-500 ml-1">{state.error}</p>
-      )}
+      {state.error && <p className="text-[10px] font-bold text-rose-500 ml-1">{state.error}</p>}
     </div>
   );
 }

@@ -1,10 +1,10 @@
 /**
  * ProfileScoreCard.tsx
- * 
+ *
  * Tarjeta destacada del puntaje total de la patinadora.
  * Es lo primero que debe ver el usuario al entrar a su perfil:
  * su energía acumulada en un número grande y claro.
- * 
+ *
  * Recibe el score como prop para mantenerlo como componente puro (sin fetching).
  */
 "use client";
@@ -25,9 +25,13 @@ export default function ProfileScoreCard({ score }: Props) {
 
       <div className="relative space-y-1">
         {/* Etiqueta de categoría: siempre en mayúscula, tamaño mínimo */}
-        <p className="text-[10px] font-black uppercase tracking-[0.2em] text-white/70">⭐ Score Total</p>
+        <p className="text-[10px] font-black uppercase tracking-[0.2em] text-white/70">
+          ⭐ Score Total
+        </p>
         {/* El número grande: el corazón emocional de la pantalla */}
-        <p className="text-6xl font-black tabular-nums leading-none">{score.toLocaleString("es-CL")}</p>
+        <p className="text-6xl font-black tabular-nums leading-none">
+          {score.toLocaleString("es-CL")}
+        </p>
         <p className="text-sm font-medium text-white/80">puntos acumulados</p>
       </div>
     </div>

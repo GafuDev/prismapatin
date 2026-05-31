@@ -10,8 +10,16 @@ export const metadata: Metadata = {
     default: "Prisma Patín | Club de Patinaje Artístico",
     template: "%s | Prisma Patín"
   },
-  description: "Club de Patinaje Artístico en Santiago, Chile. Formamos atletas con alma de artistas a través de la técnica, disciplina y pasión sobre ruedas.",
-  keywords: ["patinaje artístico", "clases de patinaje", "Santiago", "Chile", "deporte artístico", "Prisma Patín"],
+  description:
+    "Club de Patinaje Artístico en Santiago, Chile. Formamos atletas con alma de artistas a través de la técnica, disciplina y pasión sobre ruedas.",
+  keywords: [
+    "patinaje artístico",
+    "clases de patinaje",
+    "Santiago",
+    "Chile",
+    "deporte artístico",
+    "Prisma Patín"
+  ],
   authors: [{ name: "Prisma Patín" }],
   openGraph: {
     title: "Prisma Patín | Club de Patinaje Artístico",
@@ -19,11 +27,11 @@ export const metadata: Metadata = {
     url: "https://prismapatin.com",
     siteName: "Prisma Patín",
     locale: "es_CL",
-    type: "website",
+    type: "website"
   },
   robots: {
     index: true,
-    follow: true,
+    follow: true
   }
 };
 
@@ -37,9 +45,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <body className="bg-[#F8FAFC] text-[#0F172A]">
           <SessionProvider>
             <Header />
-            <main className="pt-32 min-h-screen">
-              {children}
-            </main>
+            <main className="pt-32 min-h-screen">{children}</main>
             <Footer />
           </SessionProvider>
         </body>

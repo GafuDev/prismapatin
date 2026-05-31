@@ -1,10 +1,10 @@
 /**
  * profile-actions.ts
- * 
+ *
  * Server Actions para la página de perfil de la patinadora.
  * Aquí centralizamos todo lo que necesita la pantalla más importante
  * del dashboard: datos del miembro, sus puntos, badges y progreso.
- * 
+ *
  * SEGURIDAD: cada acción valida la sesión y el tenantId antes de tocar la BD.
  */
 "use server";
@@ -16,16 +16,16 @@ import { logger } from "@repo/logger";
 
 /**
  * getMemberProfile
- * 
+ *
  * Carga el perfil completo de la patinadora para la pantalla de perfil.
  * Si el usuario tiene rol MEMBER, solo puede ver su propio perfil.
  * Si tiene rol COACH/ADMIN/OWNER puede consultar cualquier miembro del tenant.
- * 
+ *
  * @param memberId - ID del miembro a consultar (opcional para MEMBER, usa el propio)
  */
 export async function getMemberProfile(memberId?: string) {
   try {
-    const session = await getServerSession(authOptions) as Session | null;
+    const session = (await getServerSession(authOptions)) as Session | null;
     if (!session?.user?.tenantId) {
       return { success: false, error: "UNAUTHORIZED", data: null };
     }
@@ -41,20 +41,20 @@ export async function getMemberProfile(memberId?: string) {
         user: { select: { email: true } },
         badges: {
           include: { badge: true },
-          orderBy: { awardedAt: "desc" },
+          orderBy: { awardedAt: "desc" }
         },
         titles: {
-          include: { title: true },
+          include: { title: true }
         },
         frames: {
           include: { frame: true },
-          where: { isActive: true },
+          where: { isActive: true }
         },
         progress: {
           include: { skill: true },
-          orderBy: { updatedAt: "desc" },
-        },
-      },
+          orderBy: { updatedAt: "desc" }
+        }
+      }
     });
 
     if (!member) {
@@ -65,28 +65,30 @@ export async function getMemberProfile(memberId?: string) {
     const pointLogs = await prisma.pointLog.findMany({
       where: {
         memberId: member.id,
-        tenantId: session.user.tenantId,
+        tenantId: session.user.tenantId
       },
       orderBy: { createdAt: "desc" },
-      take: 10,
+      take: 10
     });
 
     const totalScore = await prisma.pointLog.aggregate({
       where: { memberId: member.id, tenantId: session.user.tenantId },
-      _sum: { points: true },
+      _sum: { points: true }
     });
 
     const profileData = {
       member,
       totalScore: totalScore._sum.points ?? 0,
       recentActivity: pointLogs ?? [],
-      activeTitle: (member.titles as ({ isActive: boolean; title: { name: string } })[])?.find((t) => t.isActive)?.title.name ?? null,
+      activeTitle:
+        (member.titles as { isActive: boolean; title: { name: string } }[])?.find((t) => t.isActive)
+          ?.title.name ?? null
     };
 
     return { success: true, error: null, data: profileData };
   } catch (error) {
     logger.error("[getMemberProfile] Error", {
-      error: error instanceof Error ? error.message : String(error),
+      error: error instanceof Error ? error.message : String(error)
     });
     return { success: false, error: "INTERNAL_SERVER_ERROR", data: null };
   }

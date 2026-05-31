@@ -1,6 +1,6 @@
 /**
  * legal/terminos/page.tsx
- * 
+ *
  * Términos y Condiciones de Prisma Patín.
  * Página informativa de solo lectura — fondo claro, tipografía limpia.
  * Respeta el sistema de diseño: blanco dominante, acentos rosa mínimos.
@@ -10,7 +10,7 @@ import Link from "next/link";
 
 export const metadata = {
   title: "Términos y Condiciones | Prisma Patín",
-  description: "Conoce los términos y condiciones de uso de la plataforma Prisma Patín.",
+  description: "Conoce los términos y condiciones de uso de la plataforma Prisma Patín."
 };
 
 export default function TerminosPage() {
@@ -60,8 +60,8 @@ export default function TerminosPage() {
             <section className="space-y-2">
               <h2 className="font-black text-base">3. Uso Aceptable</h2>
               <p className="text-[#64748B]">
-                Los usuarios se comprometen a usar la plataforma de manera respetuosa y conforme
-                a la legislación chilena vigente. Queda prohibido el uso para fines comerciales no
+                Los usuarios se comprometen a usar la plataforma de manera respetuosa y conforme a
+                la legislación chilena vigente. Queda prohibido el uso para fines comerciales no
                 autorizados, la distribución de contenido inapropiado o cualquier actividad que
                 comprometa la seguridad del sistema.
               </p>
@@ -70,8 +70,8 @@ export default function TerminosPage() {
             <section className="space-y-2">
               <h2 className="font-black text-base">4. Cuentas de Usuario</h2>
               <p className="text-[#64748B]">
-                Cada club opera como un tenant independiente. Las credenciales son de uso personal
-                e intransferible. El titular de la cuenta es responsable de mantener la
+                Cada club opera como un tenant independiente. Las credenciales son de uso personal e
+                intransferible. El titular de la cuenta es responsable de mantener la
                 confidencialidad de su contraseña.
               </p>
             </section>
@@ -80,8 +80,8 @@ export default function TerminosPage() {
               <h2 className="font-black text-base">5. Limitación de Responsabilidad</h2>
               <p className="text-[#64748B]">
                 Prisma Patín no se hace responsable de daños indirectos derivados del uso de la
-                plataforma. Nos comprometemos a mantener el servicio disponible con el mayor
-                uptime posible, pero no garantizamos disponibilidad ininterrumpida.
+                plataforma. Nos comprometemos a mantener el servicio disponible con el mayor uptime
+                posible, pero no garantizamos disponibilidad ininterrumpida.
               </p>
             </section>
 

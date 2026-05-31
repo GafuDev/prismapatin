@@ -4,7 +4,7 @@ const nextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
   typescript: {
-    ignoreBuildErrors: false,
+    ignoreBuildErrors: false
   },
   transpilePackages: ["@repo/auth", "@repo/db", "@repo/logger", "@repo/types"]
 };

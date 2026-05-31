@@ -12,36 +12,46 @@ Construir una plataforma:
 ✔ segura y escalable
 
 ---
+
 # FASE 1 — EXPERIENCIA VISUAL (GLIDE PRO)
 
 Incluye:
-* hero animado
-* microinteracciones
-* motion suave
+
+- hero animado
+- microinteracciones
+- motion suave
 
 # FASE 2 — OBSERVABILIDAD
+
 Incluye:
-* logs estructurados
-* errores frontend/backend
-* correlationId
+
+- logs estructurados
+- errores frontend/backend
+- correlationId
 
 # FASE 3 — TESTING
+
 Incluye:
-* unit tests
-* API tests
-* auth tests
+
+- unit tests
+- API tests
+- auth tests
 
 # FASE 4 — CI/CD
+
 Incluye:
-* pipeline completo
-* docker optimizado
-* validaciones automáticas
+
+- pipeline completo
+- docker optimizado
+- validaciones automáticas
 
 # FASE 5 — PERFORMANCE & ACCESIBILIDAD
+
 Incluye:
-* LCP < 2.5s
-* lazy loading
-* WCAG básico
+
+- LCP < 2.5s
+- lazy loading
+- WCAG básico
 
 ---
 
@@ -60,6 +70,7 @@ Incluye:
 ---
 
 # 💜 FILOSOFÍA FINAL
+
 No estamos desarrollando software.
 estamos creando:
 ✨ motivación
@@ -71,9 +82,9 @@ para cada patinadora.
 
 # 🧠 v2.0
 
-* métricas reales
-* PWA
-* IA entrenamiento
+- métricas reales
+- PWA
+- IA entrenamiento
 
 ---
 
@@ -81,8 +92,8 @@ para cada patinadora.
 
 Si algo:
 
-* complica → NO
-* motiva → SÍ
+- complica → NO
+- motiva → SÍ
 
 ---
 

@@ -5,7 +5,11 @@ const dangerousUrlPattern = /\s+(href|src)\s*=\s*(['"])\s*javascript:[\s\S]*?\2/
 
 export function sanitizeHtml(value: string): string {
   try {
-    const cleaned = value.replace(scriptBlockPattern, "").replace(scriptTagPattern, "").replace(eventPattern, "").replace(dangerousUrlPattern, "");
+    const cleaned = value
+      .replace(scriptBlockPattern, "")
+      .replace(scriptTagPattern, "")
+      .replace(eventPattern, "")
+      .replace(dangerousUrlPattern, "");
     return cleaned.replace(/<\/?(iframe|object|embed|base|meta|link)[^>]*>/gi, "").trim();
   } catch (error) {
     throw new Error(`HTML sanitization failed: ${(error as Error).message}`);

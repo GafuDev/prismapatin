@@ -68,11 +68,16 @@ async function handleAuth(request: NextRequest): Promise<NextResponse | null> {
     : NextResponse.redirect(new URL("/", request.url));
 }
 
-async function handleRequestGuards(request: NextRequest, requestId: string): Promise<NextResponse | null> {
+async function handleRequestGuards(
+  request: NextRequest,
+  requestId: string
+): Promise<NextResponse | null> {
   try {
     if (isHealthPath(request)) return null;
-    if (isPayloadTooLarge(request)) return guardedJson(request, requestId, "Request body too large", 413);
-    if (isRateLimitedPath(request) && isRateLimited(request)) return guardedJson(request, requestId, "Too many requests", 429);
+    if (isPayloadTooLarge(request))
+      return guardedJson(request, requestId, "Request body too large", 413);
+    if (isRateLimitedPath(request) && isRateLimited(request))
+      return guardedJson(request, requestId, "Too many requests", 429);
     return null;
   } catch {
     return guardedJson(request, requestId, "Forbidden", 403);
@@ -94,13 +99,20 @@ function handleCors(request: NextRequest, requestId: string): NextResponse | nul
   }
 }
 
-function withSecurityHeaders(response: NextResponse, request: NextRequest, requestId: string): NextResponse {
+function withSecurityHeaders(
+  response: NextResponse,
+  request: NextRequest,
+  requestId: string
+): NextResponse {
   try {
     response.headers.set("x-request-id", requestId);
     response.headers.set("X-Frame-Options", "DENY");
     response.headers.set("X-Content-Type-Options", "nosniff");
     response.headers.set("Referrer-Policy", "no-referrer");
-    response.headers.set("Strict-Transport-Security", "max-age=31536000; includeSubDomains; preload");
+    response.headers.set(
+      "Strict-Transport-Security",
+      "max-age=31536000; includeSubDomains; preload"
+    );
     response.headers.set("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
     response.headers.set("Content-Security-Policy", csp());
     setCorsHeaders(response, request);
@@ -113,7 +125,8 @@ function withSecurityHeaders(response: NextResponse, request: NextRequest, reque
 function setCorsHeaders(response: NextResponse, request: NextRequest): void {
   try {
     const origin = request.headers.get("origin");
-    if (origin && isAllowedOrigin(request)) response.headers.set("Access-Control-Allow-Origin", origin);
+    if (origin && isAllowedOrigin(request))
+      response.headers.set("Access-Control-Allow-Origin", origin);
     response.headers.set("Vary", "Origin");
     response.headers.set("Access-Control-Allow-Credentials", "true");
     response.headers.set("Access-Control-Allow-Headers", "Content-Type, Authorization");
@@ -138,16 +151,17 @@ function allowedOrigins(): string[] {
   try {
     const primary = process.env.NEXTAUTH_URL ? [process.env.NEXTAUTH_URL] : [];
     const extra = process.env.ALLOWED_ORIGINS?.split(",").map((origin) => origin.trim()) ?? [];
-    return [...primary, ...extra]
-      .filter(Boolean)
-      .map((o) => o.replace(/\/$/, "")); // Normalize: remove trailing slashes
+    return [...primary, ...extra].filter(Boolean).map((o) => o.replace(/\/$/, "")); // Normalize: remove trailing slashes
   } catch {
     return [];
   }
 }
 
 function isRateLimitedPath(request: NextRequest): boolean {
-  return request.nextUrl.pathname.startsWith("/api/posts") || request.nextUrl.pathname.startsWith("/api/auth");
+  return (
+    request.nextUrl.pathname.startsWith("/api/posts") ||
+    request.nextUrl.pathname.startsWith("/api/auth")
+  );
 }
 
 function isPayloadTooLarge(request: NextRequest): boolean {
@@ -159,21 +173,31 @@ function isRateLimited(request: NextRequest): boolean {
   const key = `${clientIp(request)}:${request.nextUrl.pathname}`;
   const now = Date.now();
   const entry = rateLimits.get(key);
-  const next = !entry || entry.expiresAt < now ? { count: 1, expiresAt: now + rateLimitWindowMs } : entry;
+  const next =
+    !entry || entry.expiresAt < now ? { count: 1, expiresAt: now + rateLimitWindowMs } : entry;
   if (entry && entry.expiresAt >= now) next.count += 1;
   rateLimits.set(key, next);
   return next.count > rateLimitMax;
 }
 
 function clientIp(request: NextRequest): string {
-  return request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || request.headers.get("x-real-ip") || "unknown";
+  return (
+    request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+    request.headers.get("x-real-ip") ||
+    "unknown"
+  );
 }
 
 function isApiPath(request: NextRequest): boolean {
   return request.nextUrl.pathname.startsWith("/api");
 }
 
-function guardedJson(request: NextRequest, requestId: string, error: string, status: number): NextResponse {
+function guardedJson(
+  request: NextRequest,
+  requestId: string,
+  error: string,
+  status: number
+): NextResponse {
   return withSecurityHeaders(NextResponse.json({ error }, { status }), request, requestId);
 }
 

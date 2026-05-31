@@ -1,16 +1,16 @@
 /**
  * SkillProgressEditor.tsx
- * 
+ *
  * FASE 3 — Componente de edición de progreso para el coach.
- * 
+ *
  * Permite al coach actualizar el puntaje de una habilidad técnica
  * directamente desde la pantalla de progreso, sin formularios complejos.
- * 
+ *
  * DISEÑO: sistema de diseño Prisma Patín (90% claro, acentos rosa).
  *   - Slider simple para ajustar el puntaje (0-100)
  *   - Botones de acceso rápido: 25%, 50%, 75%, 100%
  *   - Feedback visual al guardar
- * 
+ *
  * FLUJO:
  * 1. Coach ajusta el slider o elige un preset
  * 2. Hace clic en "Guardar"
@@ -28,7 +28,7 @@ const QUICK_SCORES = [
   { label: "25%", value: 25 },
   { label: "50%", value: 50 },
   { label: "75%", value: 75 },
-  { label: "✓ 100%", value: 100 },
+  { label: "✓ 100%", value: 100 }
 ] as const;
 
 interface Props {
@@ -90,7 +90,7 @@ export default function SkillProgressEditor({ memberId, skillId, skillName, curr
             className={`h-full rounded-full transition-all duration-700 ${
               currentScore === 100
                 ? "bg-gradient-to-r from-[#F472B6] to-[#A78BFA]" // completa: gradiente completo
-                : "bg-gradient-to-r from-[#F472B6] to-pink-300"  // en progreso: rosa suave
+                : "bg-gradient-to-r from-[#F472B6] to-pink-300" // en progreso: rosa suave
             }`}
             style={{ width: `${currentScore}%` }}
           />
@@ -114,7 +114,8 @@ export default function SkillProgressEditor({ memberId, skillId, skillName, curr
       </div>
 
       {/* Slider principal */}
-      <input title={`Ajustar progreso de ${skillName}`}
+      <input
+        title={`Ajustar progreso de ${skillName}`}
         type="range"
         min={0}
         max={100}
@@ -148,7 +149,10 @@ export default function SkillProgressEditor({ memberId, skillId, skillName, curr
       ) : (
         <div className="flex gap-2">
           <button
-            onClick={() => { setEditing(false); setScore(currentScore); }}
+            onClick={() => {
+              setEditing(false);
+              setScore(currentScore);
+            }}
             className="flex-1 py-2 rounded-xl border border-slate-200 text-slate-500 text-xs font-bold hover:bg-slate-50 transition-all"
           >
             Cancelar

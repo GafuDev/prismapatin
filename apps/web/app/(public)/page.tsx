@@ -129,7 +129,7 @@ export default function HomePage() {
         text-white
           shadow-[0_30px_80px_rgba(244,114,182,0.28)]
           backdrop-blur-xl"
-          >
+        >
           <div className="absolute inset-0 opacity-[0.07] bg-[url('https://www.transparenttextures.com/patterns/white-diamond.png')]" />
 
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(255,255,255,0.22),transparent_30%),radial-gradient(circle_at_bottom_right,rgba(255,255,255,0.14),transparent_30%)]" />
@@ -162,7 +162,7 @@ export default function HomePage() {
               duration-300
               shadow-[0_10px_30px_rgba(255,255,255,0.18)]
               "
-              >
+            >
               <span className="bg-gradient-to-r from-[#F472B6] to-[#A78BFA] bg-clip-text text-transparent">
                 Quiero unirme ahora
               </span>

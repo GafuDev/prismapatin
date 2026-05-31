@@ -12,7 +12,7 @@ export default function Button({
   children,
   variant = "primary",
   href,
-  className = "",
+  className = ""
 }: ButtonProps) {
   const classNames = `button ${variant} ${className}`.trim();
 

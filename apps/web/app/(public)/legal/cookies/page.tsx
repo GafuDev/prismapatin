@@ -1,6 +1,6 @@
 /**
  * legal/cookies/page.tsx
- * 
+ *
  * Política de Cookies de Prisma Patín.
  * Explica qué cookies usa el sistema y por qué.
  * Nota: usamos únicamente cookies esenciales de sesión (NextAuth).
@@ -10,14 +10,17 @@ import Link from "next/link";
 
 export const metadata = {
   title: "Política de Cookies | Prisma Patín",
-  description: "Información sobre las cookies que utiliza la plataforma Prisma Patín.",
+  description: "Información sobre las cookies que utiliza la plataforma Prisma Patín."
 };
 
 export default function CookiesPage() {
   return (
     <div className="bg-[#F8FAFC] min-h-screen">
       <div className="max-w-3xl mx-auto px-6 pt-12 pb-4">
-        <Link href="/legal" className="text-xs font-bold text-[#64748B] hover:text-[#F472B6] transition-colors flex items-center gap-1">
+        <Link
+          href="/legal"
+          className="text-xs font-bold text-[#64748B] hover:text-[#F472B6] transition-colors flex items-center gap-1"
+        >
           ← Volver al Centro Legal
         </Link>
       </div>
@@ -36,9 +39,9 @@ export default function CookiesPage() {
             <section className="space-y-2">
               <h2 className="font-black text-base text-[#0F172A]">¿Qué son las Cookies?</h2>
               <p className="text-[#64748B]">
-                Las cookies son pequeños archivos de texto que se almacenan en tu dispositivo
-                cuando visitas un sitio web. Permiten que el sitio recuerde tus preferencias
-                y tu sesión activa.
+                Las cookies son pequeños archivos de texto que se almacenan en tu dispositivo cuando
+                visitas un sitio web. Permiten que el sitio recuerde tus preferencias y tu sesión
+                activa.
               </p>
             </section>
 
@@ -61,8 +64,12 @@ export default function CookiesPage() {
                   </thead>
                   <tbody className="divide-y divide-slate-50">
                     <tr>
-                      <td className="px-4 py-3 font-mono text-[#F472B6]">next-auth.session-token</td>
-                      <td className="px-4 py-3 text-[#64748B]">Mantiene la sesión activa del usuario</td>
+                      <td className="px-4 py-3 font-mono text-[#F472B6]">
+                        next-auth.session-token
+                      </td>
+                      <td className="px-4 py-3 text-[#64748B]">
+                        Mantiene la sesión activa del usuario
+                      </td>
                       <td className="px-4 py-3 text-[#64748B]">8 horas</td>
                     </tr>
                     <tr>

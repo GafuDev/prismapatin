@@ -10,7 +10,7 @@ import { revalidatePath } from "next/cache";
 const MemberSchema = z.object({
   firstName: z.string().min(2, "El nombre es obligatorio"),
   lastName: z.string().min(2, "El apellido es obligatorio"),
-  birthDate: z.string().optional(),
+  birthDate: z.string().optional()
 });
 
 export type MemberState = {
@@ -28,7 +28,7 @@ export type MemberState = {
  */
 export async function getMembers() {
   try {
-    const session = await getServerSession(authOptions) as Session | null;
+    const session = (await getServerSession(authOptions)) as Session | null;
     if (!session?.user?.tenantId) {
       return { success: false, error: "UNAUTHORIZED", data: null };
     }
@@ -40,13 +40,13 @@ export async function getMembers() {
         user: { select: { email: true } },
         badges: { include: { badge: true } },
         titles: { include: { title: true } }
-      },
+      }
     });
 
     return { success: true, error: null, data: members ?? [] };
   } catch (error) {
     logger.error("[getMembers] Error", {
-      error: error instanceof Error ? error.message : String(error),
+      error: error instanceof Error ? error.message : String(error)
     });
     return { success: false, error: "INTERNAL_SERVER_ERROR", data: null };
   }
@@ -55,17 +55,23 @@ export async function getMembers() {
 /**
  * createMember
  */
-export async function createMember(prevState: MemberState, formData: FormData): Promise<MemberState> {
+export async function createMember(
+  prevState: MemberState,
+  formData: FormData
+): Promise<MemberState> {
   try {
-    const session = await getServerSession(authOptions) as Session | null;
-    if (!session?.user?.tenantId || !["ADMIN", "COACH", "OWNER"].includes(session.user.role ?? "")) {
+    const session = (await getServerSession(authOptions)) as Session | null;
+    if (
+      !session?.user?.tenantId ||
+      !["ADMIN", "COACH", "OWNER"].includes(session.user.role ?? "")
+    ) {
       return { errors: { form: ["No tienes permisos para esta acción."] } };
     }
 
     const validatedFields = MemberSchema.safeParse({
       firstName: formData.get("firstName"),
       lastName: formData.get("lastName"),
-      birthDate: formData.get("birthDate") || undefined,
+      birthDate: formData.get("birthDate") || undefined
     });
 
     if (!validatedFields.success) {
@@ -76,8 +82,8 @@ export async function createMember(prevState: MemberState, formData: FormData): 
       data: {
         ...validatedFields.data,
         birthDate: validatedFields.data.birthDate ? new Date(validatedFields.data.birthDate) : null,
-        tenantId: session.user.tenantId,
-      },
+        tenantId: session.user.tenantId
+      }
     });
 
     logger.info("Miembro creado", { tenantId: session.user.tenantId, author: session.user.id });
@@ -85,7 +91,7 @@ export async function createMember(prevState: MemberState, formData: FormData): 
     return { success: true };
   } catch (error) {
     logger.error("[createMember] Error", {
-      error: error instanceof Error ? error.message : String(error),
+      error: error instanceof Error ? error.message : String(error)
     });
     return { errors: { form: ["Error al guardar el miembro en la base de datos."] } };
   }
@@ -96,20 +102,20 @@ export async function createMember(prevState: MemberState, formData: FormData): 
  */
 export async function deleteMember(id: string) {
   try {
-    const session = await getServerSession(authOptions) as Session | null;
+    const session = (await getServerSession(authOptions)) as Session | null;
     if (!session?.user?.tenantId || !["ADMIN", "OWNER"].includes(session.user.role ?? "")) {
       return { success: false, error: "UNAUTHORIZED", data: null };
     }
 
     await prisma.member.delete({
-      where: { id, tenantId: session.user.tenantId },
+      where: { id, tenantId: session.user.tenantId }
     });
     logger.info("Miembro eliminado", { memberId: id, tenantId: session.user.tenantId });
     revalidatePath("/dashboard/members");
     return { success: true, error: null, data: null };
   } catch (error) {
     logger.error("[deleteMember] Error", {
-      error: error instanceof Error ? error.message : String(error),
+      error: error instanceof Error ? error.message : String(error)
     });
     return { success: false, error: "INTERNAL_SERVER_ERROR", data: null };
   }

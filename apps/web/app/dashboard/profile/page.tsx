@@ -1,6 +1,6 @@
 /**
  * /app/(dashboard)/profile/page.tsx
- * 
+ *
  * Pantalla de perfil de la patinadora — la más importante del dashboard.
  */
 import React from "react";
@@ -46,8 +46,8 @@ export default async function ProfilePage() {
         </div>
         <h2 className="text-2xl font-black text-slate-800">Sin perfil vinculado</h2>
         <p className="text-slate-400 max-w-sm text-sm leading-relaxed">
-          Aún no tienes un perfil de patinadora asociado a tu cuenta.
-          Contacta a tu coach para comenzar a trackear tu progreso.
+          Aún no tienes un perfil de patinadora asociado a tu cuenta. Contacta a tu coach para
+          comenzar a trackear tu progreso.
         </p>
       </div>
     );
@@ -60,11 +60,9 @@ export default async function ProfilePage() {
 
   return (
     <div className="space-y-6 max-w-4xl mx-auto">
-
       {/* ── HEADER DEL PERFIL ─────────────────────────────────────────── */}
       <div className="bg-white rounded-[2.5rem] border border-pink-50 shadow-sm p-8">
         <div className="flex items-center gap-6">
-
           {/* Avatar circular con iniciales */}
           <div className="relative">
             <div className="w-24 h-24 rounded-full bg-gradient-to-br from-[#F472B6] to-[#A78BFA] flex items-center justify-center text-white text-3xl font-black shadow-lg shadow-pink-200/60">
@@ -103,7 +101,6 @@ export default async function ProfilePage() {
 
       {/* ── GRID PRINCIPAL ────────────────────────────────────────────── */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-
         {/* Columna izquierda: Score + Progreso técnico */}
         <div className="lg:col-span-1 space-y-6">
           <ProfileScoreCard score={totalScore} />

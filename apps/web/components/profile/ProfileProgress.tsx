@@ -1,10 +1,10 @@
 /**
  * ProfileProgress.tsx
- * 
+ *
  * Barras de progreso por habilidades técnicas del patinaje.
  * Visualiza cuánto ha avanzado la patinadora en cada skill,
  * agrupadas por nivel para que sea fácil ver el camino.
- * 
+ *
  * Los datos vienen del modelo Progress + Skill en Prisma.
  */
 "use client";
@@ -39,7 +39,9 @@ export default function ProfileProgress({ items }: Props) {
   return (
     <div className="bg-white rounded-[2rem] border border-pink-50 shadow-sm overflow-hidden">
       <div className="px-8 py-5 border-b border-pink-50">
-        <h3 className="text-sm font-black text-slate-800 uppercase tracking-wider">Habilidades Técnicas</h3>
+        <h3 className="text-sm font-black text-slate-800 uppercase tracking-wider">
+          Habilidades Técnicas
+        </h3>
       </div>
 
       <div className="p-6 space-y-4">
@@ -48,7 +50,9 @@ export default function ProfileProgress({ items }: Props) {
             <div className="flex justify-between items-center">
               <div>
                 {/* Nivel como badge pequeño */}
-                <span className="text-[9px] font-black text-[#A78BFA] uppercase mr-2">N{skill.level}</span>
+                <span className="text-[9px] font-black text-[#A78BFA] uppercase mr-2">
+                  N{skill.level}
+                </span>
                 <span className="text-sm font-bold text-slate-700">{skill.name}</span>
               </div>
               {/* Porcentaje en rosa para que resalte */}

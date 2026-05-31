@@ -8,8 +8,8 @@ Agregar microinteracciones y reactividad.
 
 ## Archivos a modificar
 
-* components/*
-* motion.ts
+- components/\*
+- motion.ts
 
 ---
 
@@ -17,42 +17,42 @@ Agregar microinteracciones y reactividad.
 
 ### Interacciones
 
-* hover en cards
-* botones reactivos
-* scroll suave
-* leve efecto cursor
+- hover en cards
+- botones reactivos
+- scroll suave
+- leve efecto cursor
 
 ---
 
 ### UX
 
-* sutil = premium
-* exagerado = error
+- sutil = premium
+- exagerado = error
 
 ---
 
 ### Seguridad
 
-* no usar eval
-* no ejecutar código dinámico
+- no usar eval
+- no ejecutar código dinámico
 
 ---
 
 ### Logging
 
-* registrar errores de interacción
+- registrar errores de interacción
 
 ---
 
 ## Validación obligatoria
 
-* interacción fluida
-* sin lag
-* sin comportamientos inesperados
+- interacción fluida
+- sin lag
+- sin comportamientos inesperados
 
 ---
 
 ## Done criteria
 
-* UI se siente viva
-* sin romper performance
+- UI se siente viva
+- sin romper performance

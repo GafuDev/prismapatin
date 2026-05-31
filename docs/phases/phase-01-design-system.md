@@ -8,9 +8,9 @@ Crear sistema de diseño base consistente, minimalista y elegante basado en “g
 
 ## Archivos a modificar
 
-* /apps/web/components/ui/*
-* /apps/web/app/globals.css
-* /apps/web/lib/theme.ts
+- /apps/web/components/ui/\*
+- /apps/web/app/globals.css
+- /apps/web/lib/theme.ts
 
 ---
 
@@ -18,10 +18,10 @@ Crear sistema de diseño base consistente, minimalista y elegante basado en “g
 
 ### Visual
 
-* 90% neutro / 10% color dinámico
-* bordes redondeados (16px+)
-* sombras suaves
-* mucho espacio en blanco
+- 90% neutro / 10% color dinámico
+- bordes redondeados (16px+)
+- sombras suaves
+- mucho espacio en blanco
 
 ### Paleta
 
@@ -37,35 +37,35 @@ Crear sistema de diseño base consistente, minimalista y elegante basado en “g
 
 ### Base técnica
 
-* 1 responsabilidad por componente
-* no duplicar lógica
-* máximo 300 líneas por archivo
+- 1 responsabilidad por componente
+- no duplicar lógica
+- máximo 300 líneas por archivo
 
 ---
 
 ### Seguridad
 
-* NO dangerouslySetInnerHTML
-* inputs preparados para validación futura
+- NO dangerouslySetInnerHTML
+- inputs preparados para validación futura
 
 ---
 
 ### Dependencias
 
-* NO agregar librerías innecesarias
+- NO agregar librerías innecesarias
 
 ---
 
 ## Validación obligatoria
 
-* UI consistente en colores y spacing
-* componentes reutilizables
-* sin errores en consola
+- UI consistente en colores y spacing
+- componentes reutilizables
+- sin errores en consola
 
 ---
 
 ## Done criteria
 
-* Button, Card, Input, Container listos
-* tokens centralizados
-* base visual limpia y coherente
+- Button, Card, Input, Container listos
+- tokens centralizados
+- base visual limpia y coherente

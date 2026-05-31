@@ -1,16 +1,16 @@
 /**
  * AssignPointsButton.tsx
- * 
+ *
  * FASE 2 — Botón de asignación de puntos (Motor 1 / Coach).
- * 
+ *
  * Este componente es el punto de contacto entre el coach y la gamificación.
  * Permite asignar puntos manuales a una patinadora con un flujo simple:
- * 
+ *
  * 1. El coach hace clic en "+ Puntos"
  * 2. Aparece un modal ligero con opciones de puntos y razón
  * 3. Se llama a assignManualPoints() via Server Action
  * 4. Se muestra feedback visual inmediato (emoji + mensaje)
- * 
+ *
  * DISEÑO: fondo claro, acento rosa, tarjeta blanca — sin modo oscuro.
  */
 "use client";
@@ -25,7 +25,7 @@ const POINT_OPTIONS = [
   { points: 20, label: "Actitud", emoji: "😊" },
   { points: 30, label: "Constancia", emoji: "🔥" },
   { points: 50, label: "Logro especial", emoji: "🏅" },
-  { points: 100, label: "Hito del mes", emoji: "⭐" },
+  { points: 100, label: "Hito del mes", emoji: "⭐" }
 ] as const;
 
 interface Props {
@@ -37,7 +37,7 @@ export default function AssignPointsButton({ memberId, memberName }: Props) {
   // Controlamos la visibilidad del panel con estado local
   const [open, setOpen] = useState(false);
   // La opción seleccionada por el coach
-  const [selected, setSelected] = useState<typeof POINT_OPTIONS[number] | null>(null);
+  const [selected, setSelected] = useState<(typeof POINT_OPTIONS)[number] | null>(null);
   // Razón custom opcional — el coach puede personalizar el mensaje
   const [reason, setReason] = useState("");
   // Feedback visual después de asignar
@@ -64,7 +64,7 @@ export default function AssignPointsButton({ memberId, memberName }: Props) {
         // Feedback positivo con el nuevo total
         setFeedback({
           emoji: selected.emoji,
-          text: `¡${selected.points} pts asignados! Total: ${result.data?.newTotal} pts`,
+          text: `¡${selected.points} pts asignados! Total: ${result.data?.newTotal} pts`
         });
 
         // Reseteamos el formulario y cerramos tras 2 segundos
@@ -95,10 +95,11 @@ export default function AssignPointsButton({ memberId, memberName }: Props) {
         // Overlay oscuro semitransparente para enfocar el modal
         <div
           className="fixed inset-0 z-50 bg-black/20 backdrop-blur-sm flex items-center justify-center p-4"
-          onClick={(e) => { if (e.target === e.currentTarget) setOpen(false); }}
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setOpen(false);
+          }}
         >
           <div className="bg-white rounded-[2rem] shadow-2xl shadow-pink-100/60 border border-pink-50 p-8 w-full max-w-sm space-y-6 animate-in zoom-in-95 duration-200">
-
             {/* Cabecera del modal */}
             <div>
               <h3 className="text-xl font-black text-slate-900">Asignar Puntos</h3>
@@ -126,7 +127,9 @@ export default function AssignPointsButton({ memberId, memberName }: Props) {
                       }`}
                     >
                       <span className="text-xl">{opt.emoji}</span>
-                      <span className="text-[10px] font-black text-slate-600 uppercase leading-tight">{opt.label}</span>
+                      <span className="text-[10px] font-black text-slate-600 uppercase leading-tight">
+                        {opt.label}
+                      </span>
                       <span className="text-sm font-black text-[#F472B6]">+{opt.points}</span>
                     </button>
                   ))}

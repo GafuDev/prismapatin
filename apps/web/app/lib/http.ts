@@ -7,7 +7,8 @@ const requestTimeoutMs = 8_000;
 
 export function jsonError(error: unknown, status = 500): NextResponse<ApiError> {
   try {
-    const message = error instanceof ZodError ? "Invalid request payload" : publicMessage(error, status);
+    const message =
+      error instanceof ZodError ? "Invalid request payload" : publicMessage(error, status);
     return NextResponse.json({ error: message }, { status });
   } catch {
     return NextResponse.json({ error: "Internal error" }, { status: 500 });
@@ -59,7 +60,8 @@ function assertBodySize(request: Request): void {
 
 function assertTextSize(value: string): void {
   try {
-    if (new TextEncoder().encode(value).length > maxBodyBytes) throw new Error("Request body too large");
+    if (new TextEncoder().encode(value).length > maxBodyBytes)
+      throw new Error("Request body too large");
   } catch (error) {
     if (isPayloadTooLarge(error)) throw error;
     throw new Error("Body validation failed");

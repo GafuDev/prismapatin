@@ -24,9 +24,12 @@ export default function MemberForm({ onClose, onSuccess }: MemberFormProps) {
         <header className="p-8 border-b border-pink-50 flex justify-between items-center">
           <div className="space-y-1">
             <h2 className="text-2xl font-black text-main-black tracking-tight">Nueva Patinadora</h2>
-            <p className="text-xs font-bold text-primary uppercase tracking-widest">Añadir al registro del club</p>
+            <p className="text-xs font-bold text-primary uppercase tracking-widest">
+              Añadir al registro del club
+            </p>
           </div>
-          <button aria-label="Cerrar modal"
+          <button
+            aria-label="Cerrar modal"
             onClick={onClose}
             className="w-10 h-10 rounded-full bg-slate-50 border border-slate-100 flex items-center justify-center text-main-gray hover:text-rose-500 transition-colors"
           >
@@ -36,7 +39,9 @@ export default function MemberForm({ onClose, onSuccess }: MemberFormProps) {
 
         <form action={formAction} className="flex-grow p-8 space-y-6 overflow-y-auto">
           <div className="space-y-2">
-            <label className="text-[10px] font-black text-main-gray uppercase tracking-widest ml-1">Nombre</label>
+            <label className="text-[10px] font-black text-main-gray uppercase tracking-widest ml-1">
+              Nombre
+            </label>
             <input
               name="firstName"
               type="text"
@@ -44,12 +49,16 @@ export default function MemberForm({ onClose, onSuccess }: MemberFormProps) {
               className="w-full px-6 py-4 rounded-2xl bg-slate-50 border border-slate-100 focus:border-primary focus:ring-4 focus:ring-primary/5 transition-all outline-none text-sm font-medium"
             />
             {state.errors?.firstName && (
-              <p className="text-[10px] font-bold text-rose-500 ml-1">{state.errors.firstName[0]}</p>
+              <p className="text-[10px] font-bold text-rose-500 ml-1">
+                {state.errors.firstName[0]}
+              </p>
             )}
           </div>
 
           <div className="space-y-2">
-            <label className="text-[10px] font-black text-main-gray uppercase tracking-widest ml-1">Apellido</label>
+            <label className="text-[10px] font-black text-main-gray uppercase tracking-widest ml-1">
+              Apellido
+            </label>
             <input
               name="lastName"
               type="text"
@@ -62,14 +71,19 @@ export default function MemberForm({ onClose, onSuccess }: MemberFormProps) {
           </div>
 
           <div className="space-y-2">
-            <label className="text-[10px] font-black text-main-gray uppercase tracking-widest ml-1">Fecha de Nacimiento</label>
-            <input title="Fecha de Nacimiento"
+            <label className="text-[10px] font-black text-main-gray uppercase tracking-widest ml-1">
+              Fecha de Nacimiento
+            </label>
+            <input
+              title="Fecha de Nacimiento"
               name="birthDate"
               type="date"
               className="w-full px-6 py-4 rounded-2xl bg-slate-50 border border-slate-100 focus:border-primary focus:ring-4 focus:ring-primary/5 transition-all outline-none text-sm font-medium"
             />
             {state.errors?.birthDate && (
-              <p className="text-[10px] font-bold text-rose-500 ml-1">{state.errors.birthDate[0]}</p>
+              <p className="text-[10px] font-bold text-rose-500 ml-1">
+                {state.errors.birthDate[0]}
+              </p>
             )}
           </div>
 
@@ -86,7 +100,7 @@ export default function MemberForm({ onClose, onSuccess }: MemberFormProps) {
             disabled={isPending}
             onClick={(e) => {
               // Trigger manual form submission if button is outside or needs custom handling
-              const form = e.currentTarget.closest('div')?.querySelector('form');
+              const form = e.currentTarget.closest("div")?.querySelector("form");
               if (form) form.requestSubmit();
             }}
             className="w-full bg-primary text-white font-black py-4 rounded-2xl shadow-xl shadow-primary/20 hover:scale-[1.02] active:scale-95 transition-all disabled:opacity-50"

@@ -4,7 +4,7 @@ import { z } from "zod";
 import { logger } from "@repo/logger";
 
 const NewsletterSchema = z.object({
-  email: z.string().email("Email inválido"),
+  email: z.string().email("Email inválido")
 });
 
 export type NewsletterState = {
@@ -12,7 +12,10 @@ export type NewsletterState = {
   error?: string;
 };
 
-export async function subscribeNewsletter(prevState: NewsletterState, formData: FormData): Promise<NewsletterState> {
+export async function subscribeNewsletter(
+  prevState: NewsletterState,
+  formData: FormData
+): Promise<NewsletterState> {
   try {
     const email = formData.get("email");
     const validated = NewsletterSchema.safeParse({ email });

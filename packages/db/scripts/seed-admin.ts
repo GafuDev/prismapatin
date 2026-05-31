@@ -5,20 +5,20 @@ const { hash } = bcrypt;
 
 async function main() {
   const passwordHash = await hash("prisma1234", 10);
-  
+
   // 1. Crear el Tenant
   const tenant = await prisma.tenant.upsert({
     where: { slug: "prisma" },
     update: {},
     create: {
       name: "Prisma Patín",
-      slug: "prisma",
-    },
+      slug: "prisma"
+    }
   });
 
   // 2. Crear el Usuario Admin
   await prisma.user.upsert({
-    where: { 
+    where: {
       tenantId_email: {
         tenantId: tenant.id,
         email: "admin@prisma.com"
@@ -30,8 +30,8 @@ async function main() {
       name: "Admin Prisma",
       passwordHash: passwordHash,
       role: "OWNER",
-      tenantId: tenant.id,
-    },
+      tenantId: tenant.id
+    }
   });
 
   console.log("✅ Datos iniciales creados con éxito:");

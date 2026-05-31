@@ -1,6 +1,6 @@
 /**
  * ProfileBadges.tsx
- * 
+ *
  * Grid de insignias obtenidas por la patinadora.
  * Las badges son el reconocimiento visible de sus logros.
  * Si aún no tiene ninguna, mostramos un estado vacío motivador

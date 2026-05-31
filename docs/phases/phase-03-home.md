@@ -8,8 +8,8 @@ Crear homepage emocional, clara y visualmente impactante.
 
 ## Archivos a modificar
 
-* /apps/web/app/(public)/page.tsx
-* /apps/web/components/home/*
+- /apps/web/app/(public)/page.tsx
+- /apps/web/components/home/\*
 
 ---
 
@@ -19,21 +19,21 @@ Crear homepage emocional, clara y visualmente impactante.
 
 HERO:
 
-* título fuerte
-* CTA claro
-* elemento dinámico (línea o patín)
+- título fuerte
+- CTA claro
+- elemento dinámico (línea o patín)
 
 SECCIÓN 2:
 
-* cards informativas
+- cards informativas
 
 SECCIÓN 3:
 
-* progreso visual
+- progreso visual
 
 SECCIÓN 4:
 
-* blog preview
+- blog preview
 
 CTA FINAL
 
@@ -41,36 +41,36 @@ CTA FINAL
 
 ### UX
 
-* jerarquía clara
-* mucho espacio
-* lectura rápida
+- jerarquía clara
+- mucho espacio
+- lectura rápida
 
 ---
 
 ### Seguridad
 
-* NO dangerouslySetInnerHTML
-* contenido dinámico sanitizado
+- NO dangerouslySetInnerHTML
+- contenido dinámico sanitizado
 
 ---
 
 ### Logging
 
-* errores UI relevantes
-* fallback visual si algo falla
+- errores UI relevantes
+- fallback visual si algo falla
 
 ---
 
 ## Validación obligatoria
 
-* hero claro en <3 segundos
-* sin sobrecarga visual
-* navegación intuitiva
+- hero claro en <3 segundos
+- sin sobrecarga visual
+- navegación intuitiva
 
 ---
 
 ## Done criteria
 
-* home funcional
-* consistente con design system
-* transmite “glide”
+- home funcional
+- consistente con design system
+- transmite “glide”

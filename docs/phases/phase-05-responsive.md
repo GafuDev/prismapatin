@@ -8,9 +8,9 @@ Asegurar adaptabilidad + cerrar seguridad frontend.
 
 ## Archivos a modificar
 
-* layouts
-* components
-* middleware (headers)
+- layouts
+- components
+- middleware (headers)
 
 ---
 
@@ -18,9 +18,9 @@ Asegurar adaptabilidad + cerrar seguridad frontend.
 
 ### Responsive
 
-* mobile-first
-* hero adaptable
-* cards en stack
+- mobile-first
+- hero adaptable
+- cards en stack
 
 ---
 
@@ -28,65 +28,65 @@ Asegurar adaptabilidad + cerrar seguridad frontend.
 
 ✔ Headers
 
-* CSP bien configurado
-* X-Frame-Options
-* no-sniff
+- CSP bien configurado
+- X-Frame-Options
+- no-sniff
 
 ✔ XSS
 
-* sanitización activa
-* NO dangerouslySetInnerHTML
+- sanitización activa
+- NO dangerouslySetInnerHTML
 
 ✔ Auth
 
-* cookies httpOnly
-* sameSite strict
-* secure true
+- cookies httpOnly
+- sameSite strict
+- secure true
 
 ✔ Validación
 
-* inputs validados
+- inputs validados
 
 ✔ Rate limit
 
-* endpoints protegidos
+- endpoints protegidos
 
 ✔ CORS
 
-* restrictivo
+- restrictivo
 
 ---
 
 ### Logging
 
-* errores UI
-* eventos relevantes
-* correlación básica
+- errores UI
+- eventos relevantes
+- correlación básica
 
 ---
 
 ### Principio mínimo privilegio
 
-* UI no expone funciones no autorizadas
+- UI no expone funciones no autorizadas
 
 ---
 
 ### Dependencias
 
-* revisar npm audit
-* no agregar librerías innecesarias
+- revisar npm audit
+- no agregar librerías innecesarias
 
 ---
 
 ## Validación obligatoria
 
-* UI funcional en mobile
-* seguridad activa
-* sin warnings críticos
+- UI funcional en mobile
+- seguridad activa
+- sin warnings críticos
 
 ---
 
 ## Done criteria
 
-* frontend listo para producción
-* consistente, seguro, usable
+- frontend listo para producción
+- consistente, seguro, usable

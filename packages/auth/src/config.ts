@@ -18,7 +18,11 @@ const sessionMaxAge = 60 * 60 * 8;
 const credentialsSchema = z.object({
   email: z.string().email().max(254),
   password: z.string().min(8).max(128),
-  tenantSlug: z.string().min(2).max(80).regex(/^[a-z0-9-]+$/)
+  tenantSlug: z
+    .string()
+    .min(2)
+    .max(80)
+    .regex(/^[a-z0-9-]+$/)
 });
 
 function assertAuthEnv(): void {
@@ -30,7 +34,10 @@ function assertAuthEnv(): void {
   }
 }
 
-async function authorizeCredentials(credentials: unknown, request: AuthRequest): Promise<AuthUser | null> {
+async function authorizeCredentials(
+  credentials: unknown,
+  request: AuthRequest
+): Promise<AuthUser | null> {
   try {
     assertAuthEnv();
     const ip = getClientIp(request);
@@ -49,13 +56,21 @@ async function authorizeCredentials(credentials: unknown, request: AuthRequest):
   }
 }
 
-async function findAuthorizedUser(input: z.infer<typeof credentialsSchema>): Promise<AuthUser | null> {
+async function findAuthorizedUser(
+  input: z.infer<typeof credentialsSchema>
+): Promise<AuthUser | null> {
   try {
     const tenant = await prisma.tenant.findUnique({ where: { slug: input.tenantSlug } });
     if (!tenant) return null;
     const user = await prisma.user.findFirst({ where: userWhere(input, tenant.id) });
     if (!user || !(await compare(input.password, user.passwordHash))) return null;
-    return { email: user.email, id: user.id, name: user.name, role: user.role, tenantId: user.tenantId };
+    return {
+      email: user.email,
+      id: user.id,
+      name: user.name,
+      role: user.role,
+      tenantId: user.tenantId
+    };
   } catch {
     return null;
   }
@@ -73,7 +88,8 @@ function enforceLoginRateLimit(ip: string): void {
   try {
     const now = Date.now();
     const entry = loginAttempts.get(ip);
-    const next = !entry || entry.expiresAt < now ? { count: 1, expiresAt: now + rateWindowMs } : entry;
+    const next =
+      !entry || entry.expiresAt < now ? { count: 1, expiresAt: now + rateWindowMs } : entry;
     if (entry && entry.expiresAt >= now) next.count += 1;
     loginAttempts.set(ip, next);
     if (next.count > maxLoginAttempts) throw new Error("Too many login attempts");
@@ -134,7 +150,11 @@ export const authOptions: NextAuthOptions = {
   callbacks: {
     jwt({ token, user }) {
       try {
-        if (user) Object.assign(token, { role: (user as AuthUser).role, tenantId: (user as AuthUser).tenantId });
+        if (user)
+          Object.assign(token, {
+            role: (user as AuthUser).role,
+            tenantId: (user as AuthUser).tenantId
+          });
         return token;
       } catch {
         return token;

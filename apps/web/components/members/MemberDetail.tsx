@@ -161,7 +161,10 @@ export default function MemberDetail({ member, onClose }: MemberDetailProps) {
                 </span>
               </div>
             </div>
-            <button type="button" className="w-full py-4 bg-white border border-slate-200 rounded-2xl text-xs font-black text-main-black hover:bg-slate-100 transition-colors uppercase tracking-widest">
+            <button
+              type="button"
+              className="w-full py-4 bg-white border border-slate-200 rounded-2xl text-xs font-black text-main-black hover:bg-slate-100 transition-colors uppercase tracking-widest"
+            >
               Imprimir Ficha
             </button>
           </div>

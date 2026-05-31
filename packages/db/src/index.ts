@@ -6,14 +6,7 @@ import pg from "pg";
 import * as PrismaTypes from "@prisma/client";
 
 // EXPORTS TIPADOS
-export type {
-  Skill,
-  Progress,
-  Badge,
-  MemberBadge,
-  Member,
-  User,
-} from "@prisma/client";
+export type { Skill, Progress, Badge, MemberBadge, Member, User } from "@prisma/client";
 
 export { PrismaTypes };
 
@@ -41,7 +34,7 @@ function createPrismaClient(): PrismaClient {
 
   return new PrismaClient({
     adapter,
-    log: ["error", "warn"],
+    log: ["error", "warn"]
   });
 }
 
@@ -56,5 +49,5 @@ export function getPrismaClient(): PrismaClient {
 export const prisma = new Proxy({} as PrismaClient, {
   get(_target, property, receiver) {
     return Reflect.get(getPrismaClient(), property, receiver);
-  },
+  }
 });

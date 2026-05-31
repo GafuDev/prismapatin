@@ -5,8 +5,8 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: "*",
       allow: "/",
-      disallow: ["/api/", "/dashboard/"],
+      disallow: ["/api/", "/dashboard/"]
     },
-    sitemap: "https://prismapatin.com/sitemap.xml",
+    sitemap: "https://prismapatin.com/sitemap.xml"
   };
 }

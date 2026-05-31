@@ -23,7 +23,8 @@ function writeLog(level: LogLevel, message: string, context: LogContext = {}): v
 
 function safeWrite(level: LogLevel, line: string): void {
   try {
-    const stream = typeof process === "undefined" ? undefined : process[level === "error" ? "stderr" : "stdout"];
+    const stream =
+      typeof process === "undefined" ? undefined : process[level === "error" ? "stderr" : "stdout"];
     if (stream?.write) stream.write(line);
   } catch {
     return;

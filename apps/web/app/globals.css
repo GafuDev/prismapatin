@@ -1,15 +1,15 @@
 @import "tailwindcss";
 
 @theme {
-  --color-primary: #F472B6;
-  --color-secondary: #A78BFA;
-  --color-accent: #60A5FA;
+  --color-primary: #f472b6;
+  --color-secondary: #a78bfa;
+  --color-accent: #60a5fa;
 
-  --color-main-black: #0F172A;
-  --color-main-gray: #64748B;
+  --color-main-black: #0f172a;
+  --color-main-gray: #64748b;
 
-  --color-background: #F8FAFC;
-  --color-hero-pink: #FDF2F8;
+  --color-background: #f8fafc;
+  --color-hero-pink: #fdf2f8;
 }
 
 :root {
@@ -18,35 +18,38 @@
   font-weight: 400;
   font-size: 16px;
   line-height: 1.6;
-  background: #F8FAFC;
-  color: #0F172A;
+  background: #f8fafc;
+  color: #0f172a;
 
   /* Fondos y superficies */
-  --bg: #F8FAFC;
+  --bg: #f8fafc;
   /* fondo global claro */
-  --surface: #FFFFFF;
+  --surface: #ffffff;
   /* cards y paneles */
-  --text: #0F172A;
+  --text: #0f172a;
   /* texto principal oscuro */
-  --muted: #64748B;
+  --muted: #64748b;
   /* texto secundario gris */
 
+  /* Sistema de colores de Glide, hay que sacarlos poco a poco para no romper la app */
   /* Colores de marca */
-  --accent: #F472B6;
+  --accent: #60a5fa;
   /* ROSA — acción / emoción (principal Prisma) */
-  --secondary: #A78BFA;
+  --secondary: #a78bfa;
   /* VIOLETA — elegancia / transición */
-  --primary: #60A5FA;
+  --primary: #f472b6;
   /* AZUL — soporte / datos */
 
   /* Aliases Tailwind — mapean a las clases text-primary, bg-primary, etc. */
-  --color-primary: #F472B6;
+  --color-primary: #f472b6;
   /* en Tailwind usamos primary = rosa (acción) */
-  --color-secondary: #A78BFA;
-  --color-accent: #60A5FA;
+  --color-secondary: #a78bfa;
+  --color-accent: #60a5fa;
+
+  /* Hasta acá se debe sacar y dejas solo los colores de theme iniciales*/
 
   /* Sistema visual */
-  --accent-soft: #FDF2F8;
+  --accent-soft: #fdf2f8;
   /* rosa muy suave para fondos de cards activas */
   --surface-soft: rgba(255, 255, 255, 0.88);
   --panel-shadow: 0 4px 24px rgba(15, 23, 42, 0.06);
@@ -73,8 +76,7 @@ body {
   background:
     radial-gradient(80% 80% at 90% 10%, rgba(244, 114, 182, 0.08) 0%, transparent 100%),
     radial-gradient(70% 70% at 10% 40%, rgba(167, 139, 250, 0.06) 0%, transparent 100%),
-    radial-gradient(100% 100% at 50% 100%, rgba(96, 165, 250, 0.05) 0%, transparent 100%),
-    var(--bg);
+    radial-gradient(100% 100% at 50% 100%, rgba(96, 165, 250, 0.05) 0%, transparent 100%), var(--bg);
   color: var(--text);
 }
 
@@ -143,7 +145,10 @@ a.button {
   background: linear-gradient(135deg, rgba(255, 255, 255, 0.97) 0%, rgba(248, 250, 252, 0.99) 100%);
   box-shadow: var(--panel-shadow);
   border: 1px solid rgba(255, 255, 255, 0.6);
-  transition: transform 0.3s var(--transition), box-shadow 0.3s var(--transition), border-color 0.3s var(--transition);
+  transition:
+    transform 0.3s var(--transition),
+    box-shadow 0.3s var(--transition),
+    border-color 0.3s var(--transition);
 }
 
 .hero:hover {
@@ -155,7 +160,8 @@ a.button {
 .hero-ambient {
   position: absolute;
   inset: 0;
-  background: radial-gradient(circle at 20% 20%, rgba(244, 114, 182, 0.15), transparent 26%),
+  background:
+    radial-gradient(circle at 20% 20%, rgba(244, 114, 182, 0.15), transparent 26%),
     radial-gradient(circle at 85% 12%, rgba(96, 165, 250, 0.14), transparent 20%),
     radial-gradient(circle at 70% 80%, rgba(167, 139, 250, 0.1), transparent 24%);
   opacity: 0.9;
@@ -244,7 +250,9 @@ a.button {
 .button:focus-visible {
   /* Hover lift ligero y brillo */
   transform: translateY(-2px);
-  box-shadow: 0 10px 24px rgba(244, 114, 182, 0.3), 0 0 12px rgba(167, 139, 250, 0.2);
+  box-shadow:
+    0 10px 24px rgba(244, 114, 182, 0.3),
+    0 0 12px rgba(167, 139, 250, 0.2);
 }
 
 .button:active {
@@ -255,7 +263,7 @@ a.button {
 .button.primary {
   color: #fff;
   /* Gradiente rosa -> violeta Glide */
-  background: linear-gradient(135deg, #F472B6 0%, #A78BFA 100%);
+  background: linear-gradient(135deg, #f472b6 0%, #a78bfa 100%);
   border: none;
 }
 
@@ -305,7 +313,10 @@ a.button {
   border: 1px solid rgba(255, 255, 255, 0.8);
   -webkit-backdrop-filter: blur(20px);
   backdrop-filter: blur(20px);
-  transition: transform 0.3s var(--transition), box-shadow 0.3s var(--transition), border-color 0.3s var(--transition);
+  transition:
+    transform 0.3s var(--transition),
+    box-shadow 0.3s var(--transition),
+    border-color 0.3s var(--transition);
 }
 
 .hero-panel-inner:hover {
@@ -366,18 +377,16 @@ a.button {
 }
 
 .card {
-  background: #FFFFFF;
-  /* Fondo blanco puro */
-  border-radius: 16px;
-  /* Bordes a 16px exactos */
-  padding: 28px;
-  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.03);
-  /* Sombra suave y sutil */
-  border: 1px solid rgba(15, 23, 42, 0.04);
-  /* Transición suave y no brusca para Glide */
-  transition: transform 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94),
-    box-shadow 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94),
-    border-color 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  background: rgba(255,255,255,0.85);
+  -webkit-backdrop-filter: blur(20px); /* Soporte para Safari */
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255,255,255,0.6);
+  border-radius: 40px;
+  box-shadow:
+    0 20px 60px rgba(15,23,42,0.06);
+  transition:
+    transform .3s ease,
+    box-shadow .3s ease;
 }
 
 .card:hover {
@@ -385,7 +394,9 @@ a.button {
   transform: translateY(-4px);
   border-color: rgba(244, 114, 182, 0.15);
   /* Borde reacciona levemente al rosa */
-  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.06), 0 0 12px rgba(244, 114, 182, 0.05);
+  box-shadow:
+    0 12px 32px rgba(15, 23, 42, 0.06),
+    0 0 12px rgba(244, 114, 182, 0.05);
 }
 
 .feature-card h3,
@@ -481,7 +492,10 @@ a.button {
 
 .news-card {
   padding: 32px 28px;
-  transition: transform 0.28s ease, box-shadow 0.28s ease, background 0.28s ease;
+  transition:
+    transform 0.28s ease,
+    box-shadow 0.28s ease,
+    background 0.28s ease;
 }
 
 .news-card:hover {
@@ -560,7 +574,6 @@ a.button {
 }
 
 @keyframes ambientDrift {
-
   0%,
   100% {
     transform: translate(0, 0) scale(1);
@@ -586,7 +599,6 @@ a.button {
 }
 
 @media (prefers-reduced-motion: reduce) {
-
   *,
   *::before,
   *::after {

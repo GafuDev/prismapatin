@@ -1,6 +1,6 @@
 /**
  * /app/(dashboard)/progress/page.tsx
- * 
+ *
  * Pantalla de Progreso Técnico — FASE 3 integrada.
  */
 import React from "react";
@@ -21,7 +21,7 @@ export const dynamic = "force-dynamic";
 const LEVEL_NAMES: Record<number, string> = {
   1: "Iniciación",
   2: "Intermedio",
-  3: "Avanzado",
+  3: "Avanzado"
 };
 
 // Interfaz estricta para medallas asociadas al miembro
@@ -30,7 +30,7 @@ interface MemberBadgeWithDetails extends MemberBadge {
 }
 
 export default async function ProgressPage() {
-  const session = await getServerSession(authOptions) as Session | null;
+  const session = (await getServerSession(authOptions)) as Session | null;
   if (!session?.user?.tenantId) {
     redirect("/auth/login?callbackUrl=/dashboard/progress");
   }
@@ -39,14 +39,16 @@ export default async function ProgressPage() {
   const isCoach: boolean = ["COACH", "ADMIN", "OWNER"].includes(session.user.role ?? "");
 
   // Buscamos el miembro vinculado al usuario actual de forma defensiva
-  const member = await prisma.member.findFirst({
-    where: { userId: session.user.id },
-    include: {
-      badges: {
-        include: { badge: true },
-      },
-    },
-  }).catch(() => null);
+  const member = await prisma.member
+    .findFirst({
+      where: { userId: session.user.id },
+      include: {
+        badges: {
+          include: { badge: true }
+        }
+      }
+    })
+    .catch(() => null);
 
   if (!member) {
     return (
@@ -56,8 +58,8 @@ export default async function ProgressPage() {
         </div>
         <h2 className="text-2xl font-black text-slate-900">Perfil de Atleta No Vinculado</h2>
         <p className="text-slate-400 max-w-md text-sm">
-          Aún no tienes un perfil de patinadora vinculado a tu cuenta.
-          Contacta a tu coach para sincronizar tus avances.
+          Aún no tienes un perfil de patinadora vinculado a tu cuenta. Contacta a tu coach para
+          sincronizar tus avances.
         </p>
       </div>
     );
@@ -79,13 +81,12 @@ export default async function ProgressPage() {
   const progress: (Progress & { skill: Skill })[] = progressResult.data ?? [];
 
   // Obtenemos los niveles únicos de las skills tipando explícitamente el callback
-  const levels: number[] = Array.from(
-    new Set(skills.map((s: Skill) => s.level))
-  ).sort((a: number, b: number) => a - b);
+  const levels: number[] = Array.from(new Set(skills.map((s: Skill) => s.level))).sort(
+    (a: number, b: number) => a - b
+  );
 
   return (
     <div className="space-y-8 max-w-4xl mx-auto p-4 md:p-0">
-
       {/* Cabecera de la sección */}
       <div className="space-y-1">
         <h2 className="text-3xl font-black text-slate-900 tracking-tight">
@@ -99,7 +100,6 @@ export default async function ProgressPage() {
       </div>
 
       <div className="grid lg:grid-cols-3 gap-6">
-
         {/* Columna principal: skills agrupadas por nivel */}
         <div className="lg:col-span-2 space-y-6">
           {levels.length === 0 && (
@@ -117,26 +117,29 @@ export default async function ProgressPage() {
               const matchedProgress = progress.find((p) => p.skillId === ls.id);
               return matchedProgress?.score ?? 0;
             });
-            const isLevelComplete: boolean = levelSkills.length > 0 && levelProgress.every((score: number) => score === 100);
+            const isLevelComplete: boolean =
+              levelSkills.length > 0 && levelProgress.every((score: number) => score === 100);
 
             // Sanitización del nivel para el render seguro en JSX (Rule 1)
-            const safeLvlDisplay = typeof lvl === "number" || typeof lvl === "string" ? lvl : String(lvl);
+            const safeLvlDisplay =
+              typeof lvl === "number" || typeof lvl === "string" ? lvl : String(lvl);
 
             return (
               <MotionWrapper key={lvl} delay={lvl * 0.1}>
                 <div className="bg-white rounded-[2rem] border border-pink-50 shadow-sm overflow-hidden">
-
                   {/* Cabecera del nivel con indicador de completado */}
-                  <div className={`px-8 py-5 flex items-center justify-between border-b ${
-                    isLevelComplete ? "border-purple-100 bg-purple-50/30" : "border-pink-50"
-                  }`}>
+                  <div
+                    className={`px-8 py-5 flex items-center justify-between border-b ${
+                      isLevelComplete ? "border-purple-100 bg-purple-50/30" : "border-pink-50"
+                    }`}
+                  >
                     <div className="flex items-center gap-3">
                       {/* Badge de nivel */}
-                      <span className={`w-8 h-8 rounded-lg flex items-center justify-center text-sm font-black ${
-                        isLevelComplete
-                          ? "bg-[#A78BFA] text-white"
-                          : "bg-pink-50 text-[#F472B6]"
-                      }`}>
+                      <span
+                        className={`w-8 h-8 rounded-lg flex items-center justify-center text-sm font-black ${
+                          isLevelComplete ? "bg-[#A78BFA] text-white" : "bg-pink-50 text-[#F472B6]"
+                        }`}
+                      >
                         {safeLvlDisplay}
                       </span>
                       <h3 className="text-base font-black text-slate-800">{levelName}</h3>
@@ -168,8 +171,12 @@ export default async function ProgressPage() {
                           ) : (
                             <div className="space-y-1.5">
                               <div className="flex justify-between items-center">
-                                <span className="text-sm font-bold text-slate-700">{skill.name}</span>
-                                <span className="text-sm font-black text-[#F472B6]">{currentScore}%</span>
+                                <span className="text-sm font-bold text-slate-700">
+                                  {skill.name}
+                                </span>
+                                <span className="text-sm font-black text-[#F472B6]">
+                                  {currentScore}%
+                                </span>
                               </div>
                               <div className="h-2 bg-slate-100 rounded-full overflow-hidden">
                                 <div
@@ -246,9 +253,9 @@ export default async function ProgressPage() {
                 </p>
                 <p className="text-xs text-slate-500 leading-relaxed">
                   Al marcar una skill como 100%, el sistema otorga
-                  <span className="font-bold text-[#F472B6]"> +50 pts</span> automáticamente.
-                  Si todas las skills del nivel se completan,
-                  la patinadora recibe <span className="font-bold text-[#A78BFA]"> +200 pts + badge</span>.
+                  <span className="font-bold text-[#F472B6]"> +50 pts</span> automáticamente. Si
+                  todas las skills del nivel se completan, la patinadora recibe{" "}
+                  <span className="font-bold text-[#A78BFA]"> +200 pts + badge</span>.
                 </p>
               </div>
             </MotionWrapper>

@@ -1,6 +1,6 @@
 /**
  * layout.tsx (dashboard)
- * 
+ *
  * Layout compartido por todas las rutas del dashboard.
  * Estilo "Glide": Sidebar fijo a la izquierda, área de contenido con tarjeta grande blanca.
  */
@@ -11,13 +11,11 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   return (
     // El body ya tiene el fondo y el gradiente de globals.css, así que usamos transparente o fondo muy sutil aquí
     <div className="min-h-screen w-full flex p-4 gap-6 box-border">
-
       {/* SIDEBAR: fijo a la izquierda */}
       <Sidebar />
 
       {/* ÁREA PRINCIPAL: tarjeta contenedora */}
       <main className="flex-grow bg-white rounded-[24px] border border-slate-100 shadow-[0_4px_32px_rgba(15,23,42,0.03)] overflow-hidden flex flex-col h-[calc(100vh-32px)]">
-
         {/* Barra superior */}
         <header className="h-24 px-10 flex items-center justify-between border-b border-slate-50/80 bg-white/50 backdrop-blur-md z-10 sticky top-0">
           <div className="flex flex-col gap-1">
@@ -36,9 +34,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         </header>
 
         {/* Contenido de la ruta */}
-        <div className="flex-grow p-10 overflow-y-auto">
-          {children}
-        </div>
+        <div className="flex-grow p-10 overflow-y-auto">{children}</div>
       </main>
     </div>
   );

@@ -18,31 +18,26 @@ export default function MotionWrapper({
   direction = "up",
   className = ""
 }: MotionWrapperProps) {
-
   const directions = {
     up: { y: 20 },
     down: { y: -20 },
     left: { x: 20 },
-    right: { x: -20 },
+    right: { x: -20 }
   };
 
   return (
     <motion.div
       className={className}
-
       // nunca ocultar UI en SSR
       initial={{ opacity: 1 }}
-
       // animación real
       animate={{
         opacity: 1,
         x: 0,
         y: 0
       }}
-
       // estado inicial visual SOLO en cliente (sin romper SSR)
       style={directions[direction]}
-
       transition={{
         duration,
         delay,

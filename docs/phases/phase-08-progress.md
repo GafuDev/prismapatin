@@ -8,8 +8,8 @@ Mostrar progreso de habilidades de patinaje.
 
 ## Archivos a modificar
 
-* /apps/web/app/(dashboard)/progress/*
-* /apps/web/components/progress/*
+- /apps/web/app/(dashboard)/progress/\*
+- /apps/web/components/progress/\*
 
 ---
 
@@ -17,49 +17,49 @@ Mostrar progreso de habilidades de patinaje.
 
 ### UX
 
-* visual simple (barras, checklists)
-* fácil de entender en segundos
+- visual simple (barras, checklists)
+- fácil de entender en segundos
 
 ---
 
 ### Componentes
 
-* SkillList
-* ProgressBar
-* CompletionState
+- SkillList
+- ProgressBar
+- CompletionState
 
 ---
 
 ### Seguridad
 
-* solo ver progreso propio o autorizado
-* respetar tenantId
+- solo ver progreso propio o autorizado
+- respetar tenantId
 
 ---
 
 ### Logging
 
-* carga de progreso
-* errores de renderizado
+- carga de progreso
+- errores de renderizado
 
 ---
 
 ### Principio mínimo privilegio
 
-* evitar exposición de datos de otros usuarios
+- evitar exposición de datos de otros usuarios
 
 ---
 
 ## Validación obligatoria
 
-* datos correctos por usuario
-* UI clara
-* sin sobrecarga visual
+- datos correctos por usuario
+- UI clara
+- sin sobrecarga visual
 
 ---
 
 ## Done criteria
 
-* progreso visible
-* sistema usable
-* integración con backend correcta
+- progreso visible
+- sistema usable
+- integración con backend correcta

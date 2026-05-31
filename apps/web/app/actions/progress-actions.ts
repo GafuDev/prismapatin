@@ -1,18 +1,18 @@
 /**
  * progress-actions.ts
- * 
+ *
  * Server Actions para el sistema de progreso técnico.
- * 
+ *
  * INTEGRACIÓN CON GAMIFICACIÓN (FASE 3):
  * Cuando un coach actualiza el puntaje de una habilidad, este módulo
  * evalúa automáticamente dos eventos:
- * 
+ *
  *   1. Skill completada (score = 100):
  *      → Motor 2 otorga 50 puntos del sistema: "Habilidad completada"
- * 
+ *
  *   2. Nivel completo (todas las skills del nivel en 100):
  *      → Motor 2 otorga 200 puntos + badge de nivel automática
- * 
+ *
  * Esto cierra el ciclo de la gamificación sin intervención manual del coach.
  */
 "use server";
@@ -29,7 +29,7 @@ import { awardSystemPoints } from "./gamification-actions";
 const LEVEL_NAMES: Record<number, string> = {
   1: "Iniciación",
   2: "Intermedio",
-  3: "Avanzado",
+  3: "Avanzado"
 };
 
 /**
@@ -37,19 +37,19 @@ const LEVEL_NAMES: Record<number, string> = {
  */
 export async function getSkills() {
   try {
-    const session = await getServerSession(authOptions) as Session | null;
+    const session = (await getServerSession(authOptions)) as Session | null;
     if (!session?.user?.tenantId) {
       return { success: false, error: "UNAUTHORIZED", data: null };
     }
 
     const skills = await prisma.skill.findMany({
       where: { tenantId: session.user.tenantId },
-      orderBy: [{ level: "asc" }, { order: "asc" }],
+      orderBy: [{ level: "asc" }, { order: "asc" }]
     });
     return { success: true, error: null, data: skills ?? [] };
   } catch (error) {
     logger.error("[getSkills] Error", {
-      error: error instanceof Error ? error.message : String(error),
+      error: error instanceof Error ? error.message : String(error)
     });
     return { success: false, error: "INTERNAL_SERVER_ERROR", data: null };
   }
@@ -60,7 +60,7 @@ export async function getSkills() {
  */
 export async function getMemberProgress(memberId: string) {
   try {
-    const session = await getServerSession(authOptions) as Session | null;
+    const session = (await getServerSession(authOptions)) as Session | null;
     if (!session?.user?.tenantId) {
       return { success: false, error: "UNAUTHORIZED", data: null };
     }
@@ -68,14 +68,14 @@ export async function getMemberProgress(memberId: string) {
     const progress = await prisma.progress.findMany({
       where: {
         tenantId: session.user.tenantId,
-        memberId,
+        memberId
       },
-      include: { skill: true },
+      include: { skill: true }
     });
     return { success: true, error: null, data: progress ?? [] };
   } catch (error) {
     logger.error("[getMemberProgress] Error", {
-      error: error instanceof Error ? error.message : String(error),
+      error: error instanceof Error ? error.message : String(error)
     });
     return { success: false, error: "INTERNAL_SERVER_ERROR", data: null };
   }
@@ -86,15 +86,18 @@ export async function getMemberProgress(memberId: string) {
  */
 export async function updateSkillProgress(memberId: string, skillId: string, score: number) {
   try {
-    const session = await getServerSession(authOptions) as Session | null;
-    if (!session?.user?.tenantId || !["ADMIN", "COACH", "OWNER"].includes(session.user.role ?? "")) {
+    const session = (await getServerSession(authOptions)) as Session | null;
+    if (
+      !session?.user?.tenantId ||
+      !["ADMIN", "COACH", "OWNER"].includes(session.user.role ?? "")
+    ) {
       return { success: false, error: "UNAUTHORIZED", data: null };
     }
 
     // Cargamos el estado previo del progreso para detectar si el skill
     // ya estaba en 100 antes de esta actualización (evitar puntos dobles)
     const previousProgress = await prisma.progress.findUnique({
-      where: { memberId_skillId: { memberId, skillId } },
+      where: { memberId_skillId: { memberId, skillId } }
     });
 
     // Cargamos la skill para saber su nivel y nombre
@@ -111,8 +114,8 @@ export async function updateSkillProgress(memberId: string, skillId: string, sco
         memberId,
         skillId,
         score,
-        tenantId: session.user.tenantId,
-      },
+        tenantId: session.user.tenantId
+      }
     });
 
     logger.info("Progreso actualizado", { memberId, skillId, score, skillName: skill.name });
@@ -134,15 +137,15 @@ export async function updateSkillProgress(memberId: string, skillId: string, sco
 
       // ② ¿Todas las skills del mismo nivel están en 100?
       const levelSkills = await prisma.skill.findMany({
-        where: { tenantId: session.user.tenantId, level: skill.level },
+        where: { tenantId: session.user.tenantId, level: skill.level }
       });
 
       const levelProgress = await prisma.progress.findMany({
         where: {
           tenantId: session.user.tenantId,
           memberId,
-          skillId: { in: levelSkills.map((s: Skill) => s.id) },
-        },
+          skillId: { in: levelSkills.map((s: Skill) => s.id) }
+        }
       });
 
       // Verificamos que TODAS las skills del nivel tengan score = 100
@@ -168,7 +171,7 @@ export async function updateSkillProgress(memberId: string, skillId: string, sco
         logger.info("Nivel completo → badge + puntos automáticos", {
           memberId,
           level: skill.level,
-          levelName,
+          levelName
         });
       }
     }
@@ -180,7 +183,7 @@ export async function updateSkillProgress(memberId: string, skillId: string, sco
     return { success: true, error: null, data: progress };
   } catch (error) {
     logger.error("[updateSkillProgress] Error", {
-      error: error instanceof Error ? error.message : String(error),
+      error: error instanceof Error ? error.message : String(error)
     });
     return { success: false, error: "INTERNAL_SERVER_ERROR", data: null };
   }

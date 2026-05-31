@@ -26,7 +26,9 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
   try {
     getServerEnv();
     const session = await requireSessionClaims();
-    const post = await withApiTimeout(updatePost((await context.params).id, session, await readJson(request)));
+    const post = await withApiTimeout(
+      updatePost((await context.params).id, session, await readJson(request))
+    );
     logger.info("Post updated", logContext(request, session.tenantId));
     if (!post) return jsonError(new Error("Post not found"), 404);
     return NextResponse.json(post);
@@ -60,5 +62,9 @@ export async function DELETE(request: NextRequest, context: RouteContext) {
 }
 
 function logContext(request: NextRequest, tenantId?: string) {
-  return { path: request.nextUrl.pathname, requestId: request.headers.get("x-request-id"), tenantId };
+  return {
+    path: request.nextUrl.pathname,
+    requestId: request.headers.get("x-request-id"),
+    tenantId
+  };
 }

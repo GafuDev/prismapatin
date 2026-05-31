@@ -8,9 +8,9 @@ Automatizar validación, build y despliegue.
 
 ## Archivos a modificar
 
-* /.github/workflows/*
-* package.json scripts
-* Docker config
+- /.github/workflows/\*
+- package.json scripts
+- Docker config
 
 ---
 
@@ -28,47 +28,47 @@ Automatizar validación, build y despliegue.
 
 ### Seguridad
 
-* no exponer secretos
-* usar variables seguras
+- no exponer secretos
+- usar variables seguras
 
 ---
 
 ### Validación
 
-* NO merge si falla pipeline
+- NO merge si falla pipeline
 
 ---
 
 ### Dependencias
 
-* revisar npm audit
-* no forzar fixes peligrosos
+- revisar npm audit
+- no forzar fixes peligrosos
 
 ---
 
 ### Logging
 
-* logs de build claros
-* errores visibles
+- logs de build claros
+- errores visibles
 
 ---
 
 ### Principio mínimo privilegio
 
-* permisos mínimos en CI
+- permisos mínimos en CI
 
 ---
 
 ## Validación obligatoria
 
-* pipeline pasa sin errores
-* build reproducible
-* docker funcional
+- pipeline pasa sin errores
+- build reproducible
+- docker funcional
 
 ---
 
 ## Done criteria
 
-* CI/CD activo
-* despliegue confiable
-* base lista para escalar
+- CI/CD activo
+- despliegue confiable
+- base lista para escalar

@@ -8,8 +8,8 @@ Implementar interfaz para gestionar miembros del club.
 
 ## Archivos a modificar
 
-* /apps/web/app/(dashboard)/members/*
-* /apps/web/components/members/*
+- /apps/web/app/(dashboard)/members/\*
+- /apps/web/components/members/\*
 
 ---
 
@@ -17,49 +17,49 @@ Implementar interfaz para gestionar miembros del club.
 
 ### UX
 
-* listado simple
-* vista detalle
-* acciones claras (crear, editar)
+- listado simple
+- vista detalle
+- acciones claras (crear, editar)
 
 ---
 
 ### Seguridad
 
-* solo ADMIN/COACH pueden modificar
-* validación en frontend (y backend ya existente)
+- solo ADMIN/COACH pueden modificar
+- validación en frontend (y backend ya existente)
 
 ---
 
 ### Validación
 
-* formularios con validación estricta
-* manejo de errores visible
+- formularios con validación estricta
+- manejo de errores visible
 
 ---
 
 ### Logging
 
-* creación/edición/eliminación
-* intentos fallidos
+- creación/edición/eliminación
+- intentos fallidos
 
 ---
 
 ### Principio mínimo privilegio
 
-* USER solo visualiza
+- USER solo visualiza
 
 ---
 
 ## Validación obligatoria
 
-* roles respetados
-* formularios validados
-* sin datos inconsistentes
+- roles respetados
+- formularios validados
+- sin datos inconsistentes
 
 ---
 
 ## Done criteria
 
-* CRUD funcional desde UI
-* sin errores
-* UX clara
+- CRUD funcional desde UI
+- sin errores
+- UX clara

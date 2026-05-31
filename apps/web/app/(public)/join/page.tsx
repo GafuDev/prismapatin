@@ -5,8 +5,8 @@ import ContactForm from "../../../components/ui/ContactForm";
 export default function JoinPage() {
   return (
     <div className="pb-24">
-      <PageHero 
-        title="Únete al Club" 
+      <PageHero
+        title="Únete al Club"
         subtitle="Forma parte de la familia Prisma Patín y comienza tu viaje sobre ruedas."
         breadcrumb={[{ name: "Unirse", href: "/join" }]}
       />

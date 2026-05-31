@@ -27,7 +27,5 @@ export default async function MembersPage() {
 
   const members = result.data ?? [];
 
-  return (
-    <MembersList initialMembers={members} />
-  );
+  return <MembersList initialMembers={members} />;
 }

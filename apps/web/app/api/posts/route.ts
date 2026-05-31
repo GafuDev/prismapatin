@@ -32,5 +32,9 @@ export async function POST(request: NextRequest) {
 }
 
 function logContext(request: NextRequest, tenantId?: string) {
-  return { path: request.nextUrl.pathname, requestId: request.headers.get("x-request-id"), tenantId };
+  return {
+    path: request.nextUrl.pathname,
+    requestId: request.headers.get("x-request-id"),
+    tenantId
+  };
 }
