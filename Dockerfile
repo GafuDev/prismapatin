@@ -8,7 +8,11 @@ COPY packages/auth/package.json packages/auth/
 COPY packages/db/package.json packages/db/
 COPY packages/logger/package.json packages/logger/
 COPY packages/types/package.json packages/types/
- 
+
+# Prisma necesita el esquema durante el postinstall de npm ci
+COPY packages/db/prisma/ packages/db/prisma/
+COPY prisma.config.mjs ./
+
 RUN npm ci
  
 # ---------- BUILDER ----------
@@ -45,7 +49,7 @@ COPY --from=builder --chown=nextjs:nodejs /app/apps/web/.next/standalone ./
  
 # Static (CRÍTICO para UI)
 #COPY --from=builder --chown=nextjs:nodejs /app/apps/web/.next/static ./.next/static
-COPY --from=builder /app/apps/web/.next/static ./.next/static
+COPY --from=builder --chown=nextjs:nodejs /app/apps/web/.next/static ./apps/web/.next/static
 
 # 👇 CAMBIO: Copia de la carpeta public requerida para recursos estáticos globales
 #COPY --from=builder --chown=nextjs:nodejs /app/apps/web/public ./public
