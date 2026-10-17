@@ -13,10 +13,12 @@ import { authOptions } from "@repo/auth";
 export const dynamic = "force-dynamic";
 
 import { getMemberProfile } from "../../actions/profile-actions";
+import ProfileLevelCard from "../../../components/profile/ProfileLevelCard";
 import ProfileScoreCard from "../../../components/profile/ProfileScoreCard";
 import ProfileBadges from "../../../components/profile/ProfileBadges";
 import ProfileProgress from "../../../components/profile/ProfileProgress";
 import ProfileActivity from "../../../components/profile/ProfileActivity";
+import ProfileStreakCard from "../../../components/profile/ProfileStreakCard";
 
 export default async function ProfilePage() {
   const session = await getServerSession(authOptions);
@@ -53,7 +55,7 @@ export default async function ProfilePage() {
     );
   }
 
-  const { member, totalScore, recentActivity, activeTitle } = data;
+  const { member, totalScore, recentActivity, activeTitle, currentStreak } = data;
 
   // Iniciales para el avatar (usamos firstName y lastName)
   const initials = `${member.firstName[0]}${member.lastName[0]}`.toUpperCase();
@@ -103,6 +105,8 @@ export default async function ProfilePage() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Columna izquierda: Score + Progreso técnico */}
         <div className="lg:col-span-1 space-y-6">
+          <ProfileLevelCard xp={totalScore} />
+          <ProfileStreakCard days={currentStreak} />
           <ProfileScoreCard score={totalScore} />
           <ProfileProgress items={member.progress} />
         </div>

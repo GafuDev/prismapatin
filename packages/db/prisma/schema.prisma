@@ -13,6 +13,18 @@ enum Role {
   MEMBER
 }
 
+enum MissionType {
+  DAILY
+  WEEKLY
+  SPECIAL
+}
+
+enum SeasonRewardType {
+  BADGE
+  FRAME
+  TITLE
+}
+
 model Tenant {
   id        String     @id @default(cuid())
   name      String
@@ -28,6 +40,8 @@ model Tenant {
   titles    Title[]
   frames    Frame[]
   pointLogs PointLog[] // Historial de puntos del tenant
+  missions  Mission[]
+  seasons   Season[]
 }
 
 model User {
@@ -77,11 +91,85 @@ model Member {
   titles    MemberTitle[]
   frames    MemberFrame[]
   pointLogs PointLog[] // Eventos de puntos asociados a este miembro
+  missions  MemberMission[]
+  seasons   MemberSeason[]
   tenant    Tenant     @relation(fields: [tenantId], references: [id], onDelete: Cascade)
   user      User?      @relation(fields: [userId], references: [id], onDelete: SetNull)
 
   @@index([tenantId])
   @@index([userId])
+}
+
+model Season {
+  id          String          @id @default(cuid())
+  tenantId    String
+  name        String
+  description String?
+  startsAt    DateTime
+  endsAt      DateTime
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+  tenant      Tenant          @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  rewards     SeasonReward[]
+  members     MemberSeason[]
+
+  @@unique([tenantId, name])
+  @@index([tenantId, startsAt, endsAt])
+}
+
+model SeasonReward {
+  id          String           @id @default(cuid())
+  seasonId    String
+  name        String
+  description String?
+  type        SeasonRewardType
+  requiredXp  Int
+  season      Season           @relation(fields: [seasonId], references: [id], onDelete: Cascade)
+
+  @@unique([seasonId, name])
+  @@index([seasonId, requiredXp])
+}
+
+model MemberSeason {
+  id        String   @id @default(cuid())
+  memberId  String
+  seasonId  String
+  joinedAt  DateTime @default(now())
+  member    Member   @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  season    Season   @relation(fields: [seasonId], references: [id], onDelete: Cascade)
+
+  @@unique([memberId, seasonId])
+  @@index([memberId])
+}
+
+model Mission {
+  id          String          @id @default(cuid())
+  tenantId    String
+  name        String
+  description String
+  type        MissionType
+  xpReward    Int
+  isActive    Boolean         @default(true)
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+  tenant      Tenant          @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  members     MemberMission[]
+
+  @@unique([tenantId, name])
+  @@index([tenantId, type, isActive])
+}
+
+model MemberMission {
+  id          String   @id @default(cuid())
+  memberId    String
+  missionId   String
+  periodKey   String
+  completedAt DateTime @default(now())
+  member      Member   @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  mission     Mission  @relation(fields: [missionId], references: [id], onDelete: Cascade)
+
+  @@unique([memberId, missionId, periodKey])
+  @@index([memberId])
 }
 
 model Skill {

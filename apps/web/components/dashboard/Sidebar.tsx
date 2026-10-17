@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion } from "framer-motion";
-import { User, Users, Trophy, Settings, LogOut, ChevronRight, LayoutDashboard } from "lucide-react";
+import { User, Users, Trophy, Settings, LogOut, ChevronRight, LayoutDashboard, Target, Medal, CalendarRange } from "lucide-react";
 
 // FASE 2: SIDEBAR REAL
 const menuItems = [
@@ -11,6 +11,9 @@ const menuItems = [
   { name: "Mi Perfil", href: "/dashboard/profile", icon: User },
   { name: "Miembros", href: "/dashboard/members", icon: Users },
   { name: "Progreso", href: "/dashboard/progress", icon: Trophy },
+  { name: "Misiones", href: "/dashboard/missions", icon: Target },
+  { name: "Ranking", href: "/dashboard/ranking", icon: Medal },
+  { name: "Temporadas", href: "/dashboard/seasons", icon: CalendarRange },
   { name: "Configuración", href: "/dashboard/settings", icon: Settings }
 ];
 

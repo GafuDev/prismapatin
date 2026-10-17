@@ -83,3 +83,104 @@ Para probar el sistema localmente o en un entorno staging:
 ---
 
 _No estamos haciendo software. Estamos creando motivación, autoestima y disciplina para cada patinadora._ 💜
+
+---
+
+## Auditoria OCTUBRE2026, PASO A SEGUIR PARA FINALIZAR APP:
+
+> Auditoría realizada el 17/10/2026. Estado general: **Motor de Gamificación completo (Fases 4-10)**.
+> Quedan brechas críticas de seguridad, deuda técnica de UI y fases del ROADMAP_FINAL sin completar.
+
+### ✅ GAMIFICACIÓN — COMPLETADO (Fases 4-10)
+
+- [x] `level-service.ts` + `ProfileLevelCard.tsx` — Niveles 1-20 dinámicos por XP
+- [x] `badge-engine.ts` — 8 badges automáticas por XP y habilidades
+- [x] `title-engine.ts` — 7 títulos automáticos, solo uno activo
+- [x] `mission-service.ts` + `mission-actions.ts` + `/dashboard/missions` — Misiones DAILY/WEEKLY
+- [x] `streak-service.ts` + `ProfileStreakCard.tsx` — Racha con premios de XP
+- [x] `ranking-actions.ts` + `/dashboard/ranking` — Top 10 por tenant (NUNCA global)
+- [x] `season-service.ts` + `season-actions.ts` + `/dashboard/seasons` — Temporadas con recompensas
+- [x] Schema Prisma: `Mission`, `MemberMission`, `Season`, `SeasonReward`, `MemberSeason`
+- [x] Doble motor integrado: `assignManualPoints` + `awardSystemPoints`
+
+---
+
+### 🔴 PRIORIDAD 1 — BRECHAS DE SEGURIDAD (Corregir antes de producción)
+
+1. **`getMemberAchievements` (`gamification-actions.ts` L.162-164):**
+   - **Problema:** `memberBadge/Title/Frame.findMany` filtra solo por `memberId` sin verificar que pertenezca al `session.user.tenantId`.
+   - **Fix:** Agregar `const member = await prisma.member.findFirst({ where: { id: memberId, tenantId: session.user.tenantId } })` antes de las queries. Si `!member` retornar `FORBIDDEN`.
+
+2. **`awardBadge` (`gamification-actions.ts` L.190-194):**
+   - **Problema:** No verifica que `badgeId` pertenezca al tenant de la sesión antes del upsert.
+   - **Fix:** `await prisma.badge.findFirstOrThrow({ where: { id: badgeId, tenantId: session.user.tenantId } })` antes del upsert.
+
+3. **`setActiveTitle` (`gamification-actions.ts` L.211-232):**
+   - **Problema:** No verifica que `titleId` pertenezca al tenant de la sesión.
+   - **Fix:** Verificar `title.tenantId === session.user.tenantId` antes de ejecutar el `updateMany/update`.
+
+4. **`getMemberProfile` sin `memberId` (`profile-actions.ts` L.37):**
+   - **Problema:** `where: { userId: session.user.id }` sin `tenantId` puede devolver el perfil del tenant incorrecto en un escenario multi-tenant real.
+   - **Fix:** Cambiar a `where: { userId: session.user.id, tenantId: session.user.tenantId }`.
+
+---
+
+### 🟡 PRIORIDAD 2 — VALIDACIONES ZOD FALTANTES
+
+Agregar schemas Zod + `safeParse` en las siguientes acciones (actualmente solo validan tipo primitivo):
+
+- `gamification-actions.ts` → `getMemberAchievements(memberId)` — agregar `z.string().cuid()`
+- `gamification-actions.ts` → `awardBadge(memberId, badgeId)` — agregar schema con ambos cuid
+- `gamification-actions.ts` → `setActiveTitle(memberId, titleId, active)` — agregar `z.boolean()`
+- `progress-actions.ts` → `updateSkillProgress(memberId, skillId, score)` — agregar `z.number().int().min(0).max(100)`
+- `mission-actions.ts` → `completeMissionAction` — validar `missionId` como `z.string().cuid()`
+
+---
+
+### 🟡 PRIORIDAD 3 — DEUDA TÉCNICA DE UI
+
+- **Sidebar — Cerrar Sesión:** Botón sin `signOut()` de `next-auth/react`. Actualmente es decorativo y no cierra la sesión.
+- **Dashboard layout header (`layout.tsx` L.32):** Avatar "PP" hardcodeado. Reemplazar con iniciales reales del `session.user` via Server Component o contexto.
+- **`season-service.ts`:** El `upsert MemberSeason` es un side-effect dentro de una función de lectura. Extraer a una función dedicada `joinSeason()` para respetar el principio de responsabilidad única (SRP).
+- **`ProfileStreakCard.tsx`:** Corregir "dia" → "día" y "dias" → "días" (tildes faltantes en español).
+
+---
+
+### ❌ PRIORIDAD 4 — ROADMAP_FINAL (Fases pendientes)
+
+**Fase 3 — Testing (0% implementado — ningún archivo .test.ts existe):**
+- Instalar `vitest` en el workspace web.
+- Tests unitarios obligatorios: `calculateLevelProgress`, `getMissionPeriodKey`, `getMemberStreak`, `isRuleCompleted` (badge-engine).
+- Test de integración: `assignManualPoints` con Prisma mockeado.
+- Test de autenticación: verificar que rutas `/dashboard/*` retornen 302 sin sesión válida.
+
+**Fase 4 — CI/CD (0% implementado — no existe `.github/workflows/`):**
+- Crear `.github/workflows/ci.yml` con pipeline: `typecheck` → `lint` → `npm audit` → `prisma validate` → `build`.
+- Agregar job de deploy automático a Docker Registry.
+
+**Fase 5 — Performance & Accesibilidad (parcial):**
+- Reemplazar `<img>` por `next/image` donde aplique.
+- Agregar lazy loading en componentes de la columna derecha del perfil (`ProfileBadges`, `ProfileActivity`).
+- Verificar contraste de `text-main-gray` sobre fondos blancos (objetivo WCAG AA: ratio ≥ 4.5:1).
+- Medir LCP con Lighthouse (objetivo: < 2.5s).
+
+**Fase 1 — Animaciones Glide Pro (parcial):**
+- Agregar `MotionWrapper` con fade-in en: `/dashboard/missions`, `/dashboard/ranking`, `/dashboard/seasons`.
+- Añadir microinteracción al completar una misión (toast animado con XP ganada).
+
+---
+
+### 🔧 COMANDOS DE VALIDACIÓN RÁPIDA
+
+```bash
+# Ejecutar desde la raíz del monorepo
+npx prisma validate --schema packages/db/prisma/schema.prisma
+npm run typecheck
+npm run lint
+npm audit --audit-level=moderate
+npm run build
+```
+
+---
+
+*Auditoría generada — Prisma Patín v1.0 — Octubre 2026*

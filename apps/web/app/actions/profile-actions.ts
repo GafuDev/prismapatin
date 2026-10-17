@@ -13,6 +13,7 @@ import { getServerSession, type Session } from "next-auth";
 import { authOptions } from "@repo/auth";
 import { prisma } from "@repo/db";
 import { logger } from "@repo/logger";
+import { getMemberStreak } from "../../services/gamification/streak-service";
 
 /**
  * getMemberProfile
@@ -75,11 +76,13 @@ export async function getMemberProfile(memberId?: string) {
       where: { memberId: member.id, tenantId: session.user.tenantId },
       _sum: { points: true }
     });
+    const currentStreak = await getMemberStreak(member.id, session.user.tenantId);
 
     const profileData = {
       member,
       totalScore: totalScore._sum.points ?? 0,
       recentActivity: pointLogs ?? [],
+      currentStreak,
       activeTitle:
         (member.titles as { isActive: boolean; title: { name: string } }[])?.find((t) => t.isActive)
           ?.title.name ?? null

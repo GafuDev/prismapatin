@@ -2,6 +2,7 @@ import js from "@eslint/js";
 import nextPlugin from "@next/eslint-plugin-next";
 import prettier from "eslint-config-prettier";
 import tseslint from "typescript-eslint";
+import globals from "globals";
 
 export default [
   {
@@ -27,6 +28,14 @@ export default [
     settings: {
       next: {
         rootDir: "apps/web/"
+      }
+    }
+  },
+  {
+    files: ["**/*.config.js", "**/*.config.mjs"],
+    languageOptions: {
+      globals: {
+        ...globals.node // Esto le dice a ESLint que 'process' sí existe aquí
       }
     }
   },
