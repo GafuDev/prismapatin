@@ -23,6 +23,7 @@ import { logger } from "@repo/logger";
 import { getServerSession, type Session } from "next-auth";
 import { authOptions } from "@repo/auth";
 import { revalidatePath } from "next/cache";
+import { z } from "zod";
 import { awardSystemPoints } from "./gamification-actions";
 
 // Nombres de nivel para las badges automáticas y los mensajes
@@ -31,6 +32,13 @@ const LEVEL_NAMES: Record<number, string> = {
   2: "Intermedio",
   3: "Avanzado"
 };
+
+// Schema Zod para validar entradas de updateSkillProgress
+const updateSkillProgressSchema = z.object({
+  memberId: z.string().min(1).max(64),
+  skillId: z.string().min(1).max(64),
+  score: z.number().int().min(0).max(100)
+});
 
 /**
  * getSkills
@@ -94,46 +102,56 @@ export async function updateSkillProgress(memberId: string, skillId: string, sco
       return { success: false, error: "UNAUTHORIZED", data: null };
     }
 
+    // Validar inputs
+    const parsed = updateSkillProgressSchema.safeParse({ memberId, skillId, score });
+    if (!parsed.success) {
+      return { success: false, error: "BAD_REQUEST", data: null };
+    }
+    const { memberId: safeId, skillId: safeSkillId, score: safeScore } = parsed.data;
+
     // Cargamos el estado previo del progreso para detectar si el skill
     // ya estaba en 100 antes de esta actualización (evitar puntos dobles)
     const previousProgress = await prisma.progress.findUnique({
-      where: { memberId_skillId: { memberId, skillId } }
+      where: { memberId_skillId: { memberId: safeId, skillId: safeSkillId } }
     });
 
-    // Cargamos la skill para saber su nivel y nombre
-    const skill = await prisma.skill.findUnique({ where: { id: skillId } });
+    // Cargamos la skill para saber su nivel y nombre.
+    // La skill debe pertenecer al tenant activo (previene manipulación de IDs).
+    const skill = await prisma.skill.findFirst({
+      where: { id: safeSkillId, tenantId: session.user.tenantId }
+    });
     if (!skill) {
       return { success: false, error: "NOT_FOUND", data: null };
     }
 
     // Guardamos el nuevo progreso en la BD
     const progress = await prisma.progress.upsert({
-      where: { memberId_skillId: { memberId, skillId } },
-      update: { score, updatedAt: new Date() },
+      where: { memberId_skillId: { memberId: safeId, skillId: safeSkillId } },
+      update: { score: safeScore, updatedAt: new Date() },
       create: {
-        memberId,
-        skillId,
-        score,
+        memberId: safeId,
+        skillId: safeSkillId,
+        score: safeScore,
         tenantId: session.user.tenantId
       }
     });
 
-    logger.info("Progreso actualizado", { memberId, skillId, score, skillName: skill.name });
+    logger.info("Progreso actualizado", { memberId: safeId, skillId: safeSkillId, score: safeScore, skillName: skill.name });
 
     // ① ¿El skill acaba de completarse (de <100 a 100)?
     const wasCompleted = previousProgress?.score === 100;
-    const isNowCompleted = score === 100;
+    const isNowCompleted = safeScore === 100;
 
     if (isNowCompleted && !wasCompleted) {
       // Primer completado: otorgamos puntos automáticos del sistema
       await awardSystemPoints(
-        memberId,
+        safeId,
         session.user.tenantId,
         50,
         `Habilidad completada: ${skill.name}`
       );
 
-      logger.info("Skill completada → puntos automáticos", { memberId, skillName: skill.name });
+      logger.info("Skill completada → puntos automáticos", { memberId: safeId, skillName: skill.name });
 
       // ② ¿Todas las skills del mismo nivel están en 100?
       const levelSkills = await prisma.skill.findMany({
@@ -143,7 +161,7 @@ export async function updateSkillProgress(memberId: string, skillId: string, sco
       const levelProgress = await prisma.progress.findMany({
         where: {
           tenantId: session.user.tenantId,
-          memberId,
+          memberId: safeId,
           skillId: { in: levelSkills.map((s: Skill) => s.id) }
         }
       });
@@ -153,7 +171,7 @@ export async function updateSkillProgress(memberId: string, skillId: string, sco
         levelSkills.length > 0 &&
         levelSkills.every((ls: Skill) => {
           // La skill recién actualizada ya cuenta con el nuevo score
-          if (ls.id === skillId) return score === 100;
+          if (ls.id === safeSkillId) return safeScore === 100;
           return levelProgress.find((lp: Progress) => lp.skillId === ls.id)?.score === 100;
         });
 
@@ -162,14 +180,14 @@ export async function updateSkillProgress(memberId: string, skillId: string, sco
 
         // Puntos extra por completar el nivel completo
         await awardSystemPoints(
-          memberId,
+          safeId,
           session.user.tenantId,
           200,
           `Nivel completo: ${levelName}`
         );
 
         logger.info("Nivel completo → badge + puntos automáticos", {
-          memberId,
+          memberId: safeId,
           level: skill.level,
           levelName
         });

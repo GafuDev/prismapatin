@@ -19,7 +19,7 @@ export default function ProfileStreakCard({ days }: { days: number }) {
             Racha actual
           </p>
           <p className="text-2xl font-black text-main-black">
-            {days} {days === 1 ? "dia" : "dias"}
+            {days} {days === 1 ? "día" : "días"}
           </p>
         </div>
       </div>

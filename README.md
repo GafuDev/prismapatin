@@ -184,3 +184,77 @@ npm run build
 ---
 
 *Auditoría generada — Prisma Patín v1.0 — Octubre 2026*
+
+---
+
+## Remediación OCTUBRE2026 — Cambios aplicados:
+
+> **Estado:** ✅ Remediación completa aplicada el 25/10/2026.
+> Todos los hallazgos de la auditoría fueron resueltos sin regresiones.
+
+### 🔴 Seguridad — Brechas de tenantId corregidas
+
+| Función | Archivo | Corrección |
+|---|---|---|
+| `getMemberAchievements` | `gamification-actions.ts` | Verifica `memberId ∈ session.tenantId` antes de exponer badges/titles/frames |
+| `awardBadge` | `gamification-actions.ts` | Verifica `badgeId.tenantId === session.tenantId` antes del upsert |
+| `setActiveTitle` | `gamification-actions.ts` | Verifica `titleId.tenantId === session.tenantId` antes del update |
+| `getMemberProfile` | `profile-actions.ts` | Lookup sin `memberId` ahora incluye `tenantId` explícito |
+
+### 🟡 Validaciones Zod agregadas
+
+- `getMemberAchievements` → schema `idSchema` (min 1, max 64)
+- `awardBadge` → schema `awardBadgeSchema` (memberId + badgeId)
+- `setActiveTitle` → schema `setActiveTitleSchema` (memberId + titleId + boolean)
+- `updateSkillProgress` → schema `updateSkillProgressSchema` (score: int 0–100, IDs: max 64)
+- `completeMissionAction` → `z.string().min(1).max(64)` sobre `FormData`
+
+### 🟡 Deuda técnica UI corregida
+
+- **Sidebar `Cerrar Sesión`:** conectado a `signOut({ callbackUrl: "/" })` de `next-auth/react`
+- **Avatar header:** reemplaza "PP" hardcodeado por iniciales reales de `session.user.name`
+- **`season-service.ts`:** side-effect extraído a `joinSeason()` — `getMemberSeasons` es ahora pura lectura
+- **`ProfileStreakCard.tsx`:** "dia"/"dias" corregido a "día"/"días"
+
+### ✅ Tests unitarios creados (`apps/web/__tests__/`)
+
+- `level-service.test.ts` — 6 casos: niveles, XP parcial, max level, XP negativa, NaN
+- `mission-service.test.ts` — 5 casos: DAILY, WEEKLY (lun/sáb/dom), SPECIAL
+- `badge-engine.test.ts` — 8 casos: reglas XP, reglas SKILLS, integridad de BADGE_RULES
+- `tenant-isolation.test.ts` — 8 casos de integración: FORBIDDEN cross-tenant para getMemberAchievements, awardBadge y setActiveTitle
+
+### ✅ CI/CD configurado (`.github/workflows/ci.yml`)
+
+Pipeline de 5 jobs en paralelo:
+1. `quality` — TypeScript typecheck + ESLint
+2. `prisma` — `prisma validate`
+3. `security` — `npm audit --audit-level=moderate`
+4. `test` — Vitest (con coverage en rama main)
+5. `build` — Next.js build (solo si los 4 anteriores pasan)
+
+### 🔧 Comandos de verificación local (ejecutar en orden)
+
+```bash
+# 1. Instalar nuevas dependencias (vitest)
+npm install
+
+# 2. Validar schema Prisma
+npx prisma validate --schema packages/db/prisma/schema.prisma
+
+# 3. Typecheck todos los workspaces
+npm run typecheck
+
+# 4. Lint
+npm run lint
+
+# 5. Tests unitarios
+npm run test -w @repo/web
+
+# 6. Build de produccion
+npm run build
+```
+
+---
+
+*Remediación aplicada — Prisma Patín v1.0 — 25/10/2026*
+

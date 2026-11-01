@@ -2,8 +2,20 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { signOut } from "next-auth/react";
 import { motion } from "framer-motion";
-import { User, Users, Trophy, Settings, LogOut, ChevronRight, LayoutDashboard, Target, Medal, CalendarRange } from "lucide-react";
+import {
+  User,
+  Users,
+  Trophy,
+  Settings,
+  LogOut,
+  ChevronRight,
+  LayoutDashboard,
+  Target,
+  Medal,
+  CalendarRange
+} from "lucide-react";
 
 // FASE 2: SIDEBAR REAL
 const menuItems = [
@@ -20,11 +32,16 @@ const menuItems = [
 export default function Sidebar() {
   const pathname = usePathname();
 
-  return (
-    <aside className="w-[280px] h-[calc(100vh-32px)] sticky top-4 left-4 flex flex-col bg-white rounded-[24px] shadow-[0_4px_24px_rgba(15,23,42,0.04)] border border-slate-50 p-6 overflow-hidden">
+  function handleSignOut() {
+    // Redirige al home tras cerrar sesion. callbackUrl evita loops con el middleware.
+    void signOut({ callbackUrl: "/" });
+  }
+
+  return ( //aquí cambiamos w-[280px] por w-70 
+    <aside className="w-70 h-[calc(100vh-32px)] sticky top-4 left-4 flex flex-col bg-white rounded-3xl shadow-[0_4px_24px_rgba(15,23,42,0.04)] border border-slate-50 p-6 overflow-hidden">
       {/* Perfil / Header */}
       <div className="flex items-center gap-4 px-2 mb-10">
-        <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#F472B6] to-[#A78BFA] flex items-center justify-center text-white font-black text-xl shadow-sm shadow-pink-200">
+        <div className="w-12 h-12 rounded-2xl bg-linear-to-br from-[#F472B6] to-[#A78BFA] flex items-center justify-center text-white font-black text-xl shadow-sm shadow-pink-200">
           P
         </div>
         <div>
@@ -38,7 +55,7 @@ export default function Sidebar() {
       </div>
 
       {/* Navegación - Flex Column, Gap 12px (FASE 2) */}
-      <nav className="flex-grow flex flex-col gap-3">
+      <nav className="grow flex flex-col gap-3">
         {menuItems.map((item) => {
           const isActive =
             pathname === item.href ||
@@ -84,6 +101,7 @@ export default function Sidebar() {
       <div className="pt-6 border-t border-slate-50 mt-auto">
         <button
           type="button"
+          onClick={handleSignOut}
           className="w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-rose-500 font-bold text-sm hover:bg-rose-50 transition-all duration-300 group"
         >
           <LogOut className="w-5 h-5 group-hover:-translate-x-1 transition-transform" />

@@ -31,10 +31,12 @@ export async function getMemberProfile(memberId?: string) {
       return { success: false, error: "UNAUTHORIZED", data: null };
     }
 
-    // Determinamos qué miembro buscar:
+    // Determinamos qué miembro buscar.
+    // SEGURIDAD: siempre incluimos tenantId para evitar cruce de datos
+    // en escenarios donde un usuario pertenece a mas de un tenant.
     const where = memberId
       ? { id: memberId, tenantId: session.user.tenantId }
-      : { userId: session.user.id };
+      : { userId: session.user.id, tenantId: session.user.tenantId };
 
     const member = await prisma.member.findFirst({
       where,

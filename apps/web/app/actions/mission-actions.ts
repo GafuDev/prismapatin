@@ -8,6 +8,7 @@
 import { getServerSession, type Session } from "next-auth";
 import { authOptions } from "@repo/auth";
 import { prisma } from "@repo/db";
+import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import {
   completeMemberMission,
@@ -57,13 +58,15 @@ export async function getMyMissions() {
 }
 
 export async function completeMissionAction(formData: FormData): Promise<void> {
-  const missionId = formData.get("missionId");
-  if (typeof missionId !== "string") return;
+  const rawMissionId = formData.get("missionId");
+  // Validar que el campo sea un string con formato de ID valido
+  const parsed = z.string().min(1).max(64).safeParse(rawMissionId);
+  if (!parsed.success) return;
 
   const member = await getSessionMember();
   if (!member) return;
 
-  const result = await completeMemberMission(member.id, member.tenantId, missionId);
+  const result = await completeMemberMission(member.id, member.tenantId, parsed.data);
   if (!result.success) return;
 
   await evaluateAndAwardStreak(member.id, member.tenantId);

@@ -8,7 +8,7 @@
 import { getServerSession, type Session } from "next-auth";
 import { authOptions } from "@repo/auth";
 import { prisma } from "@repo/db";
-import { getMemberSeasons } from "../../services/gamification/season-service";
+import { getMemberSeasons, joinSeason } from "../../services/gamification/season-service";
 
 export async function getMySeasons() {
   const session = (await getServerSession(authOptions)) as Session | null;
@@ -20,8 +20,13 @@ export async function getMySeasons() {
   });
   if (!member) return { success: false as const, data: [] };
 
+  const seasons = await getMemberSeasons(member.id, session.user.tenantId);
+
+  // Registrar participacion del miembro en cada temporada activa
+  await Promise.all(seasons.map((season) => joinSeason(member.id, season.id)));
+
   return {
     success: true as const,
-    data: await getMemberSeasons(member.id, session.user.tenantId)
+    data: seasons
   };
 }
