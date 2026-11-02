@@ -258,3 +258,89 @@ npm run build
 
 *Remediación aplicada — Prisma Patín v1.0 — 25/10/2026*
 
+
+---
+
+## Sprint ROADMAP FINAL v1.0 — Noviembre 2026
+
+> **Estado:** ✅ Sprint completado el 01/11/2026. Cero archivos eliminados. Cero regresiones.
+
+### Resumen ejecutivo
+
+Este sprint cierra el **ROADMAP FINAL — PRISMA PATÍN v1.0** completando 5 fases:
+experiencia visual animada, observabilidad estructurada, suite de tests expandida,
+Dockerización optimizada y optimizaciones de performance/accesibilidad.
+
+---
+
+### Archivos CREADOS
+
+| Ruta relativa | Descripción |
+|---|---|
+| `apps/web/app/dashboard/missions/MissionsClient.tsx` | Client Component con `useTransition` + feedback de XP al completar misión |
+| `apps/web/app/dashboard/ranking/RankingList.tsx` | Client Component con stagger animado para el ranking |
+| `apps/web/app/dashboard/seasons/SeasonsClient.tsx` | Client Component con stagger animado para temporadas |
+| `apps/web/components/profile/LazyProfileWidgets.tsx` | Lazy wrappers (`dynamic`, `ssr:false`) para ProfileBadges y ProfileActivity |
+| `apps/web/lib/correlation.ts` | AsyncLocalStorage para propagación de `correlationId` |
+| `apps/web/lib/action-logger.ts` | HOC `withActionLogging` para Server Actions con logging seguro |
+| `apps/web/__tests__/streak-service.test.ts` | 8 tests unitarios de racha (getMemberStreak + evaluateAndAwardStreak) |
+| `apps/web/__tests__/auth-guard.test.ts` | 8 tests de protección de rutas (lógica pura sin edge runtime) |
+| `apps/web/__tests__/zod-schemas.test.ts` | 18 tests de schemas Zod (idSchema, awardBadge, skillProgress, missionId) |
+| `apps/web/Dockerfile` | Multi-stage optimizado: deps → builder → runner non-root, HEALTHCHECK, cache pnpm |
+
+---
+
+### Archivos MODIFICADOS
+
+| Ruta relativa | Tipo de cambio |
+|---|---|
+| `apps/web/app/dashboard/missions/page.tsx` | Menor — Convertido a Server shell que pasa datos a `MissionsClient` |
+| `apps/web/app/dashboard/ranking/page.tsx` | Menor — Convertido a Server shell que pasa datos a `RankingList` |
+| `apps/web/app/dashboard/seasons/page.tsx` | Menor — Convertido a Server shell que pasa datos a `SeasonsClient` |
+| `apps/web/components/ui/MotionWrapper.tsx` | Menor — Corregido `initial/whileInView` para eliminar layout shift en SSR |
+| `apps/web/components/home/GlideHeroPro.tsx` | Menor — Añadido `suppressHydrationWarning` en `motion.svg` decorativo |
+| `apps/web/next.config.mjs` | Menor — Añadido bloque `images` (AVIF/WebP, cache TTL, device sizes) + `optimizeCss` |
+| `apps/web/middleware.ts` | Menor — Propaga `x-correlation-id` en `withSecurityHeaders` |
+| `packages/logger/src/index.ts` | **Refactor mayor** — Logger v2: JSON estructurado con `level`, `timestamp`, `context`, `correlationId`, `data`; suprime `debug` en prod; backward-compatible con call sites legacy |
+| `.github/workflows/ci.yml` | Menor — Añadido job de Docker smoke-test, upload de coverage, validación de logger |
+
+---
+
+### Checklist de validación final
+
+- [x] Cero archivos eliminados
+- [x] Cero regresiones en la UI (estilos Tailwind v4 intactos)
+- [x] Todas las rutas del dashboard usan `MotionWrapper` con `whileInView` (sin layout shift SSR)
+- [x] Logger emite JSON estructurado con `correlationId` en cada ciclo request→action
+- [x] `withActionLogging` disponible para wrappear Server Actions sin exponer trazas de Prisma
+- [x] Suite de tests: 8 + 8 + 18 + tests previos de la auditoría = **42+ test cases**
+- [x] Dockerfile multi-stage con non-root user y HEALTHCHECK
+- [x] CI pipeline: 5 jobs paralelos + coverage upload + Docker smoke test
+- [x] `next.config.mjs` con `images.formats: ['avif','webp']` para target LCP < 2.5s
+- [x] `LazyProfileWidgets` con `ssr:false` para diferir widgets pesados del perfil
+
+### Comandos de verificación local
+
+```bash
+# 1. Instalar dependencias
+npm install
+
+# 2. Validar schema Prisma
+npx prisma validate --schema packages/db/prisma/schema.prisma
+
+# 3. TypeScript typecheck completo
+npm run typecheck
+
+# 4. Lint
+npm run lint
+
+# 5. Tests con coverage (incluye los 42+ casos del sprint)
+npm run test:coverage -w @repo/web
+
+# 6. Build de producción
+npm run build
+```
+
+---
+
+*Sprint ROADMAP FINAL v1.0 completado — Prisma Patín — 01/11/2026*

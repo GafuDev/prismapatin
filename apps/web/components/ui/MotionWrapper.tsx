@@ -11,33 +11,26 @@ interface MotionWrapperProps {
   className?: string;
 }
 
+const offsets = {
+  up: { y: 18, x: 0 },
+  down: { y: -18, x: 0 },
+  left: { x: 18, y: 0 },
+  right: { x: -18, y: 0 }
+} as const;
+
 export default function MotionWrapper({
   children,
   delay = 0,
-  duration = 0.6,
+  duration = 0.55,
   direction = "up",
   className = ""
 }: MotionWrapperProps) {
-  const directions = {
-    up: { y: 20 },
-    down: { y: -20 },
-    left: { x: 20 },
-    right: { x: -20 }
-  };
-
   return (
     <motion.div
       className={className}
-      // nunca ocultar UI en SSR
-      initial={{ opacity: 1 }}
-      // animación real
-      animate={{
-        opacity: 1,
-        x: 0,
-        y: 0
-      }}
-      // estado inicial visual SOLO en cliente (sin romper SSR)
-      style={directions[direction]}
+      initial={{ opacity: 0, ...offsets[direction] }}
+      whileInView={{ opacity: 1, x: 0, y: 0 }}
+      viewport={{ once: true, margin: "-40px" }}
       transition={{
         duration,
         delay,

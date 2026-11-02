@@ -106,6 +106,7 @@ function withSecurityHeaders(
 ): NextResponse {
   try {
     response.headers.set("x-request-id", requestId);
+    response.headers.set("x-correlation-id", requestId);
     response.headers.set("X-Frame-Options", "DENY");
     response.headers.set("X-Content-Type-Options", "nosniff");
     response.headers.set("Referrer-Policy", "no-referrer");

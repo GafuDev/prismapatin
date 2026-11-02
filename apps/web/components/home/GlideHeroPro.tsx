@@ -42,12 +42,12 @@ export default function GlideHeroPro() {
   const particles = PARTICLES;
 
   return (
-    <section className=" relative overflow-hidden pt-20 pb-32 px-6 md:px-12 rounded-[3rem] border border-white/40 bg-gradient-to-br from-[#FFF1F8] via-[#FDF7FF] to-[#EEF4FF] shadow-[0_30px_80px_rgba(167,139,250,0.15)] backdrop-blur-xl">
+    <section className=" relative overflow-hidden pt-20 pb-32 px-6 md:px-12 rounded-[3rem] border border-white/40 bg-linear-to-br from-[#FFF1F8] via-[#FDF7FF] to-[#EEF4FF] shadow-[0_30px_80px_rgba(167,139,250,0.15)] backdrop-blur-xl">
       {/* Fondo Ambiente */}
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(244,114,182,0.18),transparent_35%),radial-gradient(circle_at_bottom_right,rgba(167,139,250,0.18),transparent_35%)] pointer-events-none" />
       {/* Círculos de luz suaves */}
-      <div className="absolute -top-40 -right-20 w-[32rem] h-[32rem] bg-pink-400/20 rounded-full blur-[140px] animate-pulse pointer-events-none" />
-      <div className="absolute -bottom-40 -left-20 w-[32rem] h-[32rem] bg-purple-400/20 rounded-full blur-[140px] pointer-events-none" />
+      <div className="absolute -top-40 -right-20 w-lg h-128 bg-pink-400/20 rounded-full blur-[140px] animate-pulse pointer-events-none" />
+      <div className="absolute -bottom-40 -left-20 w-lg h-128 bg-purple-400/20 rounded-full blur-[140px] pointer-events-none" />
 
       {/* CONTENIDO PRINCIPAL */}
       <div className="relative z-10 max-w-7xl mx-auto grid lg:grid-cols-2 gap-16 items-center">
@@ -70,7 +70,7 @@ export default function GlideHeroPro() {
             tus mejores <br />
             <span
               className="
-    bg-gradient-to-r
+    bg-linear-to-r
     from-[#F472B6]
     via-[#C084FC]
     to-[#60A5FA]
@@ -91,7 +91,7 @@ export default function GlideHeroPro() {
           <div className="flex flex-wrap gap-4 pt-4">
             <Link
               href="/join"
-              className="bg-gradient-to-r from-primary to-secondary text-white px-10 py-4 rounded-full font-bold text-lg shadow-xl shadow-primary/20 hover:scale-105 transition-all relative overflow-hidden group"
+              className="bg-linear-to-r from-primary to-secondary text-white px-10 py-4 rounded-full font-bold text-lg shadow-xl shadow-primary/20 hover:scale-105 transition-all relative overflow-hidden group"
             >
               <span className="relative z-10">Quiero ser patinadora →</span>
               <div className="absolute inset-0 bg-white/20 translate-y-full group-hover:translate-y-0 transition-transform duration-300" />
@@ -111,7 +111,7 @@ export default function GlideHeroPro() {
                   key={index}
                   className="w-12 h-12 rounded-full border-4 border-white bg-slate-100 overflow-hidden shadow-sm"
                 >
-                  <div className={`w-full h-full bg-gradient-to-br ${gradient}`} />
+                  <div className={`w-full h-full bg-linear-to-br ${gradient}`} />
                 </div>
               ))}
             </div>
@@ -130,7 +130,7 @@ export default function GlideHeroPro() {
         {/* Agregado overflow-hidden y position relative para evitar desbordes */}
         <div className="relative aspect-square max-w-xl mx-auto w-full overflow-hidden rounded-[3rem]">
           <motion.div
-            className="absolute inset-0 rounded-full bg-gradient-to-tr from-primary/10 to-secondary/10 border border-white shadow-inner pointer-events-none"
+            className="absolute inset-0 rounded-full bg-linear-to-tr from-primary/10 to-secondary/10 border border-white shadow-inner pointer-events-none"
             initial={false}
             animate={{ scale: 1, opacity: 1 }}
             transition={{ duration: 1, delay: 0.2 }}
@@ -156,7 +156,7 @@ export default function GlideHeroPro() {
               className="
       px-8
       py-6
-      rounded-[2rem]
+      rounded-4xl
       bg-white/30
       backdrop-blur-xl
       border
@@ -168,7 +168,7 @@ export default function GlideHeroPro() {
                 className="
         text-transparent
         bg-clip-text
-        bg-gradient-to-br
+        bg-linear-to-br
         from-[#F472B6]
         via-[#C084FC]
         to-[#60A5FA]
@@ -201,7 +201,7 @@ export default function GlideHeroPro() {
       w-full
       h-full
       rounded-full
-      bg-gradient-to-br
+      bg-linear-to-br
       from-white/50
       via-pink-100/30
       to-purple-100/40
@@ -223,7 +223,7 @@ export default function GlideHeroPro() {
                 className="
         text-transparent
         bg-clip-text
-        bg-gradient-to-r
+        bg-linear-to-r
         from-primary
         to-secondary
         font-black
@@ -274,6 +274,7 @@ export default function GlideHeroPro() {
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
         preserveAspectRatio="none"
+        suppressHydrationWarning
       >
         <motion.path
           d="M0 150 C 300 50, 900 250, 1200 100"
