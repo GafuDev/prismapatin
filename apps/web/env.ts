@@ -41,6 +41,12 @@ const envSchema = z.object({
     .optional(),
 
   UPSTASH_REDIS_REST_TOKEN: z.string().optional(),
+
+  // Fase 8 — Clave AES-256-GCM para cifrar secretos de API keys (32 bytes en hex)
+  ENCRYPTION_KEY: z
+    .string()
+    .regex(/^[0-9a-f]{64}$/, "ENCRYPTION_KEY debe ser 32 bytes hex (64 chars)")
+    .optional(),
 }).superRefine((data, ctx) => {
   if (data.NODE_ENV === "production") {
     if (!data.UPSTASH_REDIS_REST_URL) {
@@ -55,6 +61,13 @@ const envSchema = z.object({
         code: z.ZodIssueCode.custom,
         message: "UPSTASH_REDIS_REST_TOKEN es obligatoria en production",
         path: ["UPSTASH_REDIS_REST_TOKEN"],
+      });
+    }
+    if (!data.ENCRYPTION_KEY) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "ENCRYPTION_KEY es obligatoria en production",
+        path: ["ENCRYPTION_KEY"],
       });
     }
   }

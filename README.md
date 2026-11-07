@@ -149,22 +149,26 @@ Agregar schemas Zod + `safeParse` en las siguientes acciones (actualmente solo v
 ### ❌ PRIORIDAD 4 — ROADMAP_FINAL (Fases pendientes)
 
 **Fase 3 — Testing (0% implementado — ningún archivo .test.ts existe):**
+
 - Instalar `vitest` en el workspace web.
 - Tests unitarios obligatorios: `calculateLevelProgress`, `getMissionPeriodKey`, `getMemberStreak`, `isRuleCompleted` (badge-engine).
 - Test de integración: `assignManualPoints` con Prisma mockeado.
 - Test de autenticación: verificar que rutas `/dashboard/*` retornen 302 sin sesión válida.
 
 **Fase 4 — CI/CD (0% implementado — no existe `.github/workflows/`):**
+
 - Crear `.github/workflows/ci.yml` con pipeline: `typecheck` → `lint` → `npm audit` → `prisma validate` → `build`.
 - Agregar job de deploy automático a Docker Registry.
 
 **Fase 5 — Performance & Accesibilidad (parcial):**
+
 - Reemplazar `<img>` por `next/image` donde aplique.
 - Agregar lazy loading en componentes de la columna derecha del perfil (`ProfileBadges`, `ProfileActivity`).
 - Verificar contraste de `text-main-gray` sobre fondos blancos (objetivo WCAG AA: ratio ≥ 4.5:1).
 - Medir LCP con Lighthouse (objetivo: < 2.5s).
 
 **Fase 1 — Animaciones Glide Pro (parcial):**
+
 - Agregar `MotionWrapper` con fade-in en: `/dashboard/missions`, `/dashboard/ranking`, `/dashboard/seasons`.
 - Añadir microinteracción al completar una misión (toast animado con XP ganada).
 
@@ -183,7 +187,7 @@ npm run build
 
 ---
 
-*Auditoría generada — Prisma Patín v1.0 — Octubre 2026*
+_Auditoría generada — Prisma Patín v1.0 — Octubre 2026_
 
 ---
 
@@ -194,12 +198,12 @@ npm run build
 
 ### 🔴 Seguridad — Brechas de tenantId corregidas
 
-| Función | Archivo | Corrección |
-|---|---|---|
+| Función                 | Archivo                   | Corrección                                                                   |
+| ----------------------- | ------------------------- | ---------------------------------------------------------------------------- |
 | `getMemberAchievements` | `gamification-actions.ts` | Verifica `memberId ∈ session.tenantId` antes de exponer badges/titles/frames |
-| `awardBadge` | `gamification-actions.ts` | Verifica `badgeId.tenantId === session.tenantId` antes del upsert |
-| `setActiveTitle` | `gamification-actions.ts` | Verifica `titleId.tenantId === session.tenantId` antes del update |
-| `getMemberProfile` | `profile-actions.ts` | Lookup sin `memberId` ahora incluye `tenantId` explícito |
+| `awardBadge`            | `gamification-actions.ts` | Verifica `badgeId.tenantId === session.tenantId` antes del upsert            |
+| `setActiveTitle`        | `gamification-actions.ts` | Verifica `titleId.tenantId === session.tenantId` antes del update            |
+| `getMemberProfile`      | `profile-actions.ts`      | Lookup sin `memberId` ahora incluye `tenantId` explícito                     |
 
 ### 🟡 Validaciones Zod agregadas
 
@@ -226,6 +230,7 @@ npm run build
 ### ✅ CI/CD configurado (`.github/workflows/ci.yml`)
 
 Pipeline de 5 jobs en paralelo:
+
 1. `quality` — TypeScript typecheck + ESLint
 2. `prisma` — `prisma validate`
 3. `security` — `npm audit --audit-level=moderate`
@@ -256,8 +261,7 @@ npm run build
 
 ---
 
-*Remediación aplicada — Prisma Patín v1.0 — 25/10/2026*
-
+_Remediación aplicada — Prisma Patín v1.0 — 25/10/2026_
 
 ---
 
@@ -275,34 +279,34 @@ Dockerización optimizada y optimizaciones de performance/accesibilidad.
 
 ### Archivos CREADOS
 
-| Ruta relativa | Descripción |
-|---|---|
-| `apps/web/app/dashboard/missions/MissionsClient.tsx` | Client Component con `useTransition` + feedback de XP al completar misión |
-| `apps/web/app/dashboard/ranking/RankingList.tsx` | Client Component con stagger animado para el ranking |
-| `apps/web/app/dashboard/seasons/SeasonsClient.tsx` | Client Component con stagger animado para temporadas |
-| `apps/web/components/profile/LazyProfileWidgets.tsx` | Lazy wrappers (`dynamic`, `ssr:false`) para ProfileBadges y ProfileActivity |
-| `apps/web/lib/correlation.ts` | AsyncLocalStorage para propagación de `correlationId` |
-| `apps/web/lib/action-logger.ts` | HOC `withActionLogging` para Server Actions con logging seguro |
-| `apps/web/__tests__/streak-service.test.ts` | 8 tests unitarios de racha (getMemberStreak + evaluateAndAwardStreak) |
-| `apps/web/__tests__/auth-guard.test.ts` | 8 tests de protección de rutas (lógica pura sin edge runtime) |
-| `apps/web/__tests__/zod-schemas.test.ts` | 18 tests de schemas Zod (idSchema, awardBadge, skillProgress, missionId) |
-| `apps/web/Dockerfile` | Multi-stage optimizado: deps → builder → runner non-root, HEALTHCHECK, cache pnpm |
+| Ruta relativa                                        | Descripción                                                                       |
+| ---------------------------------------------------- | --------------------------------------------------------------------------------- |
+| `apps/web/app/dashboard/missions/MissionsClient.tsx` | Client Component con `useTransition` + feedback de XP al completar misión         |
+| `apps/web/app/dashboard/ranking/RankingList.tsx`     | Client Component con stagger animado para el ranking                              |
+| `apps/web/app/dashboard/seasons/SeasonsClient.tsx`   | Client Component con stagger animado para temporadas                              |
+| `apps/web/components/profile/LazyProfileWidgets.tsx` | Lazy wrappers (`dynamic`, `ssr:false`) para ProfileBadges y ProfileActivity       |
+| `apps/web/lib/correlation.ts`                        | AsyncLocalStorage para propagación de `correlationId`                             |
+| `apps/web/lib/action-logger.ts`                      | HOC `withActionLogging` para Server Actions con logging seguro                    |
+| `apps/web/__tests__/streak-service.test.ts`          | 8 tests unitarios de racha (getMemberStreak + evaluateAndAwardStreak)             |
+| `apps/web/__tests__/auth-guard.test.ts`              | 8 tests de protección de rutas (lógica pura sin edge runtime)                     |
+| `apps/web/__tests__/zod-schemas.test.ts`             | 18 tests de schemas Zod (idSchema, awardBadge, skillProgress, missionId)          |
+| `apps/web/Dockerfile`                                | Multi-stage optimizado: deps → builder → runner non-root, HEALTHCHECK, cache pnpm |
 
 ---
 
 ### Archivos MODIFICADOS
 
-| Ruta relativa | Tipo de cambio |
-|---|---|
-| `apps/web/app/dashboard/missions/page.tsx` | Menor — Convertido a Server shell que pasa datos a `MissionsClient` |
-| `apps/web/app/dashboard/ranking/page.tsx` | Menor — Convertido a Server shell que pasa datos a `RankingList` |
-| `apps/web/app/dashboard/seasons/page.tsx` | Menor — Convertido a Server shell que pasa datos a `SeasonsClient` |
-| `apps/web/components/ui/MotionWrapper.tsx` | Menor — Corregido `initial/whileInView` para eliminar layout shift en SSR |
-| `apps/web/components/home/GlideHeroPro.tsx` | Menor — Añadido `suppressHydrationWarning` en `motion.svg` decorativo |
-| `apps/web/next.config.mjs` | Menor — Añadido bloque `images` (AVIF/WebP, cache TTL, device sizes) + `optimizeCss` |
-| `apps/web/middleware.ts` | Menor — Propaga `x-correlation-id` en `withSecurityHeaders` |
-| `packages/logger/src/index.ts` | **Refactor mayor** — Logger v2: JSON estructurado con `level`, `timestamp`, `context`, `correlationId`, `data`; suprime `debug` en prod; backward-compatible con call sites legacy |
-| `.github/workflows/ci.yml` | Menor — Añadido job de Docker smoke-test, upload de coverage, validación de logger |
+| Ruta relativa                               | Tipo de cambio                                                                                                                                                                     |
+| ------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `apps/web/app/dashboard/missions/page.tsx`  | Menor — Convertido a Server shell que pasa datos a `MissionsClient`                                                                                                                |
+| `apps/web/app/dashboard/ranking/page.tsx`   | Menor — Convertido a Server shell que pasa datos a `RankingList`                                                                                                                   |
+| `apps/web/app/dashboard/seasons/page.tsx`   | Menor — Convertido a Server shell que pasa datos a `SeasonsClient`                                                                                                                 |
+| `apps/web/components/ui/MotionWrapper.tsx`  | Menor — Corregido `initial/whileInView` para eliminar layout shift en SSR                                                                                                          |
+| `apps/web/components/home/GlideHeroPro.tsx` | Menor — Añadido `suppressHydrationWarning` en `motion.svg` decorativo                                                                                                              |
+| `apps/web/next.config.mjs`                  | Menor — Añadido bloque `images` (AVIF/WebP, cache TTL, device sizes) + `optimizeCss`                                                                                               |
+| `apps/web/middleware.ts`                    | Menor — Propaga `x-correlation-id` en `withSecurityHeaders`                                                                                                                        |
+| `packages/logger/src/index.ts`              | **Refactor mayor** — Logger v2: JSON estructurado con `level`, `timestamp`, `context`, `correlationId`, `data`; suprime `debug` en prod; backward-compatible con call sites legacy |
+| `.github/workflows/ci.yml`                  | Menor — Añadido job de Docker smoke-test, upload de coverage, validación de logger                                                                                                 |
 
 ---
 
@@ -343,7 +347,7 @@ npm run build
 
 ---
 
-*Sprint ROADMAP FINAL v1.0 completado — Prisma Patín — 01/11/2026*
+_Sprint ROADMAP FINAL v1.0 completado — Prisma Patín — 01/11/2026_
 
 ---
 
@@ -540,19 +544,22 @@ npx playwright test
 ## CORRECCIÓN FASE 3.5 — E2E Playwright & Login Personalizado — 2026-11-07
 
 ### Cambios realizados
+
 - **UI de Login Personalizada:** Se creó `apps/web/app/auth/login/page.tsx` y `LoginForm.tsx` siguiendo el "Design System Glide" (eliminando la dependencia visual de la página por defecto de NextAuth).
 - **Configuración de NextAuth:** Se añadió `pages: { signIn: "/auth/login" }` en `packages/auth/src/config.ts` para redirigir correctamente a los usuarios no autenticados. Se flexibilizó el Rate Limit (`maxLoginAttempts`) solo en entorno `development` para permitir pruebas automatizadas.
-- **Suite E2E Playwright:** 
+- **Suite E2E Playwright:**
   - `auth.spec.ts` (Login exitoso y rechazo de credenciales con validación de UI).
   - `dashboard.spec.ts` (Verificación de renderizado post-login).
   - `missions.spec.ts` (Navegación e interacción con misiones).
 - **Limpieza de tipos:** Se eliminó el archivo `playwright.d.ts` (parche anterior) y se instalaron los tipos reales de `@playwright/test` en el workspace.
 
 ### Decisiones técnicas
+
 - Se configuró `redirect: false` en el `signIn` del cliente para renderizar errores de autenticación de forma nativa y amigable (sin recargar la página ni mostrar URLs con `?error=CredentialsSignin`).
 - Playwright se ejecuta de forma secuencial (`workers: 1`) para evitar falsos positivos por concurrencia en el endpoint de autenticación.
 
 ### Comandos de verificación
+
 ```bash
 npm run typecheck
 npm run lint
@@ -610,6 +617,7 @@ npm run test -w @repo/web
 ## FASE 5 — Redis Rate Limiting Distribuido — 2026-11-07
 
 ### Cambios realizados
+
 - **Dependencias:** Instalados `@upstash/ratelimit` y `@upstash/redis`.
 - **Env (`env.ts` + `.env.example`):** `UPSTASH_REDIS_REST_URL` y `UPSTASH_REDIS_REST_TOKEN` obligatorios en `production`, opcionales en `development` (fallback a memoria).
 - **Módulo de Rate Limiting (`apps/web/lib/rate-limit.ts`):** Cliente Redis con Sliding Window, validación de IP (IPv4/IPv6) y fallback en memoria para desarrollo.
@@ -617,11 +625,13 @@ npm run test -w @repo/web
 - **Tests:** `apps/web/__tests__/rate-limit-redis.test.ts` (5 casos).
 
 ### Decisiones técnicas
+
 - **Mitigación de DDoS:** Hasta que las API Keys y sesiones estén verificadas en fases posteriores, el rate limit del middleware opera estrictamente por IP validada (`x-forwarded-for`), previniendo la evasión mediante headers falsos (`x-api-key`, `x-member-id`).
 - **Sliding Window:** Evita picos de tráfico en los bordes de la ventana de tiempo.
 - **Fail-Closed en Auth:** Si Redis cae, se bloquean los intentos de login para prevenir ataques de fuerza bruta durante caídas de infraestructura.
 
 ### Comandos de verificación
+
 ```bash
 npm install
 npm run typecheck
@@ -676,16 +686,19 @@ npm run test -w @repo/web -- apps/web/__tests__/backup-restore.test.ts
 ## MEJORAS EN FASE 6 2026-11-07
 
 ### Cambios realizados
+
 - **Scripts de Operación (`scripts/`):** `backup-db.sh` (pg_dump -Fc, cifrado GPG AES-256 y subida a S3) y `restore-db.sh` (descarga, descifrado y pg_restore).
 - **Runbook (`docs/ops/RESTORE_DRILL.md`):** Procedimiento documentado para simulacros de recuperación en Docker.
 - **Automatización CI/CD (`.github/workflows/db-backup.yml`):** Cron diario (03:00 UTC) con ejecución manual habilitada.
 - **Tests:** `apps/web/__tests__/backup-restore.test.ts` (3 casos de integración real con child_process).
 
 ### Decisiones técnicas
+
 - Los tests de integración incluyen detección automática del entorno (`test.skipIf`). Si las herramientas nativas de Postgres o la DB no están disponibles, se saltan para no romper la suite en local.
 - Cifrado simétrico AES-256 independiente del motor de base de datos para almacenamiento seguro en S3.
 
 ### Comandos de verificación
+
 ```bash
 bash -n scripts/backup-db.sh
 bash -n scripts/restore-db.sh
@@ -735,7 +748,128 @@ npm run test -w @repo/web -- apps/web/__tests__/staging-config.test.ts
 
 ---
 
+## FASE 7 — Muro de Logros v2.0 — 2026-11-07
 
+### Cambios realizados
 
+- **Esquema de Base de Datos (`packages/db/prisma/schema.prisma`)**:
+  - Incorporados los modelos `AchievementPost` (con soporte para soft-delete vía `deletedAt`) y `Reaction` (índice único `[postId, memberId, type]`).
+  - Actualizadas relaciones en `Tenant` y `Member`.
+- **Servicio de Emisión de Hitos (`apps/web/services/gamification/feed-service.ts`)**:
+  - Implementación de `emitIfMilestone(memberId, event)` con whitelist estricta de triggers (`BADGE_UNLOCKED`, `LEVEL_UP`, `SEASON_END`) y badges autorizadas (`esfuerzo`, `constancia`, `dedicacion`, `prisma`).
+  - Derivación forzosa del `tenantId` a partir del registro `Member` persistido en la base de datos (seguridad multi-tenant).
+  - Invocado desde `awardSystemPoints` en `gamification-actions.ts` sin alterar los motores de gamificación base.
+- **Server Actions (`apps/web/app/actions/feed-actions.ts`)**:
+  - `getFeedPostsAction`: lectura paginada con filtrado automático de posts soft-deleted (`deletedAt: null`) y pertenencia al tenant de la sesión.
+  - `toggleReactionAction`: alternancia de reacciones con whitelist (`APPLAUSE`, `HEART`, `FIRE`) y control de frecuencia (`30 req/min/member`).
+- **Interfaz de Usuario (`apps/web/components/feed/FeedCard.tsx` y `page.tsx`)**:
+  - Componente `FeedCard` interactivo con feedback visual de reacciones y estados de transición.
+  - Página `/dashboard/feed` con diseño adaptativo, renderizado de servidor y estado vacío motivacional.
+- **Seed y Pruebas (`packages/db/prisma/seeds/feed-seed.ts` y `apps/web/__tests__/achievement-feed.test.ts`)**:
+  - Seed operativo para generar publicaciones iniciales.
+  - 7 casos de prueba cubriendo: emisión de post, rechazo de triggers fuera de whitelist, toggle de reacciones, límite de tasa (30/min), exclusión de soft-delete, aislamiento cross-tenant y ejecución del seed.
 
+### Decisiones técnicas
+
+- Cero texto libre introducido por usuarios para prevenir riesgos de moderación en la plataforma.
+- Soft-delete implementado mediante `deletedAt` para permitir auditoría y despublicación inmediata de hitos.
+
+### Comandos de verificación
+
+```bash
+# 1. Validar esquema Prisma
+npx prisma validate --schema=packages/db/prisma/schema.prisma
+
+# 2. Validar tipado TypeScript
+npm run typecheck
+
+# 3. Validar linter
+npm run lint
+
+# 4. Ejecutar suite de pruebas de Muro de Logros
+npm run test -w @repo/web -- apps/web/__tests__/achievement-feed.test.ts
+```
+
+---
+
+## FASE 7.5 — Moderación de Feed — 2026-11-07
+
+### Cambios realizados
+
+- **Esquema de Base de Datos (`packages/db/prisma/schema.prisma`)**:
+  - Incorporado el modelo `ModerationLog` con relación al `Tenant` para trazabilidad y auditoría de eventos de moderación.
+- **Server Action de Moderación (`apps/web/app/actions/moderation-actions.ts`)**:
+  - `hidePostAction(postId, reason)`: exclusiva para roles `ADMIN`, `COACH` y `OWNER`.
+  - Validación de tenant de la sesión, ejecución de soft-delete en `AchievementPost` (`deletedAt: now()`) y creación atómica de registro inmutable en `ModerationLog`.
+- **Interfaz de Usuario (`apps/web/components/feed/FeedCard.tsx`)**:
+  - Botón de moderación condicional (`canModerate`) visible únicamente para roles autorizados.
+- **Suite de Pruebas (`apps/web/__tests__/feed-moderation.test.ts`)**:
+  - 4 casos de prueba cubriendo: ocultación exitosa por coach, rechazo de rol `MEMBER` con error `FORBIDDEN`, invisibilidad de posts ocultos en consultas públicas de feed y verificación de campos auditados en `ModerationLog`.
+
+### Decisiones técnicas
+
+- La moderación utiliza soft-delete mediante transacción atómica con `ModerationLog` para mantener el historial completo de intervenciones sin pérdida destructiva de datos.
+- Las consultas del feed filtran automáticamente `deletedAt: null`, dejando las publicaciones ocultas inmediatamente invisibles para todos los usuarios del club.
+
+### Comandos de verificación
+
+```bash
+# 1. Validar esquema Prisma
+npx prisma validate --schema=packages/db/prisma/schema.prisma
+
+# 2. Validar tipado TypeScript
+npm run typecheck
+
+# 3. Validar linter
+npm run lint
+
+# 4. Ejecutar suite de pruebas de Moderación de Feed
+npm run test -w @repo/web -- apps/web/__tests__/feed-moderation.test.ts
+```
+
+---
+
+## HOTFIXES POST-FASES 6.5-7.5 — 2026-11-07
+
+### Fase 6.5 — Staging
+
+- **Caddy:** Reemplazado `caddy reverse-proxy --header-down` (flag inexistente) por un `Caddyfile.staging` dedicado que además implementa Basic Auth.
+- **Red:** Eliminado el mapeo público del puerto PostgreSQL en staging (aislamiento interno via `staging_network`).
+- **GHCR:** Añadido `permissions: packages: read` al job de deploy para permitir `docker pull` desde el servidor de staging.
+- **Template:** Añadido `staging.env.example` en la raíz para bootstrap del servidor de staging. `staging.env` agregado al `.gitignore`.
+
+### Fase 7 — Muro de Logros
+
+- **Whitelist de badges:** `feed-service.ts` normaliza con `.normalize("NFD").replace(/[\u0300-\u036f]/g, "")` para tolerar tildes ("Dedicación" → "dedicacion"). Incluye "perseverancia" en la whitelist para cubrir los 5 badges reales del motor.
+- **Lookup de badges:** `awardSystemPoints` filtra por `{ tenantId, name: { in: awarded } }` (no por `id`), ya que `badgeResult.awarded` es `string[]` de nombres.
+- **FeedCard:** Ahora recibe `currentMemberId` y `canModerate` desde `page.tsx`. Reacciones marcan estado propio y botón de moderación aparece para COACH/ADMIN/OWNER.
+- **Feedback UX:** Añadido `router.refresh()` tras reacciones y moderación para actualizar la UI sin recarga.
+
+### Fase 7.5 — Moderación
+
+- **Confirmación de razón:** `handleHide` valida que la razón tenga ≥3 caracteres y maneja la cancelación del prompt.
+- **Bug menor:** El botón de moderación estaba dentro de `<header>` con clase `ml-auto` pero nunca se renderizaba por falta de prop desde el page.tsx (resuelto en el hotfix de Fase 7).
+
+### Migración de base de datos
+
+- `prisma migrate dev --name add_feed_moderation` — Añade tablas `AchievementPost`, `Reaction`, `ModerationLog`.
+
+### Suite total
+
+- **103 tests passing / 3 skipped** (backup-restore requiere binarios nativos de Postgres).
+
+---
+
+## Fase 8 — Webhook App Deportiva v2.0
+
+- **Endpoint:** `POST /api/webhooks/sports-app`
+- **Auth:** `X-Api-Key: <keyId>.<secret>` verificado con bcrypt + HMAC-SHA256 sobre body
+- **Modelos Prisma:** `ApiKey` (keyHash + AES-256-GCM secretEncrypted) y `WebhookEvent` (dedup por `tenantId+eventId`)
+- **Crypto nativo:** `apps/web/lib/crypto.ts` — AES-256-GCM, HMAC-SHA256, timingSafeEqual
+- **XP mapping:** <30 min → 15 XP, ≥30 → 30 XP, ≥60 → 50 XP (cap 50 XP/día/miembro)
+- **Env nueva:** `ENCRYPTION_KEY` (32 bytes hex, obligatoria en todos los entornos)
+- **Docs:** `docs/api/SPORTS_WEBHOOK.md`
+- **Tests:** `apps/web/__tests__/sports-webhook.test.ts` (11 casos: auth, HMAC, body limit, dedup, XP mapping, cap diario, crypto real)
+- **Idempotencia atómica:** `upsert` sobre `WebhookEvent` previene race conditions concurrentes.
+- **DoS mitigado:** `content-length` verificado antes de `req.text()` + doble barrera con `Buffer.byteLength`.
 

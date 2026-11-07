@@ -1,0 +1,7 @@
+{$STAGING_DOMAIN:staging.prismapatin.cl} {
+  basic_auth {
+    admin {$BASIC_AUTH_HASH}
+  }
+  header X-Robots-Tag "noindex, nofollow"
+  reverse_proxy web:3000
+}

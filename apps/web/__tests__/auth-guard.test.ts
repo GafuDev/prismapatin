@@ -73,7 +73,7 @@ describe("auth-guard — handleAuth e isProtectedPath", () => {
       expect(res).toBeNull();
     });
 
-    it("redirige al home cuando se accede a /dashboard sin token", async () => {
+    it("redirige al login cuando se accede a /dashboard sin token", async () => {
       vi.mocked(getToken).mockResolvedValueOnce(null);
 
       const req = createRequest("/dashboard/missions");
@@ -81,7 +81,7 @@ describe("auth-guard — handleAuth e isProtectedPath", () => {
 
       expect(res).not.toBeNull();
       expect(res?.status).toBe(307);
-      expect(res?.headers.get("location")).toBe("http://localhost:3000/");
+      expect(res?.headers.get("location")).toBe("http://localhost:3000/auth/login");
     });
 
     it("retorna 401 Unauthorized cuando se accede a /api/posts sin token", async () => {

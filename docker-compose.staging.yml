@@ -52,18 +52,20 @@ services:
     ports:
       - "80:80"
       - "443:443"
+    volumes:
+      - ./Caddyfile.staging:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
     environment:
       STAGING_DOMAIN: ${STAGING_DOMAIN:-staging.prismapatin.cl}
-    command: >
-      caddy reverse-proxy
-      --from http://${STAGING_DOMAIN:-staging.prismapatin.cl}
-      --to web:3000
-      --header-down X-Robots-Tag "noindex, nofollow"
+      BASIC_AUTH_HASH: ${BASIC_AUTH_HASH}
     networks:
       - staging_network
 volumes:
   postgres_staging_data:
     driver: local
+  caddy_data:
+  caddy_config:
 networks:
   staging_network:
     driver: bridge

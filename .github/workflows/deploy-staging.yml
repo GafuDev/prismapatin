@@ -55,6 +55,9 @@ jobs:
     name: Deploy to Staging Server
     needs: build-and-push
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: read 
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4

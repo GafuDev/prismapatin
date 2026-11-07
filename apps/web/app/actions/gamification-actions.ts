@@ -20,6 +20,11 @@
  * OBSERVABILIDAD (Fase 2):
  * Todas las actions están envueltas con withActionLogging para propagar
  * correlationId y registrar duración en cada llamada.
+ *
+ * MURO DE LOGROS (Fase 7):
+ * awardSystemPoints publica hitos BADGE_UNLOCKED en AchievementPost.
+ * `badgeResult.awarded` contiene NOMBRES (no IDs), por lo que el lookup
+ * se hace por `name` + `tenantId` y no por `id`.
  */
 "use server";
 
@@ -32,6 +37,7 @@ import { revalidatePath } from "next/cache";
 import { evaluateAndAwardBadges } from "../../services/gamification/badge-engine";
 import { evaluateAndAwardTitles } from "../../services/gamification/title-engine";
 import { evaluateAndAwardStreak } from "../../services/gamification/streak-service";
+import { emitIfMilestone } from "../../services/gamification/feed-service";
 import { withActionLogging } from "../../lib/action-logger";
 
 // ─── Schemas Zod ────────────────────────────────────────────────────────────
@@ -78,67 +84,67 @@ async function assertMemberOwnership(memberId: string, tenantId: string) {
 export const assignManualPoints = withActionLogging(
   "assignManualPoints",
   async (memberId: string, points: number, reason: string) => {
-  try {
-    const session = (await getServerSession(authOptions)) as Session | null;
-    if (!session?.user?.tenantId) {
-      return { success: false, error: "UNAUTHORIZED", data: null };
-    }
+    try {
+      const session = (await getServerSession(authOptions)) as Session | null;
+      if (!session?.user?.tenantId) {
+        return { success: false, error: "UNAUTHORIZED", data: null };
+      }
 
-    if (!["COACH", "ADMIN", "OWNER"].includes(session.user.role ?? "")) {
-      return { success: false, error: "FORBIDDEN", data: null };
-    }
+      if (!["COACH", "ADMIN", "OWNER"].includes(session.user.role ?? "")) {
+        return { success: false, error: "FORBIDDEN", data: null };
+      }
 
-    const parsed = assignPointsSchema.safeParse({ memberId, points, reason });
-    if (!parsed.success) {
-      return { success: false, error: "BAD_REQUEST", data: null };
-    }
+      const parsed = assignPointsSchema.safeParse({ memberId, points, reason });
+      if (!parsed.success) {
+        return { success: false, error: "BAD_REQUEST", data: null };
+      }
 
-    const member = await prisma.member.findFirst({
-      where: { id: memberId, tenantId: session.user.tenantId }
-    });
-    if (!member) {
-      return { success: false, error: "NOT_FOUND", data: null };
-    }
+      const member = await prisma.member.findFirst({
+        where: { id: memberId, tenantId: session.user.tenantId }
+      });
+      if (!member) {
+        return { success: false, error: "NOT_FOUND", data: null };
+      }
 
-    await prisma.pointLog.create({
-      data: {
+      await prisma.pointLog.create({
+        data: {
+          memberId,
+          tenantId: session.user.tenantId,
+          points,
+          reason,
+          type: "manual",
+          createdById: session.user.id
+        }
+      });
+
+      const streakResult = await evaluateAndAwardStreak(memberId, session.user.tenantId);
+      const [badgeResult, titleResult] = await Promise.all([
+        evaluateAndAwardBadges(memberId, session.user.tenantId),
+        evaluateAndAwardTitles(memberId, session.user.tenantId)
+      ]);
+
+      logger.info("Puntos asignados", {
         memberId,
-        tenantId: session.user.tenantId,
         points,
         reason,
-        type: "manual",
-        createdById: session.user.id
-      }
-    });
+        assignedBy: session.user.id,
+        badgesAwarded: badgeResult.awarded,
+        titlesUnlocked: titleResult.unlocked,
+        streakRewards: streakResult.rewarded
+      });
 
-    const streakResult = await evaluateAndAwardStreak(memberId, session.user.tenantId);
-    const [badgeResult, titleResult] = await Promise.all([
-      evaluateAndAwardBadges(memberId, session.user.tenantId),
-      evaluateAndAwardTitles(memberId, session.user.tenantId)
-    ]);
+      revalidatePath("/dashboard/profile");
+      revalidatePath("/dashboard/members");
+      revalidatePath("/dashboard/progress");
 
-    logger.info("Puntos asignados", {
-      memberId,
-      points,
-      reason,
-      assignedBy: session.user.id,
-      badgesAwarded: badgeResult.awarded,
-      titlesUnlocked: titleResult.unlocked,
-      streakRewards: streakResult.rewarded
-    });
-
-    revalidatePath("/dashboard/profile");
-    revalidatePath("/dashboard/members");
-    revalidatePath("/dashboard/progress");
-
-    return { success: true, error: null, data: { newTotal: badgeResult.totalXp } };
-  } catch (error) {
-    logger.error("[assignManualPoints] Error", {
-      error: error instanceof Error ? error.message : String(error)
-    });
-    return { success: false, error: "INTERNAL_SERVER_ERROR", data: null };
+      return { success: true, error: null, data: { newTotal: badgeResult.totalXp } };
+    } catch (error) {
+      logger.error("[assignManualPoints] Error", {
+        error: error instanceof Error ? error.message : String(error)
+      });
+      return { success: false, error: "INTERNAL_SERVER_ERROR", data: null };
+    }
   }
-}
 );
 
 /**
@@ -149,44 +155,66 @@ export const assignManualPoints = withActionLogging(
 export const awardSystemPoints = withActionLogging(
   "awardSystemPoints",
   async (memberId: string, tenantId: string, points: number, reason: string) => {
-  try {
-    await prisma.pointLog.create({
-      data: {
+    try {
+      await prisma.pointLog.create({
+        data: {
+          memberId,
+          tenantId,
+          points,
+          reason,
+          type: "system",
+          createdById: null
+        }
+      });
+
+      const streakResult = await evaluateAndAwardStreak(memberId, tenantId);
+      const [badgeResult, titleResult] = await Promise.all([
+        evaluateAndAwardBadges(memberId, tenantId),
+        evaluateAndAwardTitles(memberId, tenantId)
+      ]);
+
+      logger.info("Puntos del sistema otorgados", {
         memberId,
-        tenantId,
         points,
         reason,
-        type: "system",
-        createdById: null
+        badgesAwarded: badgeResult.awarded,
+        titlesUnlocked: titleResult.unlocked,
+        streakRewards: streakResult.rewarded
+      });
+
+      // Publicar hitos en el muro de logros sin modificar los engines.
+      // `badgeResult.awarded` son NOMBRES (string[]), no IDs: filtramos por name + tenantId.
+      if (badgeResult.awarded.length > 0) {
+        const badgeObjects = await prisma.badge.findMany({
+          where: {
+            tenantId,
+            name: { in: badgeResult.awarded }
+          },
+          select: { name: true, icon: true, description: true }
+        });
+
+        for (const badgeObj of badgeObjects) {
+          await emitIfMilestone(memberId, {
+            type: "BADGE_UNLOCKED",
+            badgeId: badgeObj.name, // feed-service hará .toLowerCase() + normalize()
+            title: `¡Nueva Insignia: ${badgeObj.name}!`,
+            subtitle: badgeObj.description || undefined,
+            icon: badgeObj.icon || "🏅"
+          });
+        }
       }
-    });
 
-    const streakResult = await evaluateAndAwardStreak(memberId, tenantId);
-    const [badgeResult, titleResult] = await Promise.all([
-      evaluateAndAwardBadges(memberId, tenantId),
-      evaluateAndAwardTitles(memberId, tenantId)
-    ]);
+      revalidatePath("/dashboard/profile");
+      revalidatePath("/dashboard/progress");
 
-    logger.info("Puntos del sistema otorgados", {
-      memberId,
-      points,
-      reason,
-      badgesAwarded: badgeResult.awarded,
-      titlesUnlocked: titleResult.unlocked,
-      streakRewards: streakResult.rewarded
-    });
-
-    revalidatePath("/dashboard/profile");
-    revalidatePath("/dashboard/progress");
-
-    return { success: true, error: null, data: { newTotal: badgeResult.totalXp } };
-  } catch (error) {
-    logger.error("[awardSystemPoints] Error", {
-      error: error instanceof Error ? error.message : String(error)
-    });
-    return { success: false, error: "INTERNAL_SERVER_ERROR", data: null };
+      return { success: true, error: null, data: { newTotal: badgeResult.totalXp } };
+    } catch (error) {
+      logger.error("[awardSystemPoints] Error", {
+        error: error instanceof Error ? error.message : String(error)
+      });
+      return { success: false, error: "INTERNAL_SERVER_ERROR", data: null };
+    }
   }
-}
 );
 
 /**
@@ -198,38 +226,38 @@ export const awardSystemPoints = withActionLogging(
 export const getMemberAchievements = withActionLogging(
   "getMemberAchievements",
   async (memberId: string) => {
-  try {
-    const session = (await getServerSession(authOptions)) as Session | null;
-    if (!session?.user?.tenantId) {
-      return { success: false, error: "UNAUTHORIZED", data: null };
+    try {
+      const session = (await getServerSession(authOptions)) as Session | null;
+      if (!session?.user?.tenantId) {
+        return { success: false, error: "UNAUTHORIZED", data: null };
+      }
+
+      // Validar input
+      const parsed = memberAchievementsSchema.safeParse({ memberId });
+      if (!parsed.success) {
+        return { success: false, error: "BAD_REQUEST", data: null };
+      }
+
+      // Verificar que el miembro pertenezca al tenant activo
+      const member = await assertMemberOwnership(parsed.data.memberId, session.user.tenantId);
+      if (!member) {
+        return { success: false, error: "FORBIDDEN", data: null };
+      }
+
+      const [badges, titles, frames] = await Promise.all([
+        prisma.memberBadge.findMany({ where: { memberId: member.id }, include: { badge: true } }),
+        prisma.memberTitle.findMany({ where: { memberId: member.id }, include: { title: true } }),
+        prisma.memberFrame.findMany({ where: { memberId: member.id }, include: { frame: true } })
+      ]);
+
+      return { success: true, error: null, data: { badges, titles, frames } };
+    } catch (error) {
+      logger.error("[getMemberAchievements] Error", {
+        error: error instanceof Error ? error.message : String(error)
+      });
+      return { success: false, error: "INTERNAL_SERVER_ERROR", data: null };
     }
-
-    // Validar input
-    const parsed = memberAchievementsSchema.safeParse({ memberId });
-    if (!parsed.success) {
-      return { success: false, error: "BAD_REQUEST", data: null };
-    }
-
-    // Verificar que el miembro pertenezca al tenant activo
-    const member = await assertMemberOwnership(parsed.data.memberId, session.user.tenantId);
-    if (!member) {
-      return { success: false, error: "FORBIDDEN", data: null };
-    }
-
-    const [badges, titles, frames] = await Promise.all([
-      prisma.memberBadge.findMany({ where: { memberId: member.id }, include: { badge: true } }),
-      prisma.memberTitle.findMany({ where: { memberId: member.id }, include: { title: true } }),
-      prisma.memberFrame.findMany({ where: { memberId: member.id }, include: { frame: true } })
-    ]);
-
-    return { success: true, error: null, data: { badges, titles, frames } };
-  } catch (error) {
-    logger.error("[getMemberAchievements] Error", {
-      error: error instanceof Error ? error.message : String(error)
-    });
-    return { success: false, error: "INTERNAL_SERVER_ERROR", data: null };
   }
-}
 );
 
 /**
@@ -241,54 +269,54 @@ export const getMemberAchievements = withActionLogging(
 export const awardBadge = withActionLogging(
   "awardBadge",
   async (memberId: string, badgeId: string) => {
-  try {
-    const session = (await getServerSession(authOptions)) as Session | null;
-    if (!session?.user?.tenantId) {
-      return { success: false, error: "UNAUTHORIZED", data: null };
+    try {
+      const session = (await getServerSession(authOptions)) as Session | null;
+      if (!session?.user?.tenantId) {
+        return { success: false, error: "UNAUTHORIZED", data: null };
+      }
+
+      if (!["ADMIN", "COACH", "OWNER"].includes(session.user.role ?? "")) {
+        return { success: false, error: "FORBIDDEN", data: null };
+      }
+
+      // Validar inputs
+      const parsed = awardBadgeSchema.safeParse({ memberId, badgeId });
+      if (!parsed.success) {
+        return { success: false, error: "BAD_REQUEST", data: null };
+      }
+
+      // Verificar ownership: badge debe pertenecer al tenant activo
+      const badge = await prisma.badge.findFirst({
+        where: { id: parsed.data.badgeId, tenantId: session.user.tenantId },
+        select: { id: true }
+      });
+      if (!badge) {
+        return { success: false, error: "FORBIDDEN", data: null };
+      }
+
+      // Verificar ownership: miembro debe pertenecer al tenant activo
+      const member = await assertMemberOwnership(parsed.data.memberId, session.user.tenantId);
+      if (!member) {
+        return { success: false, error: "FORBIDDEN", data: null };
+      }
+
+      await prisma.memberBadge.upsert({
+        where: { memberId_badgeId: { memberId: member.id, badgeId: badge.id } },
+        update: {},
+        create: { memberId: member.id, badgeId: badge.id }
+      });
+
+      logger.info("Badge otorgada manualmente", { memberId, badgeId });
+      revalidatePath("/dashboard/profile");
+      revalidatePath("/dashboard/members");
+      return { success: true, error: null, data: null };
+    } catch (error) {
+      logger.error("[awardBadge] Error", {
+        error: error instanceof Error ? error.message : String(error)
+      });
+      return { success: false, error: "INTERNAL_SERVER_ERROR", data: null };
     }
-
-    if (!["ADMIN", "COACH", "OWNER"].includes(session.user.role ?? "")) {
-      return { success: false, error: "FORBIDDEN", data: null };
-    }
-
-    // Validar inputs
-    const parsed = awardBadgeSchema.safeParse({ memberId, badgeId });
-    if (!parsed.success) {
-      return { success: false, error: "BAD_REQUEST", data: null };
-    }
-
-    // Verificar ownership: badge debe pertenecer al tenant activo
-    const badge = await prisma.badge.findFirst({
-      where: { id: parsed.data.badgeId, tenantId: session.user.tenantId },
-      select: { id: true }
-    });
-    if (!badge) {
-      return { success: false, error: "FORBIDDEN", data: null };
-    }
-
-    // Verificar ownership: miembro debe pertenecer al tenant activo
-    const member = await assertMemberOwnership(parsed.data.memberId, session.user.tenantId);
-    if (!member) {
-      return { success: false, error: "FORBIDDEN", data: null };
-    }
-
-    await prisma.memberBadge.upsert({
-      where: { memberId_badgeId: { memberId: member.id, badgeId: badge.id } },
-      update: {},
-      create: { memberId: member.id, badgeId: badge.id }
-    });
-
-    logger.info("Badge otorgada manualmente", { memberId, badgeId });
-    revalidatePath("/dashboard/profile");
-    revalidatePath("/dashboard/members");
-    return { success: true, error: null, data: null };
-  } catch (error) {
-    logger.error("[awardBadge] Error", {
-      error: error instanceof Error ? error.message : String(error)
-    });
-    return { success: false, error: "INTERNAL_SERVER_ERROR", data: null };
   }
-}
 );
 
 /**
@@ -300,49 +328,49 @@ export const awardBadge = withActionLogging(
 export const setActiveTitle = withActionLogging(
   "setActiveTitle",
   async (memberId: string, titleId: string, active: boolean) => {
-  try {
-    const session = (await getServerSession(authOptions)) as Session | null;
-    if (!session?.user?.tenantId) {
-      return { success: false, error: "UNAUTHORIZED", data: null };
-    }
+    try {
+      const session = (await getServerSession(authOptions)) as Session | null;
+      if (!session?.user?.tenantId) {
+        return { success: false, error: "UNAUTHORIZED", data: null };
+      }
 
-    // Validar inputs
-    const parsed = setActiveTitleSchema.safeParse({ memberId, titleId, active });
-    if (!parsed.success) {
-      return { success: false, error: "BAD_REQUEST", data: null };
-    }
+      // Validar inputs
+      const parsed = setActiveTitleSchema.safeParse({ memberId, titleId, active });
+      if (!parsed.success) {
+        return { success: false, error: "BAD_REQUEST", data: null };
+      }
 
-    // Verificar ownership: titulo debe pertenecer al tenant activo
-    const title = await prisma.title.findFirst({
-      where: { id: parsed.data.titleId, tenantId: session.user.tenantId },
-      select: { id: true }
-    });
-    if (!title) {
-      return { success: false, error: "FORBIDDEN", data: null };
-    }
+      // Verificar ownership: titulo debe pertenecer al tenant activo
+      const title = await prisma.title.findFirst({
+        where: { id: parsed.data.titleId, tenantId: session.user.tenantId },
+        select: { id: true }
+      });
+      if (!title) {
+        return { success: false, error: "FORBIDDEN", data: null };
+      }
 
-    // Verificar ownership: miembro debe pertenecer al tenant activo
-    const member = await assertMemberOwnership(parsed.data.memberId, session.user.tenantId);
-    if (!member) {
-      return { success: false, error: "FORBIDDEN", data: null };
-    }
+      // Verificar ownership: miembro debe pertenecer al tenant activo
+      const member = await assertMemberOwnership(parsed.data.memberId, session.user.tenantId);
+      if (!member) {
+        return { success: false, error: "FORBIDDEN", data: null };
+      }
 
-    if (parsed.data.active) {
-      await prisma.memberTitle.updateMany({ where: { memberId: member.id }, data: { isActive: false } });
+      if (parsed.data.active) {
+        await prisma.memberTitle.updateMany({ where: { memberId: member.id }, data: { isActive: false } });
+      }
+      await prisma.memberTitle.update({
+        where: { memberId_titleId: { memberId: member.id, titleId: title.id } },
+        data: { isActive: parsed.data.active }
+      });
+      revalidatePath("/dashboard/settings");
+      return { success: true, error: null, data: null };
+    } catch (error) {
+      logger.error("[setActiveTitle] Error", {
+        error: error instanceof Error ? error.message : String(error)
+      });
+      return { success: false, error: "INTERNAL_SERVER_ERROR", data: null };
     }
-    await prisma.memberTitle.update({
-      where: { memberId_titleId: { memberId: member.id, titleId: title.id } },
-      data: { isActive: parsed.data.active }
-    });
-    revalidatePath("/dashboard/settings");
-    return { success: true, error: null, data: null };
-  } catch (error) {
-    logger.error("[setActiveTitle] Error", {
-      error: error instanceof Error ? error.message : String(error)
-    });
-    return { success: false, error: "INTERNAL_SERVER_ERROR", data: null };
   }
-}
 );
 
 /**

@@ -42,6 +42,10 @@ model Tenant {
   pointLogs PointLog[] // Historial de puntos del tenant
   missions  Mission[]
   seasons   Season[]
+  achievementPosts AchievementPost[]
+  moderationLogs   ModerationLog[]
+  apiKeys          ApiKey[]
+  webhookEvents    WebhookEvent[]
 }
 
 model User {
@@ -99,6 +103,8 @@ model Member {
   pointLogs       PointLog[] // Eventos de puntos asociados a este miembro
   missions        MemberMission[]
   seasons         MemberSeason[]
+  achievementPosts AchievementPost[]
+  reactions       Reaction[]
   tenant          Tenant          @relation(fields: [tenantId], references: [id], onDelete: Cascade)
   user            User?           @relation(fields: [userId], references: [id], onDelete: SetNull)
 
@@ -298,4 +304,76 @@ model PointLog {
 
   @@index([tenantId])
   @@index([memberId])
+}
+
+// Muro de Logros v2.0 (Fase 7)
+model AchievementPost {
+  id        String     @id @default(cuid())
+  tenantId  String
+  memberId  String
+  type      String     // BADGE_UNLOCKED | LEVEL_UP | STREAK_MILESTONE
+  title     String
+  subtitle  String?
+  icon      String
+  createdAt DateTime   @default(now())
+  deletedAt DateTime?  // Soft delete
+  reactions Reaction[]
+  member    Member     @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  tenant    Tenant     @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, createdAt])
+}
+
+model Reaction {
+  id        String          @id @default(cuid())
+  postId    String
+  memberId  String
+  type      String          // APPLAUSE | HEART | FIRE
+  createdAt DateTime        @default(now())
+  post      AchievementPost @relation(fields: [postId], references: [id], onDelete: Cascade)
+  member    Member          @relation(fields: [memberId], references: [id], onDelete: Cascade)
+
+  @@unique([postId, memberId, type])
+  @@index([memberId])
+}
+
+model ModerationLog {
+  id         String   @id @default(cuid())
+  tenantId   String
+  postId     String
+  actionById String
+  reason     String
+  createdAt  DateTime @default(now())
+  tenant     Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId])
+}
+
+model ApiKey {
+  id              String    @id @default(cuid())
+  tenantId        String
+  keyId           String    @unique
+  keyHash         String
+  secretEncrypted String
+  name            String
+  isActive        Boolean   @default(true)
+  revokedAt       DateTime?
+  createdAt       DateTime  @default(now())
+  tenant          Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId])
+}
+
+model WebhookEvent {
+  id          String   @id @default(cuid())
+  tenantId    String
+  eventId     String
+  eventType   String
+  status      String
+  payload     String
+  processedAt DateTime @default(now())
+  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, eventId])
+  @@index([tenantId])
 }
