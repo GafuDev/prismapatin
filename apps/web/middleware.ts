@@ -1,44 +1,32 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
-import { getToken } from "next-auth/jwt";
 import { maxBodyBytes } from "./app/lib/limits";
-
-type RateEntry = { count: number; expiresAt: number };
-
-const rateLimits = new Map<string, RateEntry>();
-const rateLimitMax = 50; //cambiar esto en prod a 20
-const rateLimitWindowMs = 60_000;
+// handleAuth extraído a lib/auth-guard.ts para ser testeable directamente
+import { handleAuth } from "./lib/auth-guard";
+import { rateLimit, getClientIp } from "./lib/rate-limit";
 
 export async function middleware(request: NextRequest) {
   const requestId = getRequestId(request);
-  const pathname = request.nextUrl.pathname;
+  const rateLimitResponse = await handleRateLimits(request, requestId);
+  if (rateLimitResponse) return rateLimitResponse;
 
-  // 1. EXCEPCIÓN DE AUTH: Vital para evitar el 403 en el login
-  if (pathname.startsWith("/api/auth")) {
+  if (request.nextUrl.pathname.startsWith("/api/auth")) {
     return withSecurityHeaders(NextResponse.next(), request, requestId);
   }
 
   try {
-    // 2. CORS Guard
     const cors = handleCors(request, requestId);
     if (cors) return cors;
 
-    // 3. Payload & Rate Limit Guards
     const guard = await handleRequestGuards(request, requestId);
     if (guard) return guard;
 
-    // 4. Auth Guard (Solo para rutas protegidas)
-    const authResponse = await handleAuth(request);
-    if (authResponse) return authResponse;
+    const auth = await handleAuth(request);
+    if (auth) return auth;
 
     return nextResponse(request, requestId);
   } catch {
-    // Fallback de seguridad: Si algo falla, bloqueamos por defecto
-    return withSecurityHeaders(
-      NextResponse.json({ error: "Forbidden", requestId }, { status: 403 }),
-      request,
-      requestId
-    );
+    return guardedJson(request, requestId, "Forbidden", 403);
   }
 }
 
@@ -46,26 +34,48 @@ export const config = {
   matcher: ["/((?!_next/static|_next/image|favicon.ico).*)"]
 };
 
-async function handleAuth(request: NextRequest): Promise<NextResponse | null> {
-  const pathname = request.nextUrl.pathname;
+// Buckets específicos de rate limiting distribuido
+async function handleRateLimits(request: NextRequest, reqId: string): Promise<NextResponse | null> {
+  const { pathname } = request.nextUrl;
+  const ip = getClientIp(request);
 
-  // Solo protegemos dashboard y APIs sensibles
-  if (!pathname.startsWith("/dashboard") && !pathname.startsWith("/api/posts")) {
-    return null;
+  if (pathname.startsWith("/api/auth")) {
+    return checkRateLimit(request, reqId, `auth:${ip}`, 10, 60, true);
   }
+  if (pathname.startsWith("/api/webhooks")) {
+    // SEGURIDAD: Hasta que la API Key no esté verificada en F8, limitamos por IP
+    return checkRateLimit(request, reqId, `webhook:${ip}`, 600, 60, false);
+  }
+  if (isFeedMutation(request)) {
+    // SEGURIDAD: El member-id del header es spoofeable. Limitamos por IP aquí.
+    // El límite de 30/min por miembro se hará dentro de la Server Action en F7.
+    return checkRateLimit(request, reqId, `feed:${ip}`, 30, 60, false);
+  }
+  return null;
+}
 
-  const token = await getToken({
-    req: request,
-    secret: process.env.NEXTAUTH_SECRET,
-    // En desarrollo (HTTP), secureCookie debe ser false para que el login funcione
-    secureCookie: process.env.NODE_ENV === "production"
-  });
+// Validación de cuota con política fail-closed (auth) o fail-open (resto)
+async function checkRateLimit(
+  req: NextRequest,
+  id: string,
+  key: string,
+  limit: number,
+  win: number,
+  failClosed: boolean
+): Promise<NextResponse | null> {
+  try {
+    const res = await rateLimit(key, limit, win);
+    return res.success ? null : guardedJson(req, id, "Too many requests", 429);
+  } catch {
+    return failClosed ? guardedJson(req, id, "Rate limit unavailable", 429) : null;
+  }
+}
 
-  if (token?.tenantId) return null;
-
-  return pathname.startsWith("/api")
-    ? NextResponse.json({ error: "Unauthorized" }, { status: 401 })
-    : NextResponse.redirect(new URL("/", request.url));
+function isFeedMutation(request: NextRequest): boolean {
+  const path = request.nextUrl.pathname;
+  const isFeed = path.startsWith("/api/feed") || path.startsWith("/api/posts");
+  const isMutation = ["POST", "PUT", "PATCH", "DELETE"].includes(request.method);
+  return isFeed && isMutation;
 }
 
 async function handleRequestGuards(
@@ -76,8 +86,6 @@ async function handleRequestGuards(
     if (isHealthPath(request)) return null;
     if (isPayloadTooLarge(request))
       return guardedJson(request, requestId, "Request body too large", 413);
-    if (isRateLimitedPath(request) && isRateLimited(request))
-      return guardedJson(request, requestId, "Too many requests", 429);
     return null;
   } catch {
     return guardedJson(request, requestId, "Forbidden", 403);
@@ -152,41 +160,15 @@ function allowedOrigins(): string[] {
   try {
     const primary = process.env.NEXTAUTH_URL ? [process.env.NEXTAUTH_URL] : [];
     const extra = process.env.ALLOWED_ORIGINS?.split(",").map((origin) => origin.trim()) ?? [];
-    return [...primary, ...extra].filter(Boolean).map((o) => o.replace(/\/$/, "")); // Normalize: remove trailing slashes
+    return [...primary, ...extra].filter(Boolean).map((o) => o.replace(/\/$/, ""));
   } catch {
     return [];
   }
 }
 
-function isRateLimitedPath(request: NextRequest): boolean {
-  return (
-    request.nextUrl.pathname.startsWith("/api/posts") ||
-    request.nextUrl.pathname.startsWith("/api/auth")
-  );
-}
-
 function isPayloadTooLarge(request: NextRequest): boolean {
   const size = Number(request.headers.get("content-length") ?? 0);
   return Number.isFinite(size) && size > maxBodyBytes;
-}
-
-function isRateLimited(request: NextRequest): boolean {
-  const key = `${clientIp(request)}:${request.nextUrl.pathname}`;
-  const now = Date.now();
-  const entry = rateLimits.get(key);
-  const next =
-    !entry || entry.expiresAt < now ? { count: 1, expiresAt: now + rateLimitWindowMs } : entry;
-  if (entry && entry.expiresAt >= now) next.count += 1;
-  rateLimits.set(key, next);
-  return next.count > rateLimitMax;
-}
-
-function clientIp(request: NextRequest): string {
-  return (
-    request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-    request.headers.get("x-real-ip") ||
-    "unknown"
-  );
 }
 
 function isApiPath(request: NextRequest): boolean {
@@ -205,6 +187,7 @@ function guardedJson(
 function nextResponse(request: NextRequest, requestId: string): NextResponse {
   const headers = new Headers(request.headers);
   headers.set("x-request-id", requestId);
+  headers.set("x-correlation-id", requestId);
   return withSecurityHeaders(NextResponse.next({ request: { headers } }), request, requestId);
 }
 
@@ -213,7 +196,6 @@ function getRequestId(request: NextRequest): string {
 }
 
 function csp(): string {
-  // Hardening: Permitimos localhost/127.0.0.1 solo en connect-src para el handshake de Auth
   return [
     "default-src 'self'",
     "script-src 'self' 'unsafe-inline' 'unsafe-eval'",

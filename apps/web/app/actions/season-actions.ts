@@ -9,8 +9,9 @@ import { getServerSession, type Session } from "next-auth";
 import { authOptions } from "@repo/auth";
 import { prisma } from "@repo/db";
 import { getMemberSeasons, joinSeason } from "../../services/gamification/season-service";
+import { withActionLogging } from "../../lib/action-logger";
 
-export async function getMySeasons() {
+export const getMySeasons = withActionLogging("getMySeasons", async () => {
   const session = (await getServerSession(authOptions)) as Session | null;
   if (!session?.user?.tenantId) return { success: false as const, data: [] };
 
@@ -29,4 +30,4 @@ export async function getMySeasons() {
     success: true as const,
     data: seasons
   };
-}
+});

@@ -25,6 +25,7 @@ import { authOptions } from "@repo/auth";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { awardSystemPoints } from "./gamification-actions";
+import { withActionLogging } from "../../lib/action-logger";
 
 // Nombres de nivel para las badges automáticas y los mensajes
 const LEVEL_NAMES: Record<number, string> = {
@@ -43,7 +44,7 @@ const updateSkillProgressSchema = z.object({
 /**
  * getSkills
  */
-export async function getSkills() {
+export const getSkills = withActionLogging("getSkills", async () => {
   try {
     const session = (await getServerSession(authOptions)) as Session | null;
     if (!session?.user?.tenantId) {
@@ -61,12 +62,12 @@ export async function getSkills() {
     });
     return { success: false, error: "INTERNAL_SERVER_ERROR", data: null };
   }
-}
+});
 
 /**
  * getMemberProgress
  */
-export async function getMemberProgress(memberId: string) {
+export const getMemberProgress = withActionLogging("getMemberProgress", async (memberId: string) => {
   try {
     const session = (await getServerSession(authOptions)) as Session | null;
     if (!session?.user?.tenantId) {
@@ -87,12 +88,14 @@ export async function getMemberProgress(memberId: string) {
     });
     return { success: false, error: "INTERNAL_SERVER_ERROR", data: null };
   }
-}
+});
 
 /**
  * updateSkillProgress — con integración automática de gamificación
  */
-export async function updateSkillProgress(memberId: string, skillId: string, score: number) {
+export const updateSkillProgress = withActionLogging(
+  "updateSkillProgress",
+  async (memberId: string, skillId: string, score: number) => {
   try {
     const session = (await getServerSession(authOptions)) as Session | null;
     if (
@@ -206,3 +209,4 @@ export async function updateSkillProgress(memberId: string, skillId: string, sco
     return { success: false, error: "INTERNAL_SERVER_ERROR", data: null };
   }
 }
+);

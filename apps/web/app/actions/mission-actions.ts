@@ -18,6 +18,7 @@ import {
 import { evaluateAndAwardBadges } from "../../services/gamification/badge-engine";
 import { evaluateAndAwardTitles } from "../../services/gamification/title-engine";
 import { evaluateAndAwardStreak } from "../../services/gamification/streak-service";
+import { withActionLogging } from "../../lib/action-logger";
 
 async function getSessionMember() {
   const session = (await getServerSession(authOptions)) as Session | null;
@@ -30,7 +31,7 @@ async function getSessionMember() {
   return member;
 }
 
-export async function getMyMissions() {
+export const getMyMissions = withActionLogging("getMyMissions", async () => {
   const member = await getSessionMember();
   if (!member) return { success: false as const, data: null };
 
@@ -55,9 +56,11 @@ export async function getMyMissions() {
       completed: completedKeys.has(`${mission.id}:${getMissionPeriodKey(mission.type)}`)
     }))
   };
-}
+});
 
-export async function completeMissionAction(formData: FormData): Promise<void> {
+export const completeMissionAction = withActionLogging(
+  "completeMissionAction",
+  async (formData: FormData): Promise<void> => {
   const rawMissionId = formData.get("missionId");
   // Validar que el campo sea un string con formato de ID valido
   const parsed = z.string().min(1).max(64).safeParse(rawMissionId);
@@ -78,3 +81,4 @@ export async function completeMissionAction(formData: FormData): Promise<void> {
   revalidatePath("/dashboard/missions");
   revalidatePath("/dashboard/profile");
 }
+);

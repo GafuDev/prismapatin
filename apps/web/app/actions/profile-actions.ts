@@ -14,6 +14,7 @@ import { authOptions } from "@repo/auth";
 import { prisma } from "@repo/db";
 import { logger } from "@repo/logger";
 import { getMemberStreak } from "../../services/gamification/streak-service";
+import { withActionLogging } from "../../lib/action-logger";
 
 /**
  * getMemberProfile
@@ -24,7 +25,9 @@ import { getMemberStreak } from "../../services/gamification/streak-service";
  *
  * @param memberId - ID del miembro a consultar (opcional para MEMBER, usa el propio)
  */
-export async function getMemberProfile(memberId?: string) {
+export const getMemberProfile = withActionLogging(
+  "getMemberProfile",
+  async (memberId?: string) => {
   try {
     const session = (await getServerSession(authOptions)) as Session | null;
     if (!session?.user?.tenantId) {
@@ -98,3 +101,4 @@ export async function getMemberProfile(memberId?: string) {
     return { success: false, error: "INTERNAL_SERVER_ERROR", data: null };
   }
 }
+);

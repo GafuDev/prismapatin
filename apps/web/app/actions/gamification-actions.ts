@@ -16,6 +16,10 @@
  * - getMemberAchievements: valida ownership del memberId contra session.tenantId.
  * - awardBadge: verifica que badgeId pertenezca al tenant antes del upsert.
  * - setActiveTitle: verifica que titleId pertenezca al tenant antes de mutar.
+ *
+ * OBSERVABILIDAD (Fase 2):
+ * Todas las actions están envueltas con withActionLogging para propagar
+ * correlationId y registrar duración en cada llamada.
  */
 "use server";
 
@@ -28,6 +32,7 @@ import { revalidatePath } from "next/cache";
 import { evaluateAndAwardBadges } from "../../services/gamification/badge-engine";
 import { evaluateAndAwardTitles } from "../../services/gamification/title-engine";
 import { evaluateAndAwardStreak } from "../../services/gamification/streak-service";
+import { withActionLogging } from "../../lib/action-logger";
 
 // ─── Schemas Zod ────────────────────────────────────────────────────────────
 
@@ -70,7 +75,9 @@ async function assertMemberOwnership(memberId: string, tenantId: string) {
  *
  * Registra XP entregada por un coach y luego evalua badges automaticas.
  */
-export async function assignManualPoints(memberId: string, points: number, reason: string) {
+export const assignManualPoints = withActionLogging(
+  "assignManualPoints",
+  async (memberId: string, points: number, reason: string) => {
   try {
     const session = (await getServerSession(authOptions)) as Session | null;
     if (!session?.user?.tenantId) {
@@ -132,18 +139,16 @@ export async function assignManualPoints(memberId: string, points: number, reaso
     return { success: false, error: "INTERNAL_SERVER_ERROR", data: null };
   }
 }
+);
 
 /**
  * awardSystemPoints
  *
  * Registra XP entregada por el sistema y luego evalua badges automaticas.
  */
-export async function awardSystemPoints(
-  memberId: string,
-  tenantId: string,
-  points: number,
-  reason: string
-) {
+export const awardSystemPoints = withActionLogging(
+  "awardSystemPoints",
+  async (memberId: string, tenantId: string, points: number, reason: string) => {
   try {
     await prisma.pointLog.create({
       data: {
@@ -182,6 +187,7 @@ export async function awardSystemPoints(
     return { success: false, error: "INTERNAL_SERVER_ERROR", data: null };
   }
 }
+);
 
 /**
  * getMemberAchievements
@@ -189,7 +195,9 @@ export async function awardSystemPoints(
  * SEGURIDAD: verifica que memberId pertenezca al tenant de la sesion
  * antes de exponer badges, titulos y marcos del miembro.
  */
-export async function getMemberAchievements(memberId: string) {
+export const getMemberAchievements = withActionLogging(
+  "getMemberAchievements",
+  async (memberId: string) => {
   try {
     const session = (await getServerSession(authOptions)) as Session | null;
     if (!session?.user?.tenantId) {
@@ -222,6 +230,7 @@ export async function getMemberAchievements(memberId: string) {
     return { success: false, error: "INTERNAL_SERVER_ERROR", data: null };
   }
 }
+);
 
 /**
  * awardBadge
@@ -229,7 +238,9 @@ export async function getMemberAchievements(memberId: string) {
  * SEGURIDAD: verifica que badgeId pertenezca al tenant de la sesion
  * y que memberId sea del mismo tenant antes de ejecutar el upsert.
  */
-export async function awardBadge(memberId: string, badgeId: string) {
+export const awardBadge = withActionLogging(
+  "awardBadge",
+  async (memberId: string, badgeId: string) => {
   try {
     const session = (await getServerSession(authOptions)) as Session | null;
     if (!session?.user?.tenantId) {
@@ -278,6 +289,7 @@ export async function awardBadge(memberId: string, badgeId: string) {
     return { success: false, error: "INTERNAL_SERVER_ERROR", data: null };
   }
 }
+);
 
 /**
  * setActiveTitle
@@ -285,7 +297,9 @@ export async function awardBadge(memberId: string, badgeId: string) {
  * SEGURIDAD: verifica que titleId pertenezca al tenant de la sesion
  * antes de ejecutar updateMany / update.
  */
-export async function setActiveTitle(memberId: string, titleId: string, active: boolean) {
+export const setActiveTitle = withActionLogging(
+  "setActiveTitle",
+  async (memberId: string, titleId: string, active: boolean) => {
   try {
     const session = (await getServerSession(authOptions)) as Session | null;
     if (!session?.user?.tenantId) {
@@ -329,28 +343,32 @@ export async function setActiveTitle(memberId: string, titleId: string, active: 
     return { success: false, error: "INTERNAL_SERVER_ERROR", data: null };
   }
 }
+);
 
 /**
  * getAvailableAchievements
  */
-export async function getAvailableAchievements() {
-  try {
-    const session = (await getServerSession(authOptions)) as Session | null;
-    if (!session?.user?.tenantId) {
-      return { success: false, error: "UNAUTHORIZED", data: null };
+export const getAvailableAchievements = withActionLogging(
+  "getAvailableAchievements",
+  async () => {
+    try {
+      const session = (await getServerSession(authOptions)) as Session | null;
+      if (!session?.user?.tenantId) {
+        return { success: false, error: "UNAUTHORIZED", data: null };
+      }
+
+      const [badges, titles, frames] = await Promise.all([
+        prisma.badge.findMany({ where: { tenantId: session.user.tenantId } }),
+        prisma.title.findMany({ where: { tenantId: session.user.tenantId } }),
+        prisma.frame.findMany({ where: { tenantId: session.user.tenantId } })
+      ]);
+
+      return { success: true, error: null, data: { badges, titles, frames } };
+    } catch (error) {
+      logger.error("[getAvailableAchievements] Error", {
+        error: error instanceof Error ? error.message : String(error)
+      });
+      return { success: false, error: "INTERNAL_SERVER_ERROR", data: null };
     }
-
-    const [badges, titles, frames] = await Promise.all([
-      prisma.badge.findMany({ where: { tenantId: session.user.tenantId } }),
-      prisma.title.findMany({ where: { tenantId: session.user.tenantId } }),
-      prisma.frame.findMany({ where: { tenantId: session.user.tenantId } })
-    ]);
-
-    return { success: true, error: null, data: { badges, titles, frames } };
-  } catch (error) {
-    logger.error("[getAvailableAchievements] Error", {
-      error: error instanceof Error ? error.message : String(error)
-    });
-    return { success: false, error: "INTERNAL_SERVER_ERROR", data: null };
   }
-}
+);

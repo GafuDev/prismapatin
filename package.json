@@ -1,6 +1,10 @@
 {
   "name": "patinaje-app",
   "private": true,
+  "engines": {
+    "node": ">=20.0.0",
+    "npm": ">=10.0.0"
+  },
   "workspaces": [
     "apps/*",
     "packages/*"
@@ -17,11 +21,13 @@
     "format": "prettier --write .",
     "lint": "eslint .",
     "start": "npm run start -w @repo/web",
+    "test:e2e": "playwright test",
     "typecheck": "npm run typecheck --workspaces"
   },
   "devDependencies": {
     "@eslint/js": "^9.18.0",
     "@next/eslint-plugin-next": "^15.1.4",
+    "@playwright/test": "^1.65.0",
     "@types/node": "^22.19.19",
     "eslint": "^9.18.0",
     "eslint-config-prettier": "^10.0.1",

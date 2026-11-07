@@ -1,72 +1,113 @@
 /**
  * auth-guard.test.ts
  *
- * Tests de la logica de autenticacion/proteccion de rutas del middleware.
- * Se extrae la logica pura en una funcion simulada para evitar importar
- * el runtime de Edge directamente (no soportado en Vitest/Node).
+ * Tests directos sobre handleAuth e isProtectedPath importados de lib/auth-guard.ts.
+ * Reemplaza la antigua implementación que simulaba la lógica en lugar de probar
+ * el módulo real.
  */
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi, beforeEach } from "vitest";
+import { NextRequest } from "next/server";
+import { handleAuth, isProtectedPath } from "../lib/auth-guard";
+import { getToken, type JWT } from "next-auth/jwt";
 
-// ─── Logica pura extraida del middleware.ts (sin imports de next/server) ─────
+vi.mock("next-auth/jwt", () => ({
+  getToken: vi.fn()
+}));
 
-type AuthGuardResult =
-  | null                          // pass-through
-  | { status: 401 }               // API unauthorized
-  | { redirect: string };         // page redirect
-
-function simulateAuthGuard(pathname: string, hasToken: boolean): AuthGuardResult {
-  // Rutas de auth: siempre pasan
-  if (pathname.startsWith("/api/auth")) return null;
-
-  // Rutas publicas: no protegidas
-  const isProtected =
-    pathname.startsWith("/dashboard") || pathname.startsWith("/api/posts");
-  if (!isProtected) return null;
-
-  // Autenticado: pasa
-  if (hasToken) return null;
-
-  // Sin token en API → 401
-  if (pathname.startsWith("/api")) return { status: 401 };
-
-  // Sin token en pagina → redirect
-  return { redirect: "/" };
+function createRequest(path: string): NextRequest {
+  return new NextRequest(new URL(`http://localhost:3000${path}`));
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-describe("simulateAuthGuard — proteccion de rutas", () => {
-  it("permite rutas publicas sin token", () => {
-    expect(simulateAuthGuard("/about", false)).toBeNull();
+describe("auth-guard — handleAuth e isProtectedPath", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
   });
 
-  it("permite /dashboard con token valido", () => {
-    expect(simulateAuthGuard("/dashboard/missions", true)).toBeNull();
-  });
+  describe("isProtectedPath", () => {
+    it("reconoce /dashboard como ruta protegida", () => {
+      expect(isProtectedPath("/dashboard")).toBe(true);
+      expect(isProtectedPath("/dashboard/missions")).toBe(true);
+      expect(isProtectedPath("/dashboard/profile")).toBe(true);
+    });
 
-  it("redirige /dashboard sin token", () => {
-    expect(simulateAuthGuard("/dashboard/missions", false)).toEqual({
-      redirect: "/"
+    it("reconoce /api/posts como ruta protegida", () => {
+      expect(isProtectedPath("/api/posts")).toBe(true);
+      expect(isProtectedPath("/api/posts/create")).toBe(true);
+    });
+
+    it("trata rutas públicas como no protegidas", () => {
+      expect(isProtectedPath("/")).toBe(false);
+      expect(isProtectedPath("/about")).toBe(false);
+      expect(isProtectedPath("/join")).toBe(false);
+      expect(isProtectedPath("/api/health")).toBe(false);
     });
   });
 
-  it("retorna 401 en /api/posts sin token", () => {
-    expect(simulateAuthGuard("/api/posts", false)).toEqual({ status: 401 });
-  });
+  describe("handleAuth — comportamiento de protección", () => {
+    it("permite rutas públicas sin consultar token", async () => {
+      const req = createRequest("/join");
+      const res = await handleAuth(req);
 
-  it("permite /api/auth/* sin token (ruta de auth excluida)", () => {
-    expect(simulateAuthGuard("/api/auth/signin", false)).toBeNull();
-  });
+      expect(res).toBeNull();
+      expect(getToken).not.toHaveBeenCalled();
+    });
 
-  it("permite /dashboard/ranking con token", () => {
-    expect(simulateAuthGuard("/dashboard/ranking", true)).toBeNull();
-  });
+    it("permite rutas de autenticación /api/auth/* sin consultar token", async () => {
+      const req = createRequest("/api/auth/signin");
+      const res = await handleAuth(req);
 
-  it("permite / (home) sin token", () => {
-    expect(simulateAuthGuard("/", false)).toBeNull();
-  });
+      expect(res).toBeNull();
+      expect(getToken).not.toHaveBeenCalled();
+    });
 
-  it("permite /join sin token (pagina publica)", () => {
-    expect(simulateAuthGuard("/join", false)).toBeNull();
+    it("permite /dashboard cuando el token tiene tenantId", async () => {
+      const validToken: JWT = {
+        sub: "user-1",
+        tenantId: "tenant-patin-1"
+      };
+      vi.mocked(getToken).mockResolvedValueOnce(validToken);
+
+      const req = createRequest("/dashboard");
+      const res = await handleAuth(req);
+
+      expect(res).toBeNull();
+    });
+
+    it("redirige al home cuando se accede a /dashboard sin token", async () => {
+      vi.mocked(getToken).mockResolvedValueOnce(null);
+
+      const req = createRequest("/dashboard/missions");
+      const res = await handleAuth(req);
+
+      expect(res).not.toBeNull();
+      expect(res?.status).toBe(307);
+      expect(res?.headers.get("location")).toBe("http://localhost:3000/");
+    });
+
+    it("retorna 401 Unauthorized cuando se accede a /api/posts sin token", async () => {
+      vi.mocked(getToken).mockResolvedValueOnce(null);
+
+      const req = createRequest("/api/posts");
+      const res = await handleAuth(req);
+
+      expect(res).not.toBeNull();
+      expect(res?.status).toBe(401);
+
+      const body = await res?.json();
+      expect(body).toEqual({ error: "Unauthorized" });
+    });
+
+    it("bloquea cuando el token existe pero no tiene tenantId", async () => {
+      const tokenWithoutTenant: JWT = {
+        sub: "user-sin-tenant"
+      };
+      vi.mocked(getToken).mockResolvedValueOnce(tokenWithoutTenant);
+
+      const req = createRequest("/dashboard");
+      const res = await handleAuth(req);
+
+      expect(res).not.toBeNull();
+      expect(res?.status).toBe(307);
+    });
   });
 });
-

@@ -11,7 +11,7 @@ type AuthRequest = { headers?: Headers | Record<string, string | string[] | unde
 type RateEntry = { count: number; expiresAt: number };
 
 const loginAttempts = new Map<string, RateEntry>();
-const maxLoginAttempts = 5;
+const maxLoginAttempts = process.env.NODE_ENV === "production" ? 5 : 1000;
 const rateWindowMs = 60_000;
 const sessionMaxAge = 60 * 60 * 8;
 
@@ -64,6 +64,16 @@ async function findAuthorizedUser(
     if (!tenant) return null;
     const user = await prisma.user.findFirst({ where: userWhere(input, tenant.id) });
     if (!user || !(await compare(input.password, user.passwordHash))) return null;
+
+    // Validación COPPA: no permitir login a menores con consentimiento pendiente
+    const member = await prisma.member.findFirst({
+      where: { userId: user.id, tenantId: tenant.id }
+    });
+    if (member && member.consentStatus === "PENDING") {
+      logger.warn("Login blocked: minor consent pending", { userId: user.id, memberId: member.id });
+      return null;
+    }
+
     return {
       email: user.email,
       id: user.id,
@@ -147,6 +157,10 @@ function cookieOptions() {
 }
 
 export const authOptions: NextAuthOptions = {
+  pages: {
+    signIn: "/auth/login",
+  },
+
   callbacks: {
     jwt({ token, user }) {
       try {

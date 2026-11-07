@@ -78,23 +78,29 @@ model Post {
 }
 
 model Member {
-  id        String     @id @default(cuid())
-  tenantId  String
-  userId    String?
-  firstName String
-  lastName  String
-  birthDate DateTime?
-  createdAt DateTime   @default(now())
-  updatedAt DateTime   @updatedAt
-  progress  Progress[]
-  badges    MemberBadge[]
-  titles    MemberTitle[]
-  frames    MemberFrame[]
-  pointLogs PointLog[] // Eventos de puntos asociados a este miembro
-  missions  MemberMission[]
-  seasons   MemberSeason[]
-  tenant    Tenant     @relation(fields: [tenantId], references: [id], onDelete: Cascade)
-  user      User?      @relation(fields: [userId], references: [id], onDelete: SetNull)
+  id              String          @id @default(cuid())
+  tenantId        String
+  userId          String?
+  firstName       String
+  lastName        String
+  birthDate       DateTime?
+  guardianEmail   String?
+  guardianConsent Boolean         @default(false)
+  consentToken    String?         @unique
+  consentStatus   String          @default("PENDING") // PENDING | VERIFIED | REVOKED
+  consentDate     DateTime?
+  retentionLimit  DateTime?
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+  progress        Progress[]
+  badges          MemberBadge[]
+  titles          MemberTitle[]
+  frames          MemberFrame[]
+  pointLogs       PointLog[] // Eventos de puntos asociados a este miembro
+  missions        MemberMission[]
+  seasons         MemberSeason[]
+  tenant          Tenant          @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  user            User?           @relation(fields: [userId], references: [id], onDelete: SetNull)
 
   @@index([tenantId])
   @@index([userId])

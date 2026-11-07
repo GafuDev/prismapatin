@@ -9,8 +9,9 @@ import { getServerSession, type Session } from "next-auth";
 import { authOptions } from "@repo/auth";
 import { prisma } from "@repo/db";
 import { calculateLevelProgress } from "../../services/gamification/level-service";
+import { withActionLogging } from "../../lib/action-logger";
 
-export async function getTenantRanking() {
+export const getTenantRanking = withActionLogging("getTenantRanking", async () => {
   const session = (await getServerSession(authOptions)) as Session | null;
   if (!session?.user?.tenantId) return { success: false as const, data: [] };
 
@@ -37,4 +38,4 @@ export async function getTenantRanking() {
       return [{ position: index + 1, member, xp, level: calculateLevelProgress(xp).currentLevel }];
     })
   };
-}
+});

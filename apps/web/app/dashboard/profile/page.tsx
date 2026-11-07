@@ -3,7 +3,7 @@
  *
  * Pantalla de perfil de la patinadora — la más importante del dashboard.
  */
-import React from "react";
+import React, { Suspense } from "react";
 import { UserCircle2 } from "lucide-react";
 import { redirect } from "next/navigation";
 import { getServerSession } from "next-auth";
@@ -15,10 +15,10 @@ export const dynamic = "force-dynamic";
 import { getMemberProfile } from "../../actions/profile-actions";
 import ProfileLevelCard from "../../../components/profile/ProfileLevelCard";
 import ProfileScoreCard from "../../../components/profile/ProfileScoreCard";
-import ProfileBadges from "../../../components/profile/ProfileBadges";
 import ProfileProgress from "../../../components/profile/ProfileProgress";
-import ProfileActivity from "../../../components/profile/ProfileActivity";
 import ProfileStreakCard from "../../../components/profile/ProfileStreakCard";
+import ProfileBadges, { BadgesSkeleton } from "../../../components/profile/ProfileBadges";
+import ProfileActivity, { ActivitySkeleton } from "../../../components/profile/ProfileActivity";
 
 export default async function ProfilePage() {
   const session = await getServerSession(authOptions);
@@ -55,7 +55,7 @@ export default async function ProfilePage() {
     );
   }
 
-  const { member, totalScore, recentActivity, activeTitle, currentStreak } = data;
+  const { member, totalScore, activeTitle, currentStreak } = data;
 
   // Iniciales para el avatar (usamos firstName y lastName)
   const initials = `${member.firstName[0]}${member.lastName[0]}`.toUpperCase();
@@ -111,10 +111,14 @@ export default async function ProfilePage() {
           <ProfileProgress items={member.progress} />
         </div>
 
-        {/* Columna derecha: Badges + Actividad reciente */}
+        {/* Columna derecha: Badges + Actividad reciente con streaming Suspense */}
         <div className="lg:col-span-2 space-y-6">
-          <ProfileBadges badges={member.badges} />
-          <ProfileActivity events={recentActivity} />
+          <Suspense fallback={<BadgesSkeleton />}>
+            <ProfileBadges memberId={member.id} tenantId={session.user.tenantId} />
+          </Suspense>
+          <Suspense fallback={<ActivitySkeleton />}>
+            <ProfileActivity memberId={member.id} tenantId={session.user.tenantId} />
+          </Suspense>
         </div>
       </div>
     </div>

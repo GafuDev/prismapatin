@@ -1,33 +1,54 @@
 /**
  * ProfileActivity.tsx
  *
- * Muestra los últimos eventos de puntos de la patinadora (su historial reciente).
- * Da contexto de "por qué" tiene los puntos que tiene: motivacional y transparente.
- *
- * Diseño: lista limpia con íconos de tipo de evento (manual vs. sistema).
+ * Async Server Component: consulta directamente en base de datos
+ * la actividad reciente de puntos del miembro con soporte de streaming.
  */
-"use client";
-
 import React from "react";
-
-// Definimos el tipo de un evento de puntos tal como lo devuelve la BD
-interface PointEvent {
-  id: string;
-  points: number;
-  reason: string;
-  type: string; // "manual" | "system"
-  createdAt: Date;
-}
+import { prisma } from "@repo/db";
 
 interface Props {
-  events: PointEvent[];
+  memberId: string;
+  tenantId: string;
 }
 
-export default function ProfileActivity({ events }: Props) {
-  // Si no hay actividad todavía, mostramos un estado vacío motivador
+/**
+ * Skeleton local accesible (WCAG AA) para streaming Suspense.
+ * Define min-height por breakpoint para evitar Content Layout Shift (CLS).
+ */
+export function ActivitySkeleton() {
+  return (
+    <div
+      role="status"
+      className="bg-white rounded-4xl border border-pink-50 p-8 animate-pulse space-y-4 min-h-70 md:min-h-80"
+      aria-busy="true"
+      aria-label="Cargando actividad…"
+    >
+      <div className="h-4 bg-pink-100 rounded w-36 mb-4" />
+      {Array.from({ length: 4 }).map((_, i) => (
+        <div key={i} className="flex justify-between items-center py-2">
+          <div className="space-y-2">
+            <div className="h-3 bg-slate-100 rounded w-44 md:w-64" />
+            <div className="h-2 bg-slate-50 rounded w-20" />
+          </div>
+          <div className="h-4 bg-pink-100 rounded w-10" />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export default async function ProfileActivity({ memberId, tenantId }: Props) {
+  // Query con aislamiento multi-tenant estricto
+  const events = await prisma.pointLog.findMany({
+    where: { memberId, tenantId },
+    orderBy: { createdAt: "desc" },
+    take: 10
+  });
+
   if (events.length === 0) {
     return (
-      <div className="bg-white rounded-[2rem] border border-pink-50 p-8 text-center space-y-2">
+      <div className="bg-white rounded-4xl border border-pink-50 p-8 text-center space-y-2 min-h-70 md:min-h-80 flex flex-col justify-center items-center">
         <p className="text-3xl">🏁</p>
         <p className="text-sm font-bold text-slate-400">Tu historia comienza pronto.</p>
         <p className="text-xs text-slate-300">
@@ -38,15 +59,13 @@ export default function ProfileActivity({ events }: Props) {
   }
 
   return (
-    <div className="bg-white rounded-[2rem] border border-pink-50 shadow-sm overflow-hidden">
-      {/* Cabecera de la sección */}
+    <div className="bg-white rounded-4xl border border-pink-50 shadow-sm overflow-hidden min-h-70 md:min-h-80">
       <div className="px-8 py-5 border-b border-pink-50">
         <h3 className="text-sm font-black text-slate-800 uppercase tracking-wider">
           Actividad Reciente
         </h3>
       </div>
 
-      {/* Lista de eventos */}
       <ul className="divide-y divide-slate-50">
         {events.map((event) => (
           <li
@@ -54,7 +73,6 @@ export default function ProfileActivity({ events }: Props) {
             className="flex items-center justify-between px-8 py-4 hover:bg-pink-50/20 transition-colors"
           >
             <div className="flex items-center gap-3">
-              {/* Ícono según el origen del punto */}
               <span
                 className="text-lg"
                 title={event.type === "manual" ? "Asignado por coach" : "Automático"}
@@ -63,7 +81,6 @@ export default function ProfileActivity({ events }: Props) {
               </span>
               <div>
                 <p className="text-sm font-bold text-slate-700">{event.reason}</p>
-                {/* Fecha formateada en español */}
                 <p className="text-[10px] text-slate-400 font-medium">
                   {new Date(event.createdAt).toLocaleDateString("es-CL", {
                     day: "numeric",
@@ -73,7 +90,6 @@ export default function ProfileActivity({ events }: Props) {
                 </p>
               </div>
             </div>
-            {/* Puntos ganados destacados en rosa */}
             <span className="text-lg font-black text-[#F472B6]">+{event.points}</span>
           </li>
         ))}

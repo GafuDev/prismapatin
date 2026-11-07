@@ -21,7 +21,7 @@ export default function HomePage() {
               <h2 className="text-4xl md:text-5xl font-black text-main-black leading-tight">
                 Creamos recuerdos que duran para siempre
               </h2>
-              <div className="w-20 h-1.5 bg-gradient-to-r from-[#F472B6] to-[#A78BFA] rounded-full" />
+              <div className="w-20 h-1.5 bg-linear-to-r from-[#F472B6] to-[#A78BFA] rounded-full" />
             </div>
 
             <div className="grid gap-8">
@@ -119,7 +119,7 @@ export default function HomePage() {
           md:rounded-[4rem]
           border
           border-white/30
-          bg-gradient-to-br
+          bg-linear-to-br
           from-[#F472B6]
           via-[#E879F9]
           to-[#A78BFA]
@@ -163,7 +163,7 @@ export default function HomePage() {
               shadow-[0_10px_30px_rgba(255,255,255,0.18)]
               "
             >
-              <span className="bg-gradient-to-r from-[#F472B6] to-[#A78BFA] bg-clip-text text-transparent">
+              <span className="bg-linear-to-r from-[#F472B6] to-[#A78BFA] bg-clip-text text-transparent">
                 Quiero unirme ahora
               </span>
             </Link>
@@ -179,29 +179,29 @@ export default function HomePage() {
       <MotionWrapper delay={0.4}>
         <section className="space-y-12">
           <div className="flex items-center gap-6">
-            <div className="h-[2px] flex-grow bg-gradient-to-r from-transparent via-pink-100 to-transparent" />
+            <div className="h-0.5 grow bg-linear-to-r from-transparent via-pink-100 to-transparent" />
             <div className="flex items-center gap-3 text-primary font-black uppercase tracking-[0.2em] text-xs">
               Vibe Visual:<span className="text-lg">💖</span>
             </div>
-            <div className="h-[2px] flex-grow bg-gradient-to-r from-transparent via-pink-100 to-transparent" />
+            <div className="h-0.5 grow bg-linear-to-r from-transparent via-pink-100 to-transparent" />
           </div>
 
-          <div className="grid md:grid-cols-2 gap-6 h-[300px] md:h-[500px]">
+          <div className="grid md:grid-cols-2 gap-6 h-75 md:h-125">
             <div className="rounded-[3rem] bg-slate-100 overflow-hidden relative group border border-white shadow-sm">
-              <div className="absolute inset-0 bg-gradient-to-t from-[#F472B6]/80 via-transparent to-transparent z-10 opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-10">
+              <div className="absolute inset-0 bg-linear-to-t from-[#F472B6]/80 via-transparent to-transparent z-10 opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-10">
                 <span className="text-white font-black text-2xl tracking-tight">
                   Pasión por el arte
                 </span>
               </div>
-              <div className="w-full h-full bg-gradient-to-br from-pink-50 to-white flex items-center justify-center text-[#F472B6]/10 font-black text-8xl italic">
+              <div className="w-full h-full bg-linear-to-br from-pink-50 to-white flex items-center justify-center text-[#F472B6]/10 font-black text-8xl italic">
                 ART
               </div>
             </div>
             <div className="rounded-[3rem] bg-slate-100 overflow-hidden relative group border border-white shadow-sm">
-              <div className="absolute inset-0 bg-gradient-to-t from-[#A78BFA]/80 via-transparent to-transparent z-10 opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-10">
+              <div className="absolute inset-0 bg-linear-to-t from-[#A78BFA]/80 via-transparent to-transparent z-10 opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-10">
                 <span className="text-white font-black text-2xl tracking-tight">Equipo unido</span>
               </div>
-              <div className="w-full h-full bg-gradient-to-br from-purple-50 to-white flex items-center justify-center text-[#A78BFA]/10 font-black text-8xl italic">
+              <div className="w-full h-full bg-linear-to-br from-purple-50 to-white flex items-center justify-center text-[#A78BFA]/10 font-black text-8xl italic">
                 TEAM
               </div>
             </div>
@@ -265,7 +265,7 @@ export default function HomePage() {
           absolute
           inset-0
           opacity-60
-          bg-gradient-to-br
+          bg-linear-to-br
           ${item.glow}
         `}
                 />

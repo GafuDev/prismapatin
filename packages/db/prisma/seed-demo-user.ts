@@ -8,7 +8,7 @@
  * Ejecucion sugerida:
  * npx tsx packages/db/prisma/seed-demo-user.ts
  */
-
+import "dotenv/config"; 
 import bcrypt from "bcryptjs";
 import { prisma, type MissionType } from "../src/index";
 

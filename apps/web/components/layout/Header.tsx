@@ -126,11 +126,11 @@ export default function Header() {
             </Link>
           ) : (
             <Link
-              href="/api/auth/signin"
+              href="/auth/login"
               className="bg-primary text-white px-6 py-3 rounded-xl font-bold text-center mt-2"
               onClick={() => setIsOpen(false)}
             >
-              Entrar
+              Iniciar Sesión
             </Link>
           )}
         </div>

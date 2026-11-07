@@ -344,3 +344,398 @@ npm run build
 ---
 
 *Sprint ROADMAP FINAL v1.0 completado — Prisma Patín — 01/11/2026*
+
+---
+
+## FASE 1 — Build, Engines & Env Hardening — 2026-11-06
+
+### Cambios realizados
+
+- **`.nvmrc`** creado con `20.18.0` — fija Node LTS en desarrollo local y CI.
+- **`package.json` (raíz)** — campo `engines` añadido: `node >=20.0.0`, `npm >=10.0.0`. npm advierte/rechaza versiones inferiores.
+- **`apps/web/Dockerfile`** — migrado de `pnpm` a `npm ci` con `package-lock.json`. Eliminado `corepack`; la etapa `deps` copia todos los `package.json` del monorepo antes de instalar para aprovechar caché de capas Docker. `start-period` del HEALTHCHECK ajustado a 15 s.
+- **`apps/web/env.ts`** (nuevo) — Zod schema que valida `DATABASE_URL` (url), `NEXTAUTH_SECRET` (≥32 chars), `NEXTAUTH_URL` (url) y `NODE_ENV` (enum) al arrancar el proceso. Si falta cualquier variable, el proceso termina con mensaje legible antes de servir peticiones.
+- **`apps/web/next.config.mjs`** — importa `./env.js` al inicio para que la validación se ejecute en build y en server start.
+- **`.env.example`** — reescrito con solo las variables de Fase 1 activas; variables de fases futuras (F2.5, F4, F5, F8, F9) listadas como comentarios documentativos.
+
+### Decisiones técnicas
+
+- Se usa `safeParse` + throw explícito en lugar de `parse` para controlar el mensaje de error y evitar stack traces de Zod crudos en logs de producción.
+- La importación en `next.config.mjs` usa `.js` (no `.ts`) porque Next.js compila el config con esbuild antes de que el loader de TypeScript esté activo.
+- `npm ci` en Docker garantiza reproducibilidad y falla rápido si `package-lock.json` está desincronizado, eliminando el riesgo del `pnpm-lock.yaml` fantasma.
+
+### Comandos de verificación (ejecutar en orden)
+
+```bash
+# 1. Validar que Node y npm cumplen engines
+node --version   # debe ser >= 20.0.0
+npm --version    # debe ser >= 10.0.0
+
+# 2. Validar tipado de env.ts
+npm run typecheck
+
+# 3. Ejecutar tests de validación de entorno
+npm run test:coverage -w @repo/web -- --reporter=verbose env-validation
+
+# 4. Build de producción (valida que next.config.mjs carga env.ts sin error)
+npm run build
+```
+
+---
+
+## FASE 2 — Observabilidad Total & Error Boundaries — 2026-11-06
+
+### Cambios realizados
+
+- **100% Server Actions instrumentadas con `withActionLogging`**:
+  - `apps/web/app/actions/gamification-actions.ts`
+  - `apps/web/app/actions/member-actions.ts`
+  - `apps/web/app/actions/mission-actions.ts`
+  - `apps/web/app/actions/profile-actions.ts`
+  - `apps/web/app/actions/progress-actions.ts`
+  - `apps/web/app/actions/ranking-actions.ts`
+  - `apps/web/app/actions/season-actions.ts`
+  - `apps/web/app/actions/contact-action.ts`
+  - `apps/web/app/actions/newsletter-action.ts`
+- **Error Boundaries añadidos**:
+  - `apps/web/app/error.tsx`: Boundary de ruta con logging estructurado y reintento.
+  - `apps/web/app/global-error.tsx`: Boundary global de aplicación con layout autónomo y diseño corporativo.
+- **`handleAuth` extraído a `apps/web/lib/auth-guard.ts`**:
+  - Lógica pura de autorización extraída del middleware.
+  - Probada directamente en suite de tests unitarios aislados.
+- **Propagación de `correlationId`**:
+  - `apps/web/middleware.ts` inyecta `x-correlation-id` en encabezados de petición.
+  - `apps/web/app/dashboard/layout.tsx` inicializa `runWithCorrelationId` en el ciclo RSC.
+
+### Decisiones técnicas
+
+- Sanitización total: Errores no capturados en Server Actions relanzan un error genérico `"Internal server error"`, evitando que trazas internas de Prisma o SQL se filtren a la UI del cliente.
+- El log estructurado en el servidor conserva el mensaje de error original y la duración (`durationMs`) asociado al `correlationId`.
+
+### Comandos de verificación (ejecutar en orden)
+
+```bash
+# 1. Validar tipado estricto
+npm run typecheck
+
+# 2. Validar linter
+npm run lint
+
+# 3. Tests de observabilidad y guard
+npm run test:coverage -w @repo/web -- --reporter=verbose action-logger-wrapper auth-guard
+
+# 4. Validar build de producción
+npm run build
+```
+
+---
+
+## FASE 2.5 — Error Tracking Sentry — 2026-11-06
+
+### Cambios realizados
+
+- **Configuración de Sentry desacoplada**:
+  - `apps/web/sentry.client.config.ts`: Inicialización en cliente con tunnel y filtro de PII.
+  - `apps/web/sentry.server.config.ts`: Inicialización en servidor Node.js.
+  - `apps/web/next.config.mjs`: Integración condicional con `withSentryConfig` manteniendo fallback seguro.
+- **Tunnel interno contra bloqueadores**:
+  - `apps/web/app/api/sentry-tunnel/route.ts`: Endpoint `POST` que valida estricto host y project ID contra el DSN autorizado para prevenir ataques de proxy abierto.
+- **Validación de entorno**:
+  - `apps/web/env.ts`: Agregada validación de `SENTRY_DSN` como URL válida opcional.
+  - `.env.example`: Documentada la variable `SENTRY_DSN`.
+- **Filtro estricto de PII**:
+  - `scrubSentryEvent`: Elimina campos sensibles de usuario (`email`, `username`, `ip_address`) y redacta direcciones de correo en los mensajes de error.
+  - Inyección automática del `correlationId` en las etiquetas de cada evento.
+
+### Decisiones técnicas
+
+- El tunnel valida el header del envelope contra `process.env.SENTRY_DSN` y rechaza cualquier solicitud con host o project ID discordante (HTTP 403).
+- Las funciones de scrubbing garantizan cumplimiento con normativas de protección de menores eliminando cualquier PII antes de que salga del cliente o servidor.
+
+### Comandos de verificación (ejecutar en orden)
+
+```bash
+# 1. Validar tipado
+npm run typecheck
+
+# 2. Validar linter
+npm run lint
+
+# 3. Tests de scrubbing y tunnel
+npm run test:coverage -w @repo/web -- --reporter=verbose sentry-scrubbing
+
+# 4. Validar build
+npm run build
+```
+
+---
+
+## FASE 3 — Suspense Streaming & LCP Optimization — 2026-11-06
+
+### Cambios realizados
+
+- **Streaming Suspense en Perfil**:
+  - `apps/web/app/dashboard/profile/page.tsx`: Migrado a streaming nativo con `<Suspense fallback={<BadgesSkeleton />}>` y `<Suspense fallback={<ActivitySkeleton />}>`.
+  - `apps/web/components/profile/ProfileBadges.tsx`: Convertido a async Server Component con consulta Prisma directa y skeleton local.
+  - `apps/web/components/profile/ProfileActivity.tsx`: Convertido a async Server Component con consulta Prisma directa y skeleton local.
+  - Eliminado componente huérfano `apps/web/components/profile/LazyProfileWidgets.tsx`.
+- **Skeletons accesibles (WCAG AA)**:
+  - Skeletons locales en cada widget con `role="status"`, `aria-busy="true"` y `aria-label` descriptivos.
+  - Altura mínima responsive (`min-h-[220px] md:min-h-[260px]` y `min-h-[280px] md:min-h-[320px]`) con `animate-pulse` para prevenir Content Layout Shift (CLS) y optimizar LCP.
+
+### Decisiones técnicas
+
+- Se sustituyó `next/dynamic (ssr: false)` por streaming nativo con React Suspense y async Server Components, permitiendo que Next.js renderice instantáneamente el esqueleto del perfil mientras las insignias y la actividad reciente se transmiten de manera concurrente desde la base de datos.
+
+### Comandos de verificación (ejecutar en orden)
+
+```bash
+# 1. Validar tipado
+npm run typecheck
+
+# 2. Validar linter
+npm run lint
+
+# 3. Tests de lazy render y accesibilidad
+npm run test:coverage -w @repo/web -- --reporter=verbose profile-lazy-render
+
+# 4. Validar build
+npm run build
+```
+
+---
+
+## FASE 3.5 — E2E Playwright — 2026-11-06
+
+### Cambios realizados
+
+- **Configuración de Playwright**:
+  - `playwright.config.ts`: Configuración para pruebas End-to-End con ejecución en paralelo, reintentos en CI, recolección de trazas y arranque automático con `webServer`.
+  - `package.json`: Añadido script `"test:e2e": "playwright test"` y `@playwright/test` en `devDependencies`.
+- **Suites E2E de flujos críticos**:
+  - `apps/web/e2e/auth.spec.ts`: Pruebas de login exitoso con usuario demo y rechazo de credenciales inválidas.
+  - `apps/web/e2e/dashboard.spec.ts`: Verificación de renderizado del dashboard y encabezados de usuario.
+  - `apps/web/e2e/missions.spec.ts`: Prueba de visualización y reclamo interactivo de misiones con actualización de estado.
+
+### Decisiones técnicas
+
+- Las pruebas consumen las credenciales del seed demo (`demo@prismapatin.cl` / `Demo123!` / `prisma-demo`), aislando el estado de almacenamiento en cada suite para evitar interferencias.
+
+### Comandos de verificación (ejecutar en orden)
+
+```bash
+# 1. Validar tipado
+npm run typecheck
+
+# 2. Validar linter
+npm run lint
+
+# 3. Tests unitarios e integración
+npm run test -w @repo/web
+
+# 4. Ejecutar suite E2E headless
+npx playwright test
+```
+
+## CORRECCIÓN FASE 3.5 — E2E Playwright & Login Personalizado — 2026-11-07
+
+### Cambios realizados
+- **UI de Login Personalizada:** Se creó `apps/web/app/auth/login/page.tsx` y `LoginForm.tsx` siguiendo el "Design System Glide" (eliminando la dependencia visual de la página por defecto de NextAuth).
+- **Configuración de NextAuth:** Se añadió `pages: { signIn: "/auth/login" }` en `packages/auth/src/config.ts` para redirigir correctamente a los usuarios no autenticados. Se flexibilizó el Rate Limit (`maxLoginAttempts`) solo en entorno `development` para permitir pruebas automatizadas.
+- **Suite E2E Playwright:** 
+  - `auth.spec.ts` (Login exitoso y rechazo de credenciales con validación de UI).
+  - `dashboard.spec.ts` (Verificación de renderizado post-login).
+  - `missions.spec.ts` (Navegación e interacción con misiones).
+- **Limpieza de tipos:** Se eliminó el archivo `playwright.d.ts` (parche anterior) y se instalaron los tipos reales de `@playwright/test` en el workspace.
+
+### Decisiones técnicas
+- Se configuró `redirect: false` en el `signIn` del cliente para renderizar errores de autenticación de forma nativa y amigable (sin recargar la página ni mostrar URLs con `?error=CredentialsSignin`).
+- Playwright se ejecuta de forma secuencial (`workers: 1`) para evitar falsos positivos por concurrencia en el endpoint de autenticación.
+
+### Comandos de verificación
+```bash
+npm run typecheck
+npm run lint
+npx playwright test
+```
+
+---
+
+## FASE 4 — COPPA, Consentimiento & Retención — 2026-11-07
+
+### Cambios realizados
+
+- **Esquema de Base de Datos (`packages/db/prisma/schema.prisma`)**:
+  - Incorporados en el modelo `Member` los campos: `guardianEmail` (String?), `guardianConsent` (Boolean @default(false)), `consentToken` (String? @unique), `consentStatus` (String @default("PENDING")), `consentDate` (DateTime?) y `retentionLimit` (DateTime?).
+- **Configuración de Entorno (`apps/web/env.ts` y `.env.example`)**:
+  - Incorporada variable `GUARDIAN_CONSENT_AGE: z.coerce.number().default(14)`.
+- **Lógica de Servidor & Server Actions (`apps/web/app/actions/member-actions.ts`)**:
+  - Cálculo dinámico de edad y obligatoriedad de `guardianEmail` para menores de 14 años al registrar atletas (`createMemberAction`).
+  - Implementación de `verifyGuardianConsentAction`: verificación con token de un solo uso y expiración a los 7 días; transición a `consentStatus: "VERIFIED"`.
+  - Implementación de `revokeGuardianConsentAction`: revocación inmediata (`consentStatus: "REVOKED"` y `guardianConsent: false`).
+- **Autenticación Segura (`packages/auth/src/config.ts`)**:
+  - Bloqueo de inicio de sesión (`authorizeCredentials`) para cuentas vinculadas a miembros con `consentStatus === "PENDING"`.
+- **Interfaz de Usuario (`apps/web/components/members/MemberForm.tsx`)**:
+  - Despliegue condicional del input de correo del tutor al detectar edad menor a 14 años mediante fecha de nacimiento.
+  - Doble capa de validación Zod reactiva en cliente y en servidor.
+- **Scripts de Operación y Retención de Datos**:
+  - `scripts/backfill-guardian-consent.ts`: Transición masiva de miembros existentes a estado verificado (grandfathering).
+  - `scripts/purge-unverified-members.ts`: Purga automatizada de registros con estado `PENDING` superiores a la política de retención de 30 días.
+- **Suite de Pruebas (`apps/web/__tests__/coppa-compliance.test.ts`)**:
+  - 6 casos de prueba completos cubriendo rechazo de menores sin tutor, verificación de token, revocación, backfill, expiración de 7 días y purga de 30 días.
+
+### Decisiones técnicas
+
+- Los tokens de verificación se invalidan inmediatamente tras su uso (`consentToken: null`) para prevenir ataques de repetición.
+- La purga de retención respeta los 30 días de inactividad, eliminando registros no confirmados conforme a la normativa COPPA/GDPR para menores de edad.
+
+### Comandos de verificación
+
+```bash
+# 1. Validar esquema de base de datos
+npx prisma validate --schema=packages/db/prisma/schema.prisma
+
+# 2. Validar tipado TypeScript
+npm run typecheck
+
+# 3. Validar linter
+npm run lint
+
+# 4. Ejecutar suite de pruebas COPPA
+npm run test -w @repo/web
+```
+
+---
+
+## FASE 5 — Redis Rate Limiting Distribuido — 2026-11-07
+
+### Cambios realizados
+- **Dependencias:** Instalados `@upstash/ratelimit` y `@upstash/redis`.
+- **Env (`env.ts` + `.env.example`):** `UPSTASH_REDIS_REST_URL` y `UPSTASH_REDIS_REST_TOKEN` obligatorios en `production`, opcionales en `development` (fallback a memoria).
+- **Módulo de Rate Limiting (`apps/web/lib/rate-limit.ts`):** Cliente Redis con Sliding Window, validación de IP (IPv4/IPv6) y fallback en memoria para desarrollo.
+- **Middleware (`apps/web/middleware.ts`):** Sustitución del `Map` local por Upstash. Buckets configurados: `/api/auth/*` (10/min), `/api/webhooks/*` (600/min), feed mutations (30/min). Política de resiliencia: fail-closed en auth, fail-open en el resto.
+- **Tests:** `apps/web/__tests__/rate-limit-redis.test.ts` (5 casos).
+
+### Decisiones técnicas
+- **Mitigación de DDoS:** Hasta que las API Keys y sesiones estén verificadas en fases posteriores, el rate limit del middleware opera estrictamente por IP validada (`x-forwarded-for`), previniendo la evasión mediante headers falsos (`x-api-key`, `x-member-id`).
+- **Sliding Window:** Evita picos de tráfico en los bordes de la ventana de tiempo.
+- **Fail-Closed en Auth:** Si Redis cae, se bloquean los intentos de login para prevenir ataques de fuerza bruta durante caídas de infraestructura.
+
+### Comandos de verificación
+```bash
+npm install
+npm run typecheck
+npm run lint
+npm run test -w @repo/web -- __tests__/rate-limit-redis.test.ts
+```
+
+---
+
+## FASE 6 — Backups PostgreSQL & Restore Drill — 2026-11-07
+
+### Cambios realizados
+
+- **Scripts de Operación (`scripts/backup-db.sh` y `scripts/restore-db.sh`)**:
+  - `backup-db.sh`: Volcado lógico de PostgreSQL en formato custom comprimido (`pg_dump -Fc`), cifrado simétrico robusto con `gpg --symmetric --cipher-algo AES256` y transferencia a S3 mediante AWS CLI. Fallo explícito (`set -euo pipefail`) con código de salida 1 ante cualquier error.
+  - `restore-db.sh`: Recuperación automatizada desde S3 o almacenamiento local, descifrado con clave simétrica en directorio temporal seguro y restauración en base de datos destino (`pg_restore --clean --if-exists`).
+- **Runbook Operativo (`docs/ops/RESTORE_DRILL.md`)**:
+  - Procedimiento estándar paso a paso para ejecutar simulacros de recuperación ante desastres (Disaster Recovery Drill) en entornos limpios aislados con Docker, validando RTO (< 30m) y RPO (< 24h).
+- **Automatización CI/CD (`.github/workflows/db-backup.yml`)**:
+  - GitHub Action programado mediante Cron diario a las 03:00 UTC con soporte para ejecución manual (`workflow_dispatch`), inyectando secretos (`AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `BACKUP_ENCRYPTION_KEY`, `DATABASE_URL`).
+- **Suite de Pruebas de Integración (`apps/web/__tests__/backup-restore.test.ts`)**:
+  - 3 casos de integración real ejecutando comandos del sistema mediante `child_process`:
+    1. Generación y cifrado de backup con pg_dump y GPG AES-256.
+    2. Descifrado simétrico y validación de magic bytes `PGDMP`.
+    3. Restauración en base de datos temporal y verificación de consistencia en tablas `Member` y `PointLog`.
+    - Detección automática del entorno: omisión controlada (`skip`) cuando no existan binarios locales o base de datos accesible.
+
+### Decisiones técnicas
+
+- Cifrado simétrico AES-256 fuera del motor de base de datos para garantizar almacenamiento seguro en buckets S3 sin exponer texto plano.
+- Limpieza automática garantizada de archivos temporales mediante manejadores `trap EXIT` en los scripts de Bash.
+
+### Comandos de verificación
+
+```bash
+# 1. Validar sintaxis y permisos de scripts bash
+bash -n scripts/backup-db.sh
+bash -n scripts/restore-db.sh
+
+# 2. Validar tipado TypeScript
+npm run typecheck
+
+# 3. Validar linter
+npm run lint
+
+# 4. Ejecutar suite de pruebas de Backup & Restore
+npm run test -w @repo/web -- apps/web/__tests__/backup-restore.test.ts
+```
+
+---
+
+## MEJORAS EN FASE 6 2026-11-07
+
+### Cambios realizados
+- **Scripts de Operación (`scripts/`):** `backup-db.sh` (pg_dump -Fc, cifrado GPG AES-256 y subida a S3) y `restore-db.sh` (descarga, descifrado y pg_restore).
+- **Runbook (`docs/ops/RESTORE_DRILL.md`):** Procedimiento documentado para simulacros de recuperación en Docker.
+- **Automatización CI/CD (`.github/workflows/db-backup.yml`):** Cron diario (03:00 UTC) con ejecución manual habilitada.
+- **Tests:** `apps/web/__tests__/backup-restore.test.ts` (3 casos de integración real con child_process).
+
+### Decisiones técnicas
+- Los tests de integración incluyen detección automática del entorno (`test.skipIf`). Si las herramientas nativas de Postgres o la DB no están disponibles, se saltan para no romper la suite en local.
+- Cifrado simétrico AES-256 independiente del motor de base de datos para almacenamiento seguro en S3.
+
+### Comandos de verificación
+```bash
+bash -n scripts/backup-db.sh
+bash -n scripts/restore-db.sh
+npm run typecheck
+npm run lint
+npm run test -w @repo/web -- __tests__/backup-restore.test.ts
+```
+
+---
+
+## FASE 6.5 — Staging & CD Pipeline — 2026-11-07
+
+### Cambios realizados
+
+- **Workflow de Despliegue Continuo (`.github/workflows/deploy-staging.yml`)**:
+  - Automatización disparada en push a rama `staging` y `workflow_dispatch`.
+  - Construcción de imagen multi-stage y publicación segura en GitHub Container Registry (`ghcr.io`).
+  - Despliegue automatizado por SSH en el servidor de staging ejecutando migraciones de Prisma (`npx prisma migrate deploy`) antes del reinicio de contenedores.
+- **Orquestación de Staging (`docker-compose.staging.yml`)**:
+  - Definición aislada de servicios `db` (Postgres 16 en puerto 5433) y `web` consumiendo `staging.env`.
+  - Servicio `proxy` (Caddy) configurado como reverse proxy con inyección de cabecera `X-Robots-Tag: noindex, nofollow` para mitigar indexación por buscadores.
+- **Suite de Pruebas de Configuración (`apps/web/__tests__/staging-config.test.ts`)**:
+  - 2 casos de prueba con validación estricta Zod:
+    1. Aislamiento riguroso de `DATABASE_URL` y subdominio `staging.` en `NEXTAUTH_URL` bajo `NODE_ENV=production`.
+    2. Rechazo preventivo ante fuga de dominios o bases de datos de producción y credenciales inseguras.
+
+### Decisiones técnicas
+
+- Ejecución de migraciones en paso efímero (`docker compose run --rm web npx prisma migrate deploy`) para garantizar consistencia del esquema antes de habilitar el tráfico web.
+- Aislamiento completo de volúmenes y redes (`staging_network`) para evitar cualquier colisión con producción.
+
+### Comandos de verificación
+
+```bash
+# 1. Validar sintaxis del archivo Docker Compose de staging
+docker compose -f docker-compose.staging.yml config
+
+# 2. Validar tipado TypeScript
+npm run typecheck
+
+# 3. Validar linter
+npm run lint
+
+# 4. Ejecutar suite de pruebas de Staging
+npm run test -w @repo/web -- apps/web/__tests__/staging-config.test.ts
+```
+
+---
+
+
+
+
+

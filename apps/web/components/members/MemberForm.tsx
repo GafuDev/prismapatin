@@ -1,22 +1,88 @@
 "use client";
 
-import React, { useActionState, useEffect } from "react";
+import React, { useActionState, useEffect, useState } from "react";
 import { createMember } from "../../app/actions/member-actions";
 import { X } from "lucide-react";
+import { z } from "zod";
 
 interface MemberFormProps {
   onClose: () => void;
   onSuccess: () => void;
 }
 
+// Validación Zod en cliente
+const memberFormClientSchema = z
+  .object({
+    firstName: z.string().min(2, "El nombre es obligatorio"),
+    lastName: z.string().min(2, "El apellido es obligatorio"),
+    birthDate: z.string().optional(),
+    guardianEmail: z.string().email("Email del tutor inválido").optional().or(z.literal(""))
+  })
+  .refine(
+    (data) => {
+      if (!data.birthDate) return true;
+      if (checkIsMinor(data.birthDate) && (!data.guardianEmail || data.guardianEmail.trim() === "")) {
+        return false;
+      }
+      return true;
+    },
+    {
+      message: "El correo del tutor es obligatorio para menores de 14 años",
+      path: ["guardianEmail"]
+    }
+  );
+
+// Calcula si la fecha de nacimiento corresponde a un menor de edad (< 14 años)
+function checkIsMinor(birthDateStr: string, minAge = 14): boolean {
+  if (!birthDateStr) return false;
+  const birth = new Date(birthDateStr);
+  if (isNaN(birth.getTime())) return false;
+  const today = new Date();
+  let age = today.getFullYear() - birth.getFullYear();
+  const m = today.getMonth() - birth.getMonth();
+  if (m < 0 || (m === 0 && today.getDate() < birth.getDate())) {
+    age--;
+  }
+  return age < minAge;
+}
+
 export default function MemberForm({ onClose, onSuccess }: MemberFormProps) {
   const [state, formAction, isPending] = useActionState(createMember, {});
+  const [birthDate, setBirthDate] = useState("");
+  const [clientErrors, setClientErrors] = useState<Record<string, string[]>>({});
+  const isMinorAthlete = checkIsMinor(birthDate);
 
   useEffect(() => {
     if (state.success) {
       onSuccess();
     }
   }, [state.success, onSuccess]);
+
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    const formData = new FormData(e.currentTarget);
+    const data = {
+      firstName: (formData.get("firstName") as string) || "",
+      lastName: (formData.get("lastName") as string) || "",
+      birthDate: (formData.get("birthDate") as string) || undefined,
+      guardianEmail: (formData.get("guardianEmail") as string) || undefined
+    };
+
+    const parsed = memberFormClientSchema.safeParse(data);
+    if (!parsed.success) {
+      e.preventDefault();
+      setClientErrors(parsed.error.flatten().fieldErrors);
+      return;
+    }
+    setClientErrors({});
+  };
+
+  const errors = {
+    firstName: clientErrors.firstName ?? state.errors?.firstName,
+    lastName: clientErrors.lastName ?? state.errors?.lastName,
+    birthDate: clientErrors.birthDate ?? state.errors?.birthDate,
+    guardianEmail: clientErrors.guardianEmail ?? state.errors?.guardianEmail,
+    form: state.errors?.form
+  };
 
   return (
     <div className="fixed inset-0 z-[60] flex items-center justify-end p-4 bg-main-black/20 backdrop-blur-sm animate-in fade-in duration-300">
@@ -37,7 +103,7 @@ export default function MemberForm({ onClose, onSuccess }: MemberFormProps) {
           </button>
         </header>
 
-        <form action={formAction} className="flex-grow p-8 space-y-6 overflow-y-auto">
+        <form action={formAction} onSubmit={handleSubmit} className="flex-grow p-8 space-y-6 overflow-y-auto">
           <div className="space-y-2">
             <label className="text-[10px] font-black text-main-gray uppercase tracking-widest ml-1">
               Nombre
@@ -48,9 +114,9 @@ export default function MemberForm({ onClose, onSuccess }: MemberFormProps) {
               placeholder="Ej. Martina"
               className="w-full px-6 py-4 rounded-2xl bg-slate-50 border border-slate-100 focus:border-primary focus:ring-4 focus:ring-primary/5 transition-all outline-none text-sm font-medium"
             />
-            {state.errors?.firstName && (
+            {errors.firstName && (
               <p className="text-[10px] font-bold text-rose-500 ml-1">
-                {state.errors.firstName[0]}
+                {errors.firstName[0]}
               </p>
             )}
           </div>
@@ -65,8 +131,8 @@ export default function MemberForm({ onClose, onSuccess }: MemberFormProps) {
               placeholder="Ej. González"
               className="w-full px-6 py-4 rounded-2xl bg-slate-50 border border-slate-100 focus:border-primary focus:ring-4 focus:ring-primary/5 transition-all outline-none text-sm font-medium"
             />
-            {state.errors?.lastName && (
-              <p className="text-[10px] font-bold text-rose-500 ml-1">{state.errors.lastName[0]}</p>
+            {errors.lastName && (
+              <p className="text-[10px] font-bold text-rose-500 ml-1">{errors.lastName[0]}</p>
             )}
           </div>
 
@@ -78,18 +144,39 @@ export default function MemberForm({ onClose, onSuccess }: MemberFormProps) {
               title="Fecha de Nacimiento"
               name="birthDate"
               type="date"
+              value={birthDate}
+              onChange={(e) => setBirthDate(e.target.value)}
               className="w-full px-6 py-4 rounded-2xl bg-slate-50 border border-slate-100 focus:border-primary focus:ring-4 focus:ring-primary/5 transition-all outline-none text-sm font-medium"
             />
-            {state.errors?.birthDate && (
+            {errors.birthDate && (
               <p className="text-[10px] font-bold text-rose-500 ml-1">
-                {state.errors.birthDate[0]}
+                {errors.birthDate[0]}
               </p>
             )}
           </div>
 
-          {state.errors?.form && (
+          {isMinorAthlete && (
+            <div className="space-y-2 animate-in fade-in duration-300">
+              <label className="text-[10px] font-black text-main-gray uppercase tracking-widest ml-1">
+                Correo del Tutor / Representante (Menor de 14 años)
+              </label>
+              <input
+                name="guardianEmail"
+                type="email"
+                placeholder="Ej. tutor@correo.com"
+                className="w-full px-6 py-4 rounded-2xl bg-slate-50 border border-slate-100 focus:border-primary focus:ring-4 focus:ring-primary/5 transition-all outline-none text-sm font-medium"
+              />
+              {errors.guardianEmail && (
+                <p className="text-[10px] font-bold text-rose-500 ml-1">
+                  {errors.guardianEmail[0]}
+                </p>
+              )}
+            </div>
+          )}
+
+          {errors.form && (
             <div className="p-4 bg-rose-50 rounded-2xl border border-rose-100 text-rose-600 text-xs font-bold">
-              {state.errors.form[0]}
+              {errors.form[0]}
             </div>
           )}
         </form>
@@ -99,7 +186,6 @@ export default function MemberForm({ onClose, onSuccess }: MemberFormProps) {
             type="submit"
             disabled={isPending}
             onClick={(e) => {
-              // Trigger manual form submission if button is outside or needs custom handling
               const form = e.currentTarget.closest("div")?.querySelector("form");
               if (form) form.requestSubmit();
             }}
