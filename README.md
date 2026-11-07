@@ -873,3 +873,17 @@ npm run test -w @repo/web -- apps/web/__tests__/feed-moderation.test.ts
 - **Idempotencia atómica:** `upsert` sobre `WebhookEvent` previene race conditions concurrentes.
 - **DoS mitigado:** `content-length` verificado antes de `req.text()` + doble barrera con `Buffer.byteLength`.
 
+---
+
+## Fase 9 — Emails Transaccionales (Resend)
+
+- **Proveedor:** Resend SDK oficial con templates React Email (`@react-email/components`, `@react-email/render`).
+- **Templates:**
+  - `apps/web/emails/GuardianConsentEmail.tsx` — Enlace de consentimiento parental (COPPA).
+  - `apps/web/emails/StreakReminderEmail.tsx` — Recordatorio de racha deportiva.
+- **Página de verificación:** `apps/web/app/auth/consent/page.tsx` — Server Component con estados visuales (verificado, expirado, inválido).
+- **Servicio resiliente:** `apps/web/lib/email.ts` con instanciación lazy, degradación si falta API key, timeout de 10s y anonimización de emails en logs (solo dominio).
+- **Variables de entorno:** `RESEND_API_KEY` y `RESEND_FROM_EMAIL` agregadas a `env.ts`.
+- **Tests:** `apps/web/__tests__/email-service.test.ts` (3 casos de prueba pasando).
+
+

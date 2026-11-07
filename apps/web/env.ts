@@ -47,6 +47,10 @@ const envSchema = z.object({
     .string()
     .regex(/^[0-9a-f]{64}$/, "ENCRYPTION_KEY debe ser 32 bytes hex (64 chars)")
     .optional(),
+
+  // Fase 9 — Emails Transaccionales (Resend)
+  RESEND_API_KEY: z.string().min(1).optional(),
+  RESEND_FROM_EMAIL: z.string().email("RESEND_FROM_EMAIL debe ser un email válido").optional(),
 }).superRefine((data, ctx) => {
   if (data.NODE_ENV === "production") {
     if (!data.UPSTASH_REDIS_REST_URL) {
@@ -70,6 +74,20 @@ const envSchema = z.object({
         path: ["ENCRYPTION_KEY"],
       });
     }
+    if (!data.RESEND_API_KEY) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "RESEND_API_KEY es obligatoria en production",
+        path: ["RESEND_API_KEY"],
+      });
+    }
+  }
+  if (data.RESEND_API_KEY && !data.RESEND_FROM_EMAIL) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      message: "RESEND_FROM_EMAIL es obligatoria si RESEND_API_KEY está presente",
+      path: ["RESEND_FROM_EMAIL"],
+    });
   }
 });
 

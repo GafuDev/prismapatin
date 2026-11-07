@@ -56,6 +56,11 @@ vi.mock("@repo/logger", () => ({
   }
 }));
 
+vi.mock("../../lib/email", () => ({
+  sendGuardianConsentEmail: vi.fn().mockResolvedValue({ ok: true }),
+  sendStreakReminderEmail: vi.fn().mockResolvedValue({ ok: true }),
+}));
+
 describe("Fase 4 — COPPA, Consentimiento & Retención", () => {
   beforeEach(() => {
     vi.clearAllMocks();

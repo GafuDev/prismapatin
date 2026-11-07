@@ -7,6 +7,7 @@ import { getServerSession, type Session } from "next-auth";
 import { authOptions } from "@repo/auth";
 import { revalidatePath } from "next/cache";
 import { withActionLogging } from "../../lib/action-logger";
+import { sendGuardianConsentEmail } from "../../lib/email";
 
 const MemberSchema = z.object({
   firstName: z.string().min(2, "El nombre es obligatorio"),
@@ -134,6 +135,13 @@ export const createMember = withActionLogging(
           tenantId: session.user.tenantId
         }
       });
+
+      if (isMinor && guardianEmail && consentToken) {
+        const consentUrl = `${process.env.NEXTAUTH_URL}/auth/consent?token=${consentToken}`;
+        await sendGuardianConsentEmail(guardianEmail, consentUrl, firstName).catch(() => {
+          // No bloquear la creación del miembro si el email falla
+        });
+      }
 
       logger.info("Miembro creado", { tenantId: session.user.tenantId, author: session.user.id });
       revalidatePath("/dashboard/members");
