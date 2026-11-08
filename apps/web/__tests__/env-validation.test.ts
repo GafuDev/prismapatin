@@ -1,80 +1,68 @@
 /**
- * env-validation.test.ts — Cobertura del módulo apps/web/env.ts.
- * Verifica que la validación Zod falla rápido ante entornos mal configurados
- * y pasa correctamente con variables válidas.
+ * env-validation.test.ts — Validación de schema y runtime de env.ts.
  *
- * IMPORTANTE: cada caso restaura process.env para no contaminar otros tests.
+ * El módulo env.ts es build-safe: no lanza al importar en build o test phase.
+ * Por eso testeamos directamente:
+ *   1. `envSchema.safeParse(...)` — validación estructural (URLs, longitudes).
+ *   2. `validateRuntime(...)` — reglas de negocio (obligatorios por NODE_ENV).
+ *
+ * Esto nos permite testear la lógica real sin pelear con lifecycle events.
  */
-import { describe, it, expect, beforeEach, afterEach } from "vitest";
+import { describe, it, expect } from "vitest";
+import { envSchema, validateRuntime } from "../env";
 
-// Variables de entorno mínimas válidas para Fase 1
 const VALID_ENV = {
-  DATABASE_URL:
-    "postgresql://patinaje_user:password@localhost:5432/patinaje?schema=public",
+  DATABASE_URL: "postgresql://patinaje_user:password@localhost:5432/patinaje?schema=public",
   NEXTAUTH_SECRET: "s3cr3t-de-al-menos-32-caracteres-para-la-prueba",
   NEXTAUTH_URL: "http://localhost:3000",
-  NODE_ENV: "test",
-} as const;
+  NODE_ENV: "test" as const,
+  ENCRYPTION_KEY: "a".repeat(64),
+};
 
-// Guarda el env original para restaurarlo después de cada test
-let originalEnv: NodeJS.ProcessEnv;
+describe("env.ts — validación de schema", () => {
+  it("1. schema pasa con todas las variables válidas", () => {
+    const result = envSchema.safeParse(VALID_ENV);
+    expect(result.success).toBe(true);
+  });
 
-beforeEach(() => {
-  originalEnv = { ...process.env };
-});
-
-afterEach(() => {
-  // Restaura exactamente las keys que modificamos
-  for (const key of Object.keys(VALID_ENV)) {
-    if (key in originalEnv) {
-      process.env[key] = originalEnv[key];
-    } else {
-      delete process.env[key];
+  it("2. schema rechaza DATABASE_URL que no es URL", () => {
+    const result = envSchema.safeParse({ ...VALID_ENV, DATABASE_URL: "no-es-url" });
+    expect(result.success).toBe(false);
+    if (!result.success) {
+      expect(result.error.issues.some((i) => i.path.includes("DATABASE_URL"))).toBe(true);
     }
-  }
-  // Limpia el caché del módulo para que cada test re-evalúe el schema
-  vi.resetModules();
-});
-
-// Importamos vi desde vitest globalmente
-import { vi } from "vitest";
-
-describe("env.ts — validación Zod al boot", () => {
-  it("pasa con todas las variables válidas", async () => {
-    Object.assign(process.env, VALID_ENV);
-
-    // Importación dinámica para que process.env ya esté configurado
-    const { env } = await import("../env");
-
-    expect(env.DATABASE_URL).toBe(VALID_ENV.DATABASE_URL);
-    expect(env.NEXTAUTH_SECRET).toBe(VALID_ENV.NEXTAUTH_SECRET);
-    expect(env.NEXTAUTH_URL).toBe(VALID_ENV.NEXTAUTH_URL);
-    expect(env.NODE_ENV).toBe("test");
   });
 
-  it("lanza error cuando DATABASE_URL está ausente", async () => {
-    Object.assign(process.env, VALID_ENV);
-    delete process.env.DATABASE_URL;
-
-    await expect(import("../env")).rejects.toThrow(
-      "Variables de entorno inválidas"
-    );
-  });
-
-  it("lanza error cuando DATABASE_URL no es una URL válida", async () => {
-    Object.assign(process.env, VALID_ENV);
-    process.env.DATABASE_URL = "no-es-una-url";
-
-    await expect(import("../env")).rejects.toThrow(
-      "DATABASE_URL debe ser una URL válida"
-    );
-  });
-
-  it("lanza error cuando NEXTAUTH_SECRET tiene menos de 32 caracteres", async () => {
-    Object.assign(process.env, VALID_ENV);
-    process.env.NEXTAUTH_SECRET = "corto";
-
-    await expect(import("../env")).rejects.toThrow("32 caracteres");
+  it("3. schema rechaza NEXTAUTH_SECRET de menos de 32 caracteres", () => {
+    const result = envSchema.safeParse({ ...VALID_ENV, NEXTAUTH_SECRET: "corto" });
+    expect(result.success).toBe(false);
+    if (!result.success) {
+      expect(result.error.issues.some((i) => i.path.includes("NEXTAUTH_SECRET"))).toBe(true);
+    }
   });
 });
 
+describe("env.ts — validateRuntime (reglas de negocio)", () => {
+  it("4. rechaza env sin DATABASE_URL al arrancar en runtime", () => {
+    const parsed = envSchema.safeParse({ ...VALID_ENV, DATABASE_URL: undefined });
+    expect(parsed.success).toBe(true);
+    if (parsed.success) {
+      expect(() => validateRuntime(parsed.data)).toThrow(/DATABASE_URL/);
+    }
+  });
+
+  it("5. rechaza NODE_ENV=production sin UPSTASH, ENCRYPTION_KEY y RESEND", () => {
+    const parsed = envSchema.safeParse({
+      ...VALID_ENV,
+      NODE_ENV: "production",
+      UPSTASH_REDIS_REST_URL: undefined,
+      UPSTASH_REDIS_REST_TOKEN: undefined,
+      ENCRYPTION_KEY: undefined,
+      RESEND_API_KEY: undefined,
+    });
+    expect(parsed.success).toBe(true);
+    if (parsed.success) {
+      expect(() => validateRuntime(parsed.data)).toThrow(/UPSTASH/);
+    }
+  });
+});

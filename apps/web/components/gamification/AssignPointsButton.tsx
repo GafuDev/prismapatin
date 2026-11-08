@@ -99,7 +99,7 @@ export default function AssignPointsButton({ memberId, memberName }: Props) {
             if (e.target === e.currentTarget) setOpen(false);
           }}
         >
-          <div className="bg-white rounded-[2rem] shadow-2xl shadow-pink-100/60 border border-pink-50 p-8 w-full max-w-sm space-y-6 animate-in zoom-in-95 duration-200">
+          <div className="bg-white rounded-4xl shadow-2xl shadow-pink-100/60 border border-pink-50 p-8 w-full max-w-sm space-y-6 animate-in zoom-in-95 duration-200">
             {/* Cabecera del modal */}
             <div>
               <h3 className="text-xl font-black text-slate-900">Asignar Puntos</h3>

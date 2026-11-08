@@ -8,6 +8,7 @@ import { authOptions } from "@repo/auth";
 import { revalidatePath } from "next/cache";
 import { withActionLogging } from "../../lib/action-logger";
 import { sendGuardianConsentEmail } from "../../lib/email";
+import { calculateAge } from "../../lib/date-utils";
 
 const MemberSchema = z.object({
   firstName: z.string().min(2, "El nombre es obligatorio"),
@@ -26,19 +27,6 @@ export type MemberState = {
     form?: string[];
   };
 };
-
-/**
- * Calcula la edad en base a la fecha de nacimiento.
- */
-export function calculateAge(birthDate: Date): number {
-  const today = new Date();
-  let age = today.getFullYear() - birthDate.getFullYear();
-  const m = today.getMonth() - birthDate.getMonth();
-  if (m < 0 || (m === 0 && today.getDate() < birthDate.getDate())) {
-    age--;
-  }
-  return age;
-}
 
 /**
  * getMembers

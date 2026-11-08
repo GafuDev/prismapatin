@@ -54,7 +54,7 @@ export default function MembersList({ initialMembers }: MembersListProps) {
         </div>
 
         <div className="flex items-center gap-4 w-full md:w-auto">
-          <div className="relative flex-grow md:w-64">
+          <div className="relative grow md:w-64">
             <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-main-gray" />
             <input
               type="text"
@@ -100,7 +100,7 @@ export default function MembersList({ initialMembers }: MembersListProps) {
                   filteredMembers.map((member) => (
                     <tr key={member.id} className="group hover:bg-pink-50/20 transition-colors">
                       <td className="px-8 py-6 flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-full bg-gradient-to-br from-pink-100 to-purple-100 border-2 border-white shadow-sm flex items-center justify-center text-primary font-black text-xs">
+                        <div className="w-10 h-10 rounded-full bg-linear-to-br from-pink-100 to-purple-100 border-2 border-white shadow-sm flex items-center justify-center text-primary font-black text-xs">
                           {member.firstName[0]}
                           {member.lastName[0]}
                         </div>

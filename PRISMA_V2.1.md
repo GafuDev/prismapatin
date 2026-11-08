@@ -12,3 +12,6 @@ SLA / uptime monitoring externo (Better Stack, UptimeRobot free) — 5 min de co
 Chaos test de restore real (tomas el backup de ayer, restauras en máquina limpia, la app funciona). Sin esto "tienes backups" es una frase.
 
 Estos no van al roadmap v1.0/v2.0. Van a v2.1 — Compliance & Ops. Anótalos, no los ejecutes ahora.
+
+### Deuda técnica v2.0
+- **Upstash + Edge Runtime:** el middleware importa `@upstash/redis` que usa `process.version`. En Docker/VPS funciona. Si se migra a Vercel/Edge, añadir `export const runtime = "nodejs"` al middleware o usar el cliente Edge específico.

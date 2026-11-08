@@ -1,32 +1,51 @@
+/**
+ * middleware.ts — Seguridad global, CORS, rate limit distribuido y auth.
+ *
+ * Orden de ejecución:
+ * 1. Rate limit distribuido (Upstash) — solo POST a /api/auth/* (no bloquea polling).
+ * 2. Excepción /api/auth/* (passthrough con headers de seguridad).
+ * 3. CORS guard.
+ * 4. Payload size + rate limit general.
+ * 5. Auth guard (rutas protegidas).
+ */
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { maxBodyBytes } from "./app/lib/limits";
-// handleAuth extraído a lib/auth-guard.ts para ser testeable directamente
 import { handleAuth } from "./lib/auth-guard";
 import { rateLimit, getClientIp } from "./lib/rate-limit";
 
 export async function middleware(request: NextRequest) {
   const requestId = getRequestId(request);
+
+  // 1. Rate limit distribuido (Redis/Upstash)
   const rateLimitResponse = await handleRateLimits(request, requestId);
   if (rateLimitResponse) return rateLimitResponse;
 
+  // 2. Excepción auth: passthrough con headers de seguridad
   if (request.nextUrl.pathname.startsWith("/api/auth")) {
     return withSecurityHeaders(NextResponse.next(), request, requestId);
   }
 
   try {
+    // 3. CORS guard
     const cors = handleCors(request, requestId);
     if (cors) return cors;
 
+    // 4. Payload guards
     const guard = await handleRequestGuards(request, requestId);
     if (guard) return guard;
 
-    const auth = await handleAuth(request);
-    if (auth) return auth;
+    // 5. Auth guard
+    const authResponse = await handleAuth(request);
+    if (authResponse) return authResponse;
 
     return nextResponse(request, requestId);
   } catch {
-    return guardedJson(request, requestId, "Forbidden", 403);
+    return withSecurityHeaders(
+      NextResponse.json({ error: "Forbidden", requestId }, { status: 403 }),
+      request,
+      requestId
+    );
   }
 }
 
@@ -34,27 +53,34 @@ export const config = {
   matcher: ["/((?!_next/static|_next/image|favicon.ico).*)"]
 };
 
-// Buckets específicos de rate limiting distribuido
+/**
+ * Aplica rate limit por bucket. Retorna NextResponse 429 si se excede.
+ * Solo aplica a endpoints sensibles (no bloquea GETs de polling).
+ */
 async function handleRateLimits(request: NextRequest, reqId: string): Promise<NextResponse | null> {
   const { pathname } = request.nextUrl;
   const ip = getClientIp(request);
 
-  if (pathname.startsWith("/api/auth")) {
+  // Solo limitar POSTs de auth (evita bloquear polling a /api/auth/session y /api/auth/csrf)
+  const authWritePaths = ["/api/auth/callback", "/api/auth/signin", "/api/auth/signout"];
+  const isAuthWrite = authWritePaths.some((p) => pathname.startsWith(p)) && request.method === "POST";
+  if (isAuthWrite) {
     return checkRateLimit(request, reqId, `auth:${ip}`, 10, 60, true);
   }
+
   if (pathname.startsWith("/api/webhooks")) {
-    // SEGURIDAD: Hasta que la API Key no esté verificada en F8, limitamos por IP
+    // Hasta que la API key esté verificada (Fase 8), limitamos por IP
     return checkRateLimit(request, reqId, `webhook:${ip}`, 600, 60, false);
   }
+
   if (isFeedMutation(request)) {
-    // SEGURIDAD: El member-id del header es spoofeable. Limitamos por IP aquí.
-    // El límite de 30/min por miembro se hará dentro de la Server Action en F7.
+    // Hasta que memberId esté verificado en sesión, limitamos por IP
     return checkRateLimit(request, reqId, `feed:${ip}`, 30, 60, false);
   }
+
   return null;
 }
 
-// Validación de cuota con política fail-closed (auth) o fail-open (resto)
 async function checkRateLimit(
   req: NextRequest,
   id: string,
