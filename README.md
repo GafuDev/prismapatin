@@ -1,3 +1,5 @@
+> 📘 **Roadmap activo:** ver [`ROADMAP_v2.md`](./ROADMAP_v2.md). Reemplaza todos los ROADMAP_*.md, skill.md y phase-*.md previos.
+
 # ⛸️ Prisma Patín — Plataforma de Gestión Deportiva
 
 ¡Bienvenido al repositorio oficial de Prisma Patín! Esta plataforma fue diseñada a medida para gestionar clubes de patinaje artístico, combinando herramientas operativas con un sistema innovador de gamificación para mantener a las patinadoras motivadas y enfocadas en su desarrollo técnico.
