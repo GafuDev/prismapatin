@@ -888,4 +888,29 @@ npm run test -w @repo/web -- apps/web/__tests__/feed-moderation.test.ts
 - **Variables de entorno:** `RESEND_API_KEY` y `RESEND_FROM_EMAIL` agregadas a `env.ts`.
 - **Tests:** `apps/web/__tests__/email-service.test.ts` (3 casos de prueba pasando).
 
+---
+
+## SPRINT v2.0 — FASE V2.1-V2.3: Deploy + Alerting
+
+### V2.1 — Deploy a Staging (VPS)
+- **Runbook:** `docs/ops/DEPLOY_STAGING.md` — Guía completa de aprovisionamiento en Hetzner Cloud (CX11/CX22), DNS, certificados SSL vía Caddy, Basic Auth y migraciones.
+- **Script de setup:** `scripts/setup-staging.sh` — Script bash idempotente que instala Docker Engine, Compose plugin, configura UFW (22, 80, 443) y crea usuario `deploy`.
+- **Docker Compose Staging:** Actualizado `docker-compose.staging.yml` con soporte opcional de env_file y aislamiento estricto de red (`staging_network`).
+
+### V2.2 — Deploy a Production (VPS)
+- **Compose con Hardening:** `docker-compose.prod.yml` — Sin puerto de base de datos expuesto, `restart: always` en todos los servicios, y límites de recursos CPU/RAM por contenedor (`deploy.resources.limits`).
+- **Runbook de Producción:** `docs/ops/DEPLOY_PROD.md` — Procedimiento de setup, secrets de GitHub, despliegue automatizado y estrategia de Rollback en 3 escenarios (healthcheck, bug de aplicación, corrupción de datos).
+- **CI/CD:** `.github/workflows/deploy-prod.yml` — Workflow manual (`workflow_dispatch`) con doble confirmación de entorno (`confirm_env: "production"`), flag de migraciones y verificación de salud con rollback.
+- **Script de setup:** `scripts/setup-prod.sh` — Setup inicial idempotente con hardening de sysctl (rp_filter, syncookies), fail2ban para SSH y UFW.
+- **Configuración de Caddy y Env:** `Caddyfile.prod` con compresión zstd/gzip y cabeceras HSTS/seguridad + `prod.env.example` con plantilla completa.
+
+### V2.3 — Alerting (Sentry + Uptime)
+- **Wrapper de Alertas:** `apps/web/lib/alerting.ts` — Despacho unificado a Slack Webhook (Block Kit con nivel de severidad) y Email (Resend) con timeout estricto de 4s que no bloquea la aplicación.
+- **Sentry Hooks:** Modificados `apps/web/sentry.client.config.ts` y `apps/web/sentry.server.config.ts` con `beforeSend` para disparar alertas inmediatas en Slack/Email ante errores no controlados (`event.level === "error"`) en producción.
+- **Endpoint interno de alertas:** `apps/web/app/api/alerts/route.ts` — Proxy seguro para reenviar alertas client-side sin exponer secretos ni tokens al navegador.
+- **Documentación de Alertas:** `docs/ops/ALERTING.md` — Matriz de severidades, SLAs, configuración de webhooks y monitoreo sintético con UptimeRobot sobre `/api/health`.
+- **Variables de Entorno:** `SLACK_ALERT_WEBHOOK_URL` (obligatoria en prod, opcional en dev) y `ALERT_EMAIL_TO` agregadas a `apps/web/env.ts` con validación Zod y modularización en funciones ≤20 líneas.
+- **Tests:** `apps/web/__tests__/alerting.test.ts` — 3 casos de prueba pasando (alerta en error crítico, omisión en warning, y tolerancia a timeout de webhook).
+
+
 

@@ -4,7 +4,8 @@ services:
     container_name: patinaje-staging-db
     restart: unless-stopped
     env_file:
-      - staging.env
+      - path: staging.env
+        required: false
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-patinaje_staging}
       POSTGRES_USER: ${POSTGRES_USER:-patinaje_staging}
@@ -22,6 +23,7 @@ services:
       - staging_network
     security_opt:
       - no-new-privileges:true
+
   web:
     image: ${STAGING_IMAGE:-ghcr.io/patinaje/patinaje-web:staging}
     container_name: patinaje-staging-web
@@ -30,7 +32,8 @@ services:
       db:
         condition: service_healthy
     env_file:
-      - staging.env
+      - path: staging.env
+        required: false
     environment:
       NODE_ENV: production
       PORT: 3000
@@ -43,6 +46,7 @@ services:
       - ALL
     cap_add:
       - NET_BIND_SERVICE
+
   proxy:
     image: caddy:2-alpine
     container_name: patinaje-staging-proxy
@@ -56,16 +60,21 @@ services:
       - ./Caddyfile.staging:/etc/caddy/Caddyfile:ro
       - caddy_data:/data
       - caddy_config:/config
+    env_file:
+      - path: staging.env
+        required: false
     environment:
       STAGING_DOMAIN: ${STAGING_DOMAIN:-staging.prismapatin.cl}
       BASIC_AUTH_HASH: ${BASIC_AUTH_HASH}
     networks:
       - staging_network
+
 volumes:
   postgres_staging_data:
     driver: local
   caddy_data:
   caddy_config:
+
 networks:
   staging_network:
     driver: bridge
