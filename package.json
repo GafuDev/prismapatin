@@ -9,7 +9,10 @@
     "apps/*",
     "packages/*"
   ],
-  "overrides": {},
+  "overrides": {
+    "zod": "^4.6.7",
+    "deepmerge-ts": "^8.0.0"
+  },
   "scripts": {
     "postinstall": "npm run db:generate",
     "backup:db": "powershell -ExecutionPolicy Bypass -File scripts/backup-db.ps1",

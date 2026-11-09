@@ -21,7 +21,7 @@ export const subscribeNewsletter = withActionLogging(
       const validated = NewsletterSchema.safeParse({ email });
 
       if (!validated.success) {
-        return { error: validated.error.errors[0]?.message || "Email inválido" };
+        return { error: validated.error.issues[0]?.message || "Email inválido" };
       }
 
       logger.info("Suscripción newsletter", { email: validated.data.email });

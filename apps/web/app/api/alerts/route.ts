@@ -11,7 +11,7 @@ const alertSchema = z.object({
   title: z.string().min(1).max(200),
   message: z.string().min(1).max(2000),
   level: z.enum(["info", "warning", "error", "critical"]),
-  context: z.record(z.unknown()).optional(),
+  context: z.record(z.string(), z.unknown()).optional(),
 });
 
 // Maneja peticiones POST para reenviar alertas client-side al webhook de servidor
