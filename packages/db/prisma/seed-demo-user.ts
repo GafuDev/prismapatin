@@ -8,7 +8,7 @@
  * Ejecucion sugerida:
  * npx tsx packages/db/prisma/seed-demo-user.ts
  */
-import "dotenv/config"; 
+import "dotenv/config";
 import bcrypt from "bcryptjs";
 import { prisma, type MissionType } from "../src/index";
 
@@ -202,14 +202,17 @@ async function main() {
 
   const member =
     (await prisma.member.findFirst({ where: { userId: user.id, tenantId: tenant.id } })) ??
-    (await prisma.member.create({
+    await prisma.member.create({
       data: {
         tenantId: tenant.id,
         userId: user.id,
         firstName: "Patinadora",
-        lastName: "Demo"
+        lastName: "Demo",
+        consentStatus: "VERIFIED",
+        guardianConsent: true,
+        consentDate: new Date()
       }
-    }));
+    });
 
   await createDemoXp(member.id, tenant.id);
   await unlockBadges(member.id, tenant.id);
@@ -217,6 +220,15 @@ async function main() {
   await unlockFrames(member.id, tenant.id);
   await completeDemoMissions(member.id, tenant.id);
   await joinActiveSeason(member.id, tenant.id);
+
+  await prisma.member.updateMany({
+    where: { userId: user.id, consentStatus: "PENDING" },
+    data: {
+      consentStatus: "VERIFIED",
+      guardianConsent: true,
+      consentDate: new Date(),
+    },
+  });
 
   console.log("Usuario demo creado correctamente");
   console.log("Email:");
