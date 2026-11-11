@@ -912,5 +912,86 @@ npm run test -w @repo/web -- apps/web/__tests__/feed-moderation.test.ts
 - **Variables de Entorno:** `SLACK_ALERT_WEBHOOK_URL` (obligatoria en prod, opcional en dev) y `ALERT_EMAIL_TO` agregadas a `apps/web/env.ts` con validación Zod y modularización en funciones ≤20 líneas.
 - **Tests:** `apps/web/__tests__/alerting.test.ts` — 3 casos de prueba pasando (alerta en error crítico, omisión en warning, y tolerancia a timeout de webhook).
 
+---
 
+## SPRINT v2.0 — V2.4: Auditoría npm & Vulnerability Management — 2026-11-09
 
+### Antes → Después (solo producción)
+
+| Severidad | Antes | Después |
+|---|---|---|
+| Critical | 5 | **0** |
+| High | 14 | **1** (postcss via Next 16) |
+| Moderate | 16 | **1** (deepmerge via React Email) |
+| Low | 4 | 4 |
+
+### Cambios realizados
+
+- **`npm audit fix` (safe)**: 5 criticals → 3, 14 highs → 5. Sin romper tests.
+- **Overrides en `package.json` raíz**:
+  - `zod: ^4.6.7` — resuelve "Zod can exhaust memory while validating oversized constrained collections".
+  - `deepmerge-ts: ^8.0.0` — resuelve stack exhaustion en `@prisma/config`.
+- **Prisma actualizado a 7.10.1** (transitivo de `@prisma/config` y `deepmerge-ts` resueltos automáticamente).
+- **Migración Zod 4.x** en código de aplicación:
+  - `validated.error.errors[0]` → `validated.error.issues[0]` (`newsletter-action.ts`).
+  - `z.record(z.unknown())` → `z.record(z.string(), z.unknown())` (`api/alerts/route.ts`).
+- **CI hardening**: `.github/workflows/ci.yml` cambiado de `--audit-level=moderate` a `--audit-level=high --omit=dev`. Solo audita producción, no bloquea merges por dev-only.
+- **`SECURITY.md`** creado con vulnerabilidades aceptadas + política + histórico.
+
+### Vulnerabilidades aceptadas (ver `SECURITY.md`)
+
+- **Vitest 2.x ecosystem** (3 criticals dev-only): RCE teórica en workers de tests. Requiere Vitest 5 (rompería 121 tests).
+- **postcss via Next 15** (1 high): XSS en sourceMappingURL. Requiere Next 16 (breaking).
+- **deepmerge via React Email** (1 moderate): resuelto en V2.5 (migración a `react-email` unificado).
+
+### Tests
+
+- 121 passing / 3 skipped (baseline v1.0 mantenido).
+- Typecheck y lint limpios post-Zod 4.x.
+
+### Comandos de verificación
+
+```bash
+npm audit --audit-level=high --omit=dev   # 0 criticals
+npm run typecheck
+npm run lint
+npm run test -w @repo/web                  # 121 passing
+```
+
+---
+
+## SPRINT v2.0 — FASE V2.5-V2.6: React Email + Backups S3 — 2026-11-10
+
+### V2.5 — Migración React Email
+
+- **Reemplazados 20 sub-paquetes deprecated** (`@react-email/*`) por `react-email@^6.11.11` unificado.
+- **Templates migrados**: `GuardianConsentEmail.tsx` y `StreakReminderEmail.tsx` sin cambios visuales.
+- **Moderate `deepmerge` eliminado del árbol** (confirmado con `npm ls deepmerge` → empty).
+- **Tests**: 121 passing, 3 skipped (baseline mantenido).
+- **Zod actualizado a `^4.6.7`** con caret (patch compatibility futura).
+
+### V2.6 — Backups S3 + Restore Drill
+
+- **Workflow `db-backup.yml`**: verificación post-upload (`aws s3 ls`) + validación de tamaño (>1KB).
+- **Job `restore-verify`**: descarga, descifra, restaura en Postgres efímero (`services: postgres:16-alpine`), valida conteos en `Member` y `PointLog`.
+- **`RESTORE_DRILL.md`**: sección CI + tabla histórica + procedimiento manual.
+- **`backup-restore.test.ts`**: resolución dinámica de URL, parsing de host/puerto, `searchParams.delete("schema")` para compatibilidad con URLs de Prisma.
+
+### Métricas finales
+
+| Audit prod | Antes (V2.4) | Después (V2.5-V2.6) |
+|---|---|---|
+| Criticals | 0 | **0** |
+| Highs | 1 (postcss) | **1 (postcss)** |
+| Moderates | 1 (deepmerge) | **0** ✅ |
+
+**Los 2 vulns restantes (`next` moderate + `postcss` high) son el mismo problema: requieren Next 16 (breaking). Documentados en `SECURITY.md` Grupo E.**
+
+### Comandos de verificación
+
+```bash
+npm audit --omit=dev           # 1 high + 1 moderate (ambos Next 16)
+npm run typecheck && npm run lint
+npm run test -w @repo/web      # 121 passing
+
+```

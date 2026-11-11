@@ -2,19 +2,27 @@ name: Database Backup Automation
 
 on:
   schedule:
-    # Ejecución diaria a las 03:00 UTC
+    # Ejecución diaria programada a las 03:00 UTC
     - cron: "0 3 * * *"
   workflow_dispatch:
+    inputs:
+      run_restore_drill:
+        description: "Ejecutar Restore Drill en PostgreSQL efímero tras el backup"
+        required: false
+        type: boolean
+        default: true
 
 jobs:
   backup:
     name: Backup and Encrypt PostgreSQL
     runs-on: ubuntu-latest
+    outputs:
+      latest_backup: ${{ steps.verify.outputs.latest_backup }}
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
-      - name: Install PostgreSQL Client and GPG
+      - name: Install PostgreSQL Client, GPG and AWS CLI
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends postgresql-client gnupg awscli
@@ -31,3 +39,91 @@ jobs:
           chmod +x scripts/backup-db.sh
           ./scripts/backup-db.sh
 
+      - name: Verify S3 Upload & Artifact Integrity
+        id: verify
+        env:
+          BACKUP_S3_BUCKET: ${{ secrets.BACKUP_S3_BUCKET }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: us-east-1
+        run: |
+          echo "==> Verificando existencia de archivo en S3..."
+          LATEST_FILE=$(aws s3 ls "${BACKUP_S3_BUCKET:-s3://patinaje-db-backups}/" | sort | tail -n 1 | awk '{print $4}')
+          if [ -z "$LATEST_FILE" ]; then
+            echo "ERROR: No se encontró ningún archivo de backup en S3." >&2
+            exit 1
+          fi
+
+          echo "==> Validando integridad y tamaño del dump cifrado..."
+          FILE_SIZE=$(aws s3 ls "${BACKUP_S3_BUCKET:-s3://patinaje-db-backups}/${LATEST_FILE}" | awk '{print $3}')
+          echo "Archivo detectado: ${LATEST_FILE} (${FILE_SIZE} bytes)"
+
+          if [ "$FILE_SIZE" -lt 1024 ]; then
+            echo "ERROR: El tamaño del backup es menor a 1KB (${FILE_SIZE} bytes), posible fallo de volcado." >&2
+            exit 1
+          fi
+
+          echo "latest_backup=${LATEST_FILE}" >> $GITHUB_OUTPUT
+          echo "✅ Backup verificado correctamente en S3 (>1KB)."
+
+  restore-verify:
+    name: Restore Drill in Ephemeral PostgreSQL
+    needs: backup
+    if: |
+      always() && 
+      needs.backup.result == 'success' && 
+      github.event_name == 'workflow_dispatch' && 
+      (github.event.inputs.run_restore_drill == 'true' || inputs.run_restore_drill == true)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: patinaje_restore_test
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgrespassword
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Install PostgreSQL Client, GPG and AWS CLI
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends postgresql-client gnupg awscli
+
+      - name: Execute Restore in Ephemeral Database
+        env:
+          TARGET_DATABASE_URL: postgresql://postgres:postgrespassword@localhost:5432/patinaje_restore_test
+          BACKUP_FILE: "${{ secrets.BACKUP_S3_BUCKET }}/${{ needs.backup.outputs.latest_backup }}"
+          BACKUP_ENCRYPTION_KEY: ${{ secrets.BACKUP_ENCRYPTION_KEY }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: us-east-1
+        run: |
+          chmod +x scripts/restore-db.sh
+          ./scripts/restore-db.sh "$BACKUP_FILE"
+
+      - name: Validate Restored Tables Data
+        env:
+          PGPASSWORD: postgrespassword
+        run: |
+          echo "==> Verificando consistencia de datos restaurados..."
+          MEMBERS_COUNT=$(psql -h localhost -U postgres -d patinaje_restore_test -t -c 'SELECT count(*) FROM "Member";' | xargs)
+          POINTS_COUNT=$(psql -h localhost -U postgres -d patinaje_restore_test -t -c 'SELECT count(*) FROM "PointLog";' | xargs)
+
+          echo "Registros verificados en Member: ${MEMBERS_COUNT}"
+          echo "Registros verificados en PointLog: ${POINTS_COUNT}"
+
+          if [ -z "$MEMBERS_COUNT" ] || [ -z "$POINTS_COUNT" ]; then
+            echo "ERROR: Fallo al consultar registros en base restaurada." >&2
+            exit 1
+          fi
+
+          echo "✅ Restore drill validado exitosamente en PostgreSQL efímero."

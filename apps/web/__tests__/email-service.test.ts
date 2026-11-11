@@ -17,7 +17,7 @@ vi.mock("resend", () => {
   };
 });
 
-vi.mock("@react-email/render", () => ({
+vi.mock("react-email", () => ({
   render: vi.fn().mockResolvedValue("<html>Rendered Email</html>"),
 }));
 

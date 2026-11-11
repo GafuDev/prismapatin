@@ -3,7 +3,7 @@
  * Implementa degradación controlada si no hay API key y timeout de 10s.
  */
 import { Resend } from "resend";
-import { render } from "@react-email/render";
+import { render } from "react-email";
 import * as React from "react";
 import type { ReactElement } from "react";
 import { logger } from "@repo/logger";

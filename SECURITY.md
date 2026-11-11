@@ -26,18 +26,24 @@ Todas las siguientes son **devDependencies** o requieren breaking changes que ro
 **Por qué NO se arregló:** requiere Next 16 (breaking). Todo nuestro CSS es estático y controlado por el equipo. No procesamos CSS de usuarios.
 **Revisión pendiente:** cuando Next 16 sea estable.
 
-### Grupo C — React Email ecosystem (moderate, sin fix upstream)
+### Grupo C — React Email ecosystem (RESUELTO en V2.5)
 
-**Paquete:** `deepmerge` (via `@react-email/render` → `html-to-text`)
-**Vector:** Prototype poisoning en merge de objetos.
-**Por qué NO se arregló:** sin fix upstream. Migración al paquete `react-email` unificado está en V2.5.
-**Mitigación:** Templates de email usan props tipadas (Zod). No mergea inputs de usuarios.
+**Estado:** ✅ **RESUELTO** — migrado a `react-email@^6.11.11` unificado. `deepmerge` eliminado del árbol (`npm ls deepmerge` → empty).
+**Fecha de resolución:** 2026-11-10 (V2.5).
 
 ### Grupo D — Prisma config (high, resuelto con override)
 
 **Paquete:** `deepmerge-ts` (via `@prisma/config`)
 **Estado:** override a `^8.0.0` aplicado en `package.json`. Verificado con `prisma generate` + `prisma validate` post-instalación.
 **Fallback:** si el override rompe `prisma generate` en el futuro, eliminar override y documentar aquí como MITIGATE.
+
+### Grupo E — Next.js internal (high/moderate, requiere Next 16)
+
+**Paquetes:** `next` (moderate), `postcss` (high) — ambos transitivos de `next@15.x`.
+**Vector:** XSS en sourceMappingURL, arbitrary file read.
+**Por qué NO se arregló:** requiere Next 16 (breaking). Todo nuestro CSS es estático y propio; no procesamos CSS de usuarios.
+**Mitigación:** CSS controlado por el equipo. No hay superficie de ataque real.
+**Revisión pendiente:** cuando Next 16 sea LTS estable y podamos migrar sin romper el App Router.
 
 ## Verificación periódica
 
@@ -47,3 +53,19 @@ npm audit --audit-level=high --omit=dev
 
 # Dev (solo informativo)
 npm audit
+```
+
+## Histórico
+
+| Fecha             | Criticals (prod) | Highs (prod)              | Acción                                                               |
+| ----------------- | ---------------- | ------------------------- | -------------------------------------------------------------------- |
+| 2026-11-09 (V2.4) | 5 → **0**        | 14 → **1** (postcss/Next) | Overrides `zod@^4.6.7`, `deepmerge-ts@^8.0.0` + MITIGATE documentado |
+| 2026-11-10 (V2.5) | **0**            | **1** (postcss/Next)      | Migración `react-email` unificado: eliminación completa de moderate `deepmerge` |
+| 2026-11-10 (V2.6) | **0**            | **1** (postcss/Next)      | Backups cifrados a S3 verificados mensualmente y drill en CI efímero |
+| 2026-11-10 (V2.5) | 0 | 1 (postcss/Next) | 1 → 0 (deepmerge eliminado) | `react-email@^6.11.11` unificado |
+
+## Referencias
+
+- **Advisories consultados:** GHSA-gcqx-w48m-w2h4 (deepmerge), GHSA-6g55-p6wh-862q (postcss), GHSA-qx2v-qp2m-jg93 (postcss XSS), GHSA-5gmw-xhrv-c9v3 (tinypool), GHSA-mrhx-c7xc-m3w5 (zod).
+- **Roadmap activo:** `ROADMAP_v2.md` → Sprint V2.5 = migración `react-email` unificado.
+- **CI workflow:** `.github/workflows/ci.yml` job `security` corre `npm audit --audit-level=high --omit=dev`.

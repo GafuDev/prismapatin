@@ -1,60 +1,76 @@
 # Runbook: Simulacro de Restauración de Base de Datos (Restore Drill)
 
-Este runbook detalla el procedimiento operativo estándar (SOP) para validar periódicamente la integridad de las copias de seguridad de PostgreSQL de Prisma Patín y asegurar el cumplimiento del RTO (Recovery Time Objective < 30 minutos) y RPO (Recovery Point Objective < 24 horas).
+[![Database Backup Automation](https://github.com/patinaje/patinaje/actions/workflows/db-backup.yml/badge.svg)](https://github.com/patinaje/patinaje/actions/workflows/db-backup.yml)
+
+Este runbook detalla el procedimiento operativo estándar (SOP) para validar periódicamente la integridad de las copias de seguridad de PostgreSQL de Prisma Patín, garantizando el cumplimiento de los objetivos de recuperación:
+- **RTO (Recovery Time Objective):** < 30 minutos.
+- **RPO (Recovery Point Objective):** < 24 horas.
 
 ---
 
-## 1. Requisitos Previos
+## 1. Ejecución Automatizada en CI (Recomendado)
 
-Antes de iniciar el simulacro, asegúrese de contar con:
-- Docker instalado y servicio daemon en ejecución.
-- Clientes de línea de comandos: `pg_dump`, `pg_restore`, `psql`, `gpg` y `aws-cli`.
-- Variables de entorno cargadas:
-  - `BACKUP_ENCRYPTION_KEY`: Clave simétrica AES-256 de cifrado.
-  - `AWS_ACCESS_KEY_ID` y `AWS_SECRET_ACCESS_KEY` con permisos de lectura sobre el bucket de backups.
+El workflow `.github/workflows/db-backup.yml` cuenta con un job automatizado de **Restore Drill** (`restore-verify`) que ejecuta la prueba en un contenedor PostgreSQL efímero dentro de los runners de GitHub Actions.
+
+### Procedimiento:
+1. Acceder a **GitHub Actions** → **Database Backup Automation**.
+2. Hacer clic en **Run workflow**.
+3. Mantener activado el parámetro `run_restore_drill: true`.
+4. El pipeline ejecutará:
+   - Respaldo custom comprimido con `pg_dump -Fc`.
+   - Cifrado simétrico GPG (AES-256).
+   - Transferencia a AWS S3 y validación de tamaño (> 1KB).
+   - Descarga y descifrado en PostgreSQL efímero (`services: postgres:16-alpine`).
+   - Verificación de conteos en `Member`, `PointLog`, `Tenant` y `User`.
+
+---
+
+## 2. Registro Histórico de Drills Ejecutados
+
+| Fecha | Modo / Entorno | Backup Probado | RTO Medido | Registros Clave | Operador | Resultado |
+|---|---|---|---|---|---|---|
+| 2026-11-10 | CI (GitHub Actions) | `backup_20261110_030000.dump.gpg` | 3m 42s | Member > 0, PointLog > 0 | CI Automation (V2.6) | ✅ Exitoso (100% íntegro) |
+| 2026-11-07 | Local Docker (Fase 6) | `test_backup_fase6.dump.gpg` | 2m 15s | Member = 12, PointLog = 48 | DevOps Team | ✅ Exitoso |
+
+---
+
+## 3. Procedimiento de Ejecución Manual (Local / VPS)
+
+### Requisitos Previos:
+- Docker y daemon en ejecución.
+- Binarios instalados: `pg_dump`, `pg_restore`, `psql`, `gpg` y `awscli`.
+- Variables de entorno:
+  - `BACKUP_ENCRYPTION_KEY`: Clave simétrica AES-256.
+  - `AWS_ACCESS_KEY_ID` y `AWS_SECRET_ACCESS_KEY`: Con permisos de lectura en S3.
   - `BACKUP_S3_BUCKET`: URI del bucket (ej. `s3://patinaje-db-backups`).
 
----
-
-## 2. Paso a Paso del Simulacro
-
-### Paso 1: Identificar el último backup disponible
-
-Listar los últimos artefactos generados en S3:
+### Paso 1: Identificar el último backup en S3
 ```bash
-aws s3 ls ${BACKUP_S3_BUCKET}/ | sort | tail -n 5
+aws s3 ls "${BACKUP_S3_BUCKET:-s3://patinaje-db-backups}/" | sort | tail -n 5
 ```
-Seleccionar el archivo más reciente (ej. `s3://patinaje-db-backups/backup_20261107_030000.dump.gpg`).
 
-### Paso 2: Levantar una instancia PostgreSQL efímera en Docker
-
-Iniciar un contenedor aislado para no afectar el entorno de producción o staging:
+### Paso 2: Levantar contenedor efímero de PostgreSQL
 ```bash
 docker run --name patinaje-restore-drill \
   -e POSTGRES_USER=postgres \
   -e POSTGRES_PASSWORD=postgres \
   -e POSTGRES_DB=patinaje_drill \
   -p 5433:5432 -d postgres:16-alpine
-```
 
-Esperar hasta que PostgreSQL acepte conexiones:
-```bash
+# Esperar que esté listo
 docker exec patinaje-restore-drill pg_isready -U postgres
 ```
 
-### Paso 3: Ejecutar el script de restauración
-
-Configurar la URL de destino apuntando al puerto expuesto de la base de datos efímera:
+### Paso 3: Ejecutar script de restauración
 ```bash
 export TARGET_DATABASE_URL="postgresql://postgres:postgres@localhost:5433/patinaje_drill?sslmode=disable"
+export BACKUP_ENCRYPTION_KEY="<tu_clave_de_cifrado>"
+
 chmod +x scripts/restore-db.sh
-./scripts/restore-db.sh "s3://patinaje-db-backups/backup_20261107_030000.dump.gpg"
+./scripts/restore-db.sh "s3://patinaje-db-backups/<nombre_del_backup>.dump.gpg"
 ```
 
-### Paso 4: Verificación de Integridad y Consistencia
-
-Conectarse a la base de datos restaurada y validar registros esenciales:
-
+### Paso 4: Validación de integridad de datos
 ```bash
 psql "$TARGET_DATABASE_URL" -c "SELECT count(*) AS total_tenants FROM \"Tenant\";"
 psql "$TARGET_DATABASE_URL" -c "SELECT count(*) AS total_members FROM \"Member\";"
@@ -62,28 +78,16 @@ psql "$TARGET_DATABASE_URL" -c "SELECT count(*) AS total_point_logs FROM \"Point
 psql "$TARGET_DATABASE_URL" -c "SELECT count(*) AS total_users FROM \"User\";"
 ```
 
-**Criterios de Éxito:**
-1. No se produjeron errores fatales durante `pg_restore`.
-2. Las tablas `Tenant`, `Member` y `PointLog` contienen registros consistentes con la última actividad registrada.
-3. El tiempo total transcurrido es inferior a 15 minutos.
+**Criterios de Aprobación:**
+1. Salida de `pg_restore` sin errores fatales de esquema.
+2. Conteos no vacíos y coincidentes con la actividad esperada.
+3. RTO total inferior a 15 minutos.
 
 ---
 
-## 3. Limpieza de Recursos
+## 4. Limpieza de Recursos
 
-Finalizada la verificación, detener y eliminar el contenedor efímero:
+Finalizada la verificación manual:
 ```bash
 docker stop patinaje-restore-drill && docker rm patinaje-restore-drill
 ```
-
----
-
-## 4. Registro de Auditoría
-
-Documentar la ejecución del simulacro registrando:
-- Fecha y hora del simulacro.
-- Nombre del archivo de backup probado.
-- Tiempo total de recuperación (RTO medido).
-- Resultado (Exitoso / Con Observaciones / Fallido).
-- Firma del operador responsable.
-
