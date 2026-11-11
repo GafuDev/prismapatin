@@ -49,6 +49,7 @@ services:
 
     environment:
       NODE_ENV: production
+      ALLOW_DEGRADED_PROD: "true"
 
     ports:
       - "3000:3000"

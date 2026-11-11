@@ -30,6 +30,7 @@ export const envSchema = z.object({
   RESEND_FROM_EMAIL: z.string().email().optional(),
   SLACK_ALERT_WEBHOOK_URL: z.string().url().optional(),
   ALERT_EMAIL_TO: z.string().email().optional(),
+  ALLOW_DEGRADED_PROD: z.coerce.boolean().default(false),
 });
 
 // Defaults para build phase (Docker build, CI, dev sin .env)
@@ -39,6 +40,7 @@ const BUILD_DEFAULTS = {
   NEXTAUTH_URL: "http://localhost:3000",
   NODE_ENV: "production",
   GUARDIAN_CONSENT_AGE: 14,
+  ALLOW_DEGRADED_PROD: false,
 } as const;
 
 // Valida variables base del sistema
@@ -64,11 +66,14 @@ function validateProdEnv(data: z.infer<typeof envSchema>): void {
     "RESEND_API_KEY",
     "SLACK_ALERT_WEBHOOK_URL",
   ].filter((k) => !data[k as keyof typeof data]);
-  if (prodMissing.length) {
-    throw new Error(
-      `\n[env] Variables de producción ausentes:\n  • ${prodMissing.join("\n  • ")}\n`
+  if (!prodMissing.length) return;
+  if (data.ALLOW_DEGRADED_PROD) {
+    console.warn(
+      `\n[env] ⚠️ Modo producción degradado activo (ALLOW_DEGRADED_PROD=true). Servicios omitidos:\n  • ${prodMissing.join("\n  • ")}\n`
     );
+    return;
   }
+  throw new Error(`\n[env] Variables de producción ausentes:\n  • ${prodMissing.join("\n  • ")}\n`);
 }
 
 // Valida coherencia de configuración de emails
@@ -102,6 +107,7 @@ if (!isBuildPhase && process.env.NODE_ENV !== "test") {
     throw new Error(`\n[env] Variables inválidas:\n${issues}\n`);
   }
   validateRuntime(_parsed.data);
+  console.log("[env] Server environment validated");
 }
 
 // Exportación tipada de variables de entorno
