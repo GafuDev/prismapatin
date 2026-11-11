@@ -1,13 +1,13 @@
-import React from "react";
+import * as React from "react";
 import { redirect } from "next/navigation";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@repo/auth";
-
-// Dinamico para que siempre traiga la data mas reciente
-export const dynamic = "force-dynamic";
-
+import { can, requireRole } from "../../../lib/permissions";
 import { getMembers } from "../../../app/actions/member-actions";
 import MembersList from "../../../components/members/MembersList";
+
+// Dinámico para traer la información más reciente
+export const dynamic = "force-dynamic";
 
 export default async function MembersPage() {
   const session = await getServerSession(authOptions);
@@ -15,6 +15,10 @@ export default async function MembersPage() {
     redirect("/auth/login?callbackUrl=/dashboard/members");
   }
 
+  // Protección de ruta: solo OWNER, ADMIN, COACH pueden ver miembros
+  requireRole(session, ["OWNER", "ADMIN", "COACH"], "/dashboard/profile");
+
+  const canDelete = can(session.user.role, "deleteMember");
   const result = await getMembers();
 
   if (!result?.success) {
@@ -26,6 +30,5 @@ export default async function MembersPage() {
   }
 
   const members = result.data ?? [];
-
-  return <MembersList initialMembers={members} />;
+  return <MembersList initialMembers={members} canDelete={canDelete} />;
 }

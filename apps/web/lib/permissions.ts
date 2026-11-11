@@ -1,0 +1,131 @@
+/**
+ * permissions.ts — Control de acceso basado en roles (RBAC) para Prisma Patín.
+ *
+ * Define la matriz de permisos por rol, funciones de validación (can)
+ * y protección de Server Components (requireRole).
+ */
+import { redirect } from "next/navigation";
+import type { Role } from "@repo/types";
+import type { Session } from "next-auth";
+
+export type Permission =
+  | "viewDashboardSummary"
+  | "viewProfile"
+  | "viewMembers"
+  | "createMember"
+  | "deleteMember"
+  | "awardPoints"
+  | "viewMissions"
+  | "manageMissions"
+  | "viewSeasons"
+  | "manageSeasons"
+  | "manageBlog"
+  | "manageSettings"
+  | "moderateFeed"
+  | "viewRanking"
+  | "reactFeed";
+
+// Matriz exhaustiva de permisos por rol del sistema
+export const PERMISSIONS: Record<Role, readonly Permission[]> = {
+  OWNER: [
+    "viewDashboardSummary",
+    "viewProfile",
+    "viewMembers",
+    "createMember",
+    "deleteMember",
+    "awardPoints",
+    "viewMissions",
+    "manageMissions",
+    "viewSeasons",
+    "manageSeasons",
+    "manageBlog",
+    "manageSettings",
+    "moderateFeed",
+    "viewRanking",
+    "reactFeed",
+  ],
+  ADMIN: [
+    "viewDashboardSummary",
+    "viewProfile",
+    "viewMembers",
+    "createMember",
+    "deleteMember",
+    "awardPoints",
+    "viewMissions",
+    "manageMissions",
+    "viewSeasons",
+    "manageSeasons",
+    "manageBlog",
+    "manageSettings",
+    "moderateFeed",
+    "viewRanking",
+    "reactFeed",
+  ],
+  COACH: [
+    "viewDashboardSummary",
+    "viewProfile",
+    "viewMembers",
+    "createMember",
+    "awardPoints",
+    "viewMissions",
+    "manageMissions",
+    "viewSeasons",
+    "moderateFeed",
+    "viewRanking",
+    "reactFeed",
+  ],
+  MEMBER: [
+    "viewProfile",
+    "viewMissions",
+    "viewSeasons",
+    "viewRanking",
+    "reactFeed",
+  ],
+} as const;
+
+export interface NavItemConfig {
+  name: string;
+  href: string;
+  permission: Permission;
+}
+
+export const NAV_ITEMS: readonly NavItemConfig[] = [
+  { name: "Resumen", href: "/dashboard", permission: "viewDashboardSummary" },
+  { name: "Mi Perfil", href: "/dashboard/profile", permission: "viewProfile" },
+  { name: "Miembros", href: "/dashboard/members", permission: "viewMembers" },
+  { name: "Misiones", href: "/dashboard/missions", permission: "viewMissions" },
+  { name: "Ranking", href: "/dashboard/ranking", permission: "viewRanking" },
+  { name: "Feed", href: "/dashboard/feed", permission: "reactFeed" },
+  { name: "Temporadas", href: "/dashboard/seasons", permission: "viewSeasons" },
+  { name: "Blog", href: "/dashboard/blog", permission: "manageBlog" },
+  { name: "Configuración", href: "/dashboard/settings", permission: "manageSettings" },
+] as const;
+
+// Evalúa si un rol posee el permiso especificado
+export function can(role: Role | undefined | null, permission: Permission): boolean {
+  if (!role) return false;
+  const list = PERMISSIONS[role];
+  return list ? list.includes(permission) : false;
+}
+
+// Asegura que la sesión cuente con uno de los roles autorizados o redirige
+export function requireRole(
+  session: Session | null | undefined,
+  allowed: Role[],
+  redirectTo = "/dashboard/profile"
+): void {
+  if (!session?.user) {
+    redirect("/auth/login");
+    return;
+  }
+  if (!allowed.includes(session.user.role)) {
+    redirect(redirectTo);
+    return;
+  }
+}
+
+// Retorna los elementos de navegación permitidos para un rol
+export function getAllowedNavItems(role: Role | undefined | null): NavItemConfig[] {
+  if (!role) return [];
+  return NAV_ITEMS.filter((item) => can(role, item.permission));
+}

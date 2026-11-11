@@ -1,4 +1,4 @@
-> 📘 **Roadmap activo:** ver [`ROADMAP_v2.md`](./ROADMAP_v2.md). Reemplaza todos los ROADMAP_*.md, skill.md y phase-*.md previos.
+> 📘 **Roadmap activo:** ver [`ROADMAP_v2.md`](./ROADMAP_v2.md). Reemplaza todos los ROADMAP__.md, skill.md y phase-_.md previos.
 
 # ⛸️ Prisma Patín — Plataforma de Gestión Deportiva
 
@@ -893,11 +893,13 @@ npm run test -w @repo/web -- apps/web/__tests__/feed-moderation.test.ts
 ## SPRINT v2.0 — FASE V2.1-V2.3: Deploy + Alerting
 
 ### V2.1 — Deploy a Staging (VPS)
+
 - **Runbook:** `docs/ops/DEPLOY_STAGING.md` — Guía completa de aprovisionamiento en Hetzner Cloud (CX11/CX22), DNS, certificados SSL vía Caddy, Basic Auth y migraciones.
 - **Script de setup:** `scripts/setup-staging.sh` — Script bash idempotente que instala Docker Engine, Compose plugin, configura UFW (22, 80, 443) y crea usuario `deploy`.
 - **Docker Compose Staging:** Actualizado `docker-compose.staging.yml` con soporte opcional de env_file y aislamiento estricto de red (`staging_network`).
 
 ### V2.2 — Deploy a Production (VPS)
+
 - **Compose con Hardening:** `docker-compose.prod.yml` — Sin puerto de base de datos expuesto, `restart: always` en todos los servicios, y límites de recursos CPU/RAM por contenedor (`deploy.resources.limits`).
 - **Runbook de Producción:** `docs/ops/DEPLOY_PROD.md` — Procedimiento de setup, secrets de GitHub, despliegue automatizado y estrategia de Rollback en 3 escenarios (healthcheck, bug de aplicación, corrupción de datos).
 - **CI/CD:** `.github/workflows/deploy-prod.yml` — Workflow manual (`workflow_dispatch`) con doble confirmación de entorno (`confirm_env: "production"`), flag de migraciones y verificación de salud con rollback.
@@ -905,6 +907,7 @@ npm run test -w @repo/web -- apps/web/__tests__/feed-moderation.test.ts
 - **Configuración de Caddy y Env:** `Caddyfile.prod` con compresión zstd/gzip y cabeceras HSTS/seguridad + `prod.env.example` con plantilla completa.
 
 ### V2.3 — Alerting (Sentry + Uptime)
+
 - **Wrapper de Alertas:** `apps/web/lib/alerting.ts` — Despacho unificado a Slack Webhook (Block Kit con nivel de severidad) y Email (Resend) con timeout estricto de 4s que no bloquea la aplicación.
 - **Sentry Hooks:** Modificados `apps/web/sentry.client.config.ts` y `apps/web/sentry.server.config.ts` con `beforeSend` para disparar alertas inmediatas en Slack/Email ante errores no controlados (`event.level === "error"`) en producción.
 - **Endpoint interno de alertas:** `apps/web/app/api/alerts/route.ts` — Proxy seguro para reenviar alertas client-side sin exponer secretos ni tokens al navegador.
@@ -918,12 +921,12 @@ npm run test -w @repo/web -- apps/web/__tests__/feed-moderation.test.ts
 
 ### Antes → Después (solo producción)
 
-| Severidad | Antes | Después |
-|---|---|---|
-| Critical | 5 | **0** |
-| High | 14 | **1** (postcss via Next 16) |
-| Moderate | 16 | **1** (deepmerge via React Email) |
-| Low | 4 | 4 |
+| Severidad | Antes | Después                           |
+| --------- | ----- | --------------------------------- |
+| Critical  | 5     | **0**                             |
+| High      | 14    | **1** (postcss via Next 16)       |
+| Moderate  | 16    | **1** (deepmerge via React Email) |
+| Low       | 4     | 4                                 |
 
 ### Cambios realizados
 
@@ -979,11 +982,11 @@ npm run test -w @repo/web                  # 121 passing
 
 ### Métricas finales
 
-| Audit prod | Antes (V2.4) | Después (V2.5-V2.6) |
-|---|---|---|
-| Criticals | 0 | **0** |
-| Highs | 1 (postcss) | **1 (postcss)** |
-| Moderates | 1 (deepmerge) | **0** ✅ |
+| Audit prod | Antes (V2.4)  | Después (V2.5-V2.6) |
+| ---------- | ------------- | ------------------- |
+| Criticals  | 0             | **0**               |
+| Highs      | 1 (postcss)   | **1 (postcss)**     |
+| Moderates  | 1 (deepmerge) | **0** ✅            |
 
 **Los 2 vulns restantes (`next` moderate + `postcss` high) son el mismo problema: requieren Next 16 (breaking). Documentados en `SECURITY.md` Grupo E.**
 
@@ -994,4 +997,60 @@ npm audit --omit=dev           # 1 high + 1 moderate (ambos Next 16)
 npm run typecheck && npm run lint
 npm run test -w @repo/web      # 121 passing
 
+```
+
+---
+
+## SPRINT v2.0 — FASE V2.7A: RBAC Multi-Rol + SweetAlert2 — 2026-11-11
+
+### V2.7A.1 — Helper de permisos y Matriz RBAC
+
+- **`apps/web/lib/permissions.ts`**:
+  - Matriz exhaustiva `PERMISSIONS` para roles `OWNER`, `ADMIN`, `COACH`, `MEMBER`.
+  - Helpers `can(role, permission)`, `requireRole(session, allowedRoles, redirectTo)` y `getAllowedNavItems(role)`.
+- **`apps/web/__tests__/permissions.test.ts`**:
+  - 5 tests unitarios verificando matriz de permisos, redirecciones seguras y filtrado de navegación.
+
+### V2.7A.2 — Sidebar dinámico según rol
+
+- **`apps/web/components/dashboard/Sidebar.tsx`**:
+  - Acepta prop `role?: Role`.
+  - Filtra ítems de navegación según permisos: `MEMBER` solo ve Perfil, Misiones, Ranking, Feed y Temporadas.
+  - Integrado modal SweetAlert2 en el cierre de sesión (`confirmAction`).
+- **`apps/web/app/dashboard/layout.tsx`**:
+  - Inyección de `session.user.role` al `<Sidebar role={session.user.role} />` y protección de autenticación.
+
+### V2.7A.3 — Route guards y stubs de gestión
+
+- **Route guards en Server Components**:
+  - `apps/web/app/dashboard/page.tsx`: Restringido a `OWNER`, `ADMIN`, `COACH`. `MEMBER` redirigido a `/dashboard/profile`.
+  - `apps/web/app/dashboard/members/page.tsx`: Restringido a `OWNER`, `ADMIN`, `COACH`. `MEMBER` redirigido a `/dashboard/profile`. Pasa `canDelete` según permiso.
+  - `apps/web/app/dashboard/settings/page.tsx`: Restringido a `OWNER` y `ADMIN`.
+- **Rutas stub ("Próximamente Sprint v2.8")**:
+  - `apps/web/app/dashboard/missions/manage/page.tsx`: Acceso para `OWNER`, `ADMIN`, `COACH`.
+  - `apps/web/app/dashboard/seasons/manage/page.tsx`: Acceso para `OWNER`, `ADMIN`.
+  - `apps/web/app/dashboard/blog/page.tsx`: Acceso para `OWNER`, `ADMIN`.
+
+### V2.7A.4 & V2.7A.5 — FeedCard polish y SweetAlert2 centralizado
+
+- **`apps/web/lib/confirm.ts`**:
+  - Helper con estilo Glide (Tailwind `rounded-2xl`, botones `#F472B6` y peligro `#EF4444`).
+  - Funciones `confirmAction`, `confirmDanger`, `confirmWithInput`, `toastSuccess`, `toastError`, `toastInfo`.
+  - SSR-safe con validación de entorno.
+- **`apps/web/__tests__/confirm.test.ts`**:
+  - 3 tests unitarios validando confirmaciones, modo peligro y validación de input.
+- **`apps/web/components/members/MembersList.tsx`**:
+  - Sustituido `confirm()` y `alert()` nativos por `confirmDanger` y toasts. Ocultación condicional de eliminar con `canDelete`.
+- **`apps/web/components/feed/FeedCard.tsx`**:
+  - Moderación de post con `confirmWithInput` (mínimo 3 caracteres).
+  - Reacciones deshabilitadas con tooltip "Solo patinadoras pueden reaccionar" si no hay `currentMemberId`.
+  - Atributo `aria-pressed={active}` y tooltip "Tú ya reaccionaste" en reacciones activas.
+  - Cero usos de `window.alert`, `window.confirm` o `window.prompt` nativos en el proyecto.
+
+### Comandos de verificación
+
+```bash
+npm run typecheck
+npm run lint
+npm run test -w @repo/web      # 130 passing / 3 skipped
 ```

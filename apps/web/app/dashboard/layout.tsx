@@ -2,18 +2,17 @@
  * layout.tsx (dashboard)
  *
  * Layout compartido por todas las rutas del dashboard.
- * Estilo "Glide": Sidebar fijo a la izquierda, area de contenido con tarjeta grande blanca.
- *
- * El avatar del header usa las iniciales reales del usuario de la sesion (Oct 2026).
+ * Estilo "Glide": Sidebar fijo a la izquierda, área de contenido con tarjeta grande blanca.
  */
-import React from "react";
+import * as React from "react";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@repo/auth";
 import { headers } from "next/headers";
+import { redirect } from "next/navigation";
 import Sidebar from "../../components/dashboard/Sidebar";
 import { runWithCorrelationId } from "../../lib/correlation";
 
-/** Calcula iniciales a partir del nombre completo. Fallback: "??" */
+// Calcula iniciales a partir del nombre completo. Fallback: "??"
 function getInitials(name?: string | null): string {
   if (!name) return "??";
   const parts = name.trim().split(/\s+/);
@@ -30,13 +29,15 @@ export default async function DashboardLayout({ children }: { children: React.Re
 
   return runWithCorrelationId(correlationId, async () => {
     const session = await getServerSession(authOptions);
-    const initials = getInitials(session?.user?.name);
+    if (!session?.user) {
+      redirect("/auth/login");
+    }
+    const initials = getInitials(session.user.name);
 
     return (
-      // El body ya tiene el fondo y el gradiente de globals.css
       <div className="min-h-screen w-full flex p-4 gap-6 box-border">
-        {/* SIDEBAR: fijo a la izquierda */}
-        <Sidebar />
+        {/* SIDEBAR: dinámico según rol de la sesión */}
+        <Sidebar role={session.user.role} />
 
         {/* AREA PRINCIPAL: tarjeta contenedora */}
         <main className="grow bg-white rounded-3xl border border-slate-100 shadow-[0_4px_32px_rgba(15,23,42,0.03)] overflow-hidden flex flex-col h-[calc(100vh-32px)]">
@@ -51,9 +52,9 @@ export default async function DashboardLayout({ children }: { children: React.Re
               </p>
             </div>
 
-            {/* Avatar del usuario — iniciales reales de la sesion */}
+            {/* Avatar del usuario — iniciales reales de la sesión */}
             <div
-              aria-label={`Avatar de ${session?.user?.name ?? "usuario"}`}
+              aria-label={`Avatar de ${session.user.name ?? "usuario"}`}
               className="w-12 h-12 rounded-full bg-linear-to-br from-[#F472B6] to-[#A78BFA] border-2 border-white shadow-md shadow-pink-200/50 flex items-center justify-center text-white font-black text-sm uppercase select-none"
             >
               {initials}

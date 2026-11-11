@@ -1,5 +1,6 @@
 "use client";
 
+import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { signOut } from "next-auth/react";
@@ -7,37 +8,58 @@ import { motion } from "framer-motion";
 import {
   User,
   Users,
-  Trophy,
   Settings,
   LogOut,
   ChevronRight,
   LayoutDashboard,
   Target,
   Medal,
-  CalendarRange
+  CalendarRange,
+  MessageSquare,
+  BookOpen,
 } from "lucide-react";
+import type { Role } from "@repo/types";
+import type { Permission } from "../../lib/permissions";
+import { can } from "../../lib/permissions";
+import { confirmAction } from "../../lib/confirm";
 
-// FASE 2: SIDEBAR REAL
-const menuItems = [
-  { name: "Resumen", href: "/dashboard", icon: LayoutDashboard },
-  { name: "Mi Perfil", href: "/dashboard/profile", icon: User },
-  { name: "Miembros", href: "/dashboard/members", icon: Users },
-  { name: "Progreso", href: "/dashboard/progress", icon: Trophy },
-  { name: "Misiones", href: "/dashboard/missions", icon: Target },
-  { name: "Ranking", href: "/dashboard/ranking", icon: Medal },
-  { name: "Temporadas", href: "/dashboard/seasons", icon: CalendarRange },
-  { name: "Configuración", href: "/dashboard/settings", icon: Settings }
+interface MenuItem {
+  name: string;
+  href: string;
+  icon: React.ComponentType<{ className?: string }>;
+  permission: Permission;
+}
+
+const menuItems: readonly MenuItem[] = [
+  { name: "Resumen", href: "/dashboard", icon: LayoutDashboard, permission: "viewDashboardSummary" },
+  { name: "Mi Perfil", href: "/dashboard/profile", icon: User, permission: "viewProfile" },
+  { name: "Miembros", href: "/dashboard/members", icon: Users, permission: "viewMembers" },
+  { name: "Misiones", href: "/dashboard/missions", icon: Target, permission: "viewMissions" },
+  { name: "Ranking", href: "/dashboard/ranking", icon: Medal, permission: "viewRanking" },
+  { name: "Feed", href: "/dashboard/feed", icon: MessageSquare, permission: "reactFeed" },
+  { name: "Temporadas", href: "/dashboard/seasons", icon: CalendarRange, permission: "viewSeasons" },
+  { name: "Blog", href: "/dashboard/blog", icon: BookOpen, permission: "manageBlog" },
+  { name: "Configuración", href: "/dashboard/settings", icon: Settings, permission: "manageSettings" },
 ];
 
-export default function Sidebar() {
+export default function Sidebar({ role }: { role?: Role }) {
   const pathname = usePathname();
 
-  function handleSignOut() {
-    // Redirige al home tras cerrar sesion. callbackUrl evita loops con el middleware.
-    void signOut({ callbackUrl: "/" });
-  }
+  const handleSignOut = async () => {
+    const ok = await confirmAction({
+      title: "¿Cerrar sesión?",
+      text: "¿Estás seguro que deseas salir?",
+      confirmButtonText: "Sí, salir",
+      cancelButtonText: "Cancelar",
+    });
+    if (ok) {
+      void signOut({ callbackUrl: "/" });
+    }
+  };
 
-  return ( //aquí cambiamos w-[280px] por w-70 
+  const allowedItems = menuItems.filter((item) => can(role, item.permission));
+
+  return (
     <aside className="w-70 h-[calc(100vh-32px)] sticky top-4 left-4 flex flex-col bg-white rounded-3xl shadow-[0_4px_24px_rgba(15,23,42,0.04)] border border-slate-50 p-6 overflow-hidden">
       {/* Perfil / Header */}
       <div className="flex items-center gap-4 px-2 mb-10">
@@ -54,9 +76,9 @@ export default function Sidebar() {
         </div>
       </div>
 
-      {/* Navegación - Flex Column, Gap 12px (FASE 2) */}
-      <nav className="grow flex flex-col gap-3">
-        {menuItems.map((item) => {
+      {/* Navegación según permisos */}
+      <nav className="grow flex flex-col gap-3 overflow-y-auto pr-1">
+        {allowedItems.map((item) => {
           const isActive =
             pathname === item.href ||
             (item.href !== "/dashboard" && pathname.startsWith(item.href));
@@ -102,7 +124,7 @@ export default function Sidebar() {
         <button
           type="button"
           onClick={handleSignOut}
-          className="w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-rose-500 font-bold text-sm hover:bg-rose-50 transition-all duration-300 group"
+          className="w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-rose-500 font-bold text-sm hover:bg-rose-50 transition-all duration-300 group cursor-pointer"
         >
           <LogOut className="w-5 h-5 group-hover:-translate-x-1 transition-transform" />
           Cerrar Sesión

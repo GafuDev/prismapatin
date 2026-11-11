@@ -1,13 +1,14 @@
 "use client";
 
-import React, { useState } from "react";
+import * as React from "react";
+import { useState } from "react";
 import MotionWrapper from "../ui/MotionWrapper";
 import MemberForm from "./MemberForm";
 import MemberDetail from "./MemberDetail";
 import { Trash2, ExternalLink, Search } from "lucide-react";
 import { deleteMember } from "../../app/actions/member-actions";
-// FASE 2: botón de asignación de puntos (Motor 1 — Coach)
 import AssignPointsButton from "../gamification/AssignPointsButton";
+import { confirmDanger, toastSuccess, toastError } from "../../lib/confirm";
 
 interface Member {
   id: string;
@@ -20,9 +21,10 @@ interface Member {
 
 interface MembersListProps {
   initialMembers: Member[];
+  canDelete?: boolean;
 }
 
-export default function MembersList({ initialMembers }: MembersListProps) {
+export default function MembersList({ initialMembers, canDelete = true }: MembersListProps) {
   const [showForm, setShowForm] = useState(false);
   const [selectedMember, setSelectedMember] = useState<Member | null>(null);
   const [search, setSearch] = useState("");
@@ -34,12 +36,19 @@ export default function MembersList({ initialMembers }: MembersListProps) {
   );
 
   const handleDelete = async (id: string) => {
-    if (confirm("¿Estás seguro de eliminar a esta patinadora?")) {
-      try {
-        await deleteMember(id);
-      } catch {
-        alert("Error al eliminar");
-      }
+    const ok = await confirmDanger({
+      title: "¿Eliminar patinadora?",
+      text: "Esta acción no se puede deshacer.",
+      confirmButtonText: "Sí, eliminar",
+      cancelButtonText: "Cancelar",
+    });
+    if (!ok) return;
+
+    try {
+      await deleteMember(id);
+      await toastSuccess("Patinadora eliminada correctamente");
+    } catch {
+      await toastError("Error al eliminar la patinadora");
     }
   };
 
@@ -66,7 +75,7 @@ export default function MembersList({ initialMembers }: MembersListProps) {
           </div>
           <button
             onClick={() => setShowForm(true)}
-            className="bg-primary text-white px-6 py-3 rounded-xl font-bold shadow-lg shadow-primary/20 hover:scale-105 transition-all whitespace-nowrap"
+            className="bg-primary text-white px-6 py-3 rounded-xl font-bold shadow-lg shadow-primary/20 hover:scale-105 transition-all whitespace-nowrap cursor-pointer"
           >
             + Nuevo Miembro
           </button>
@@ -131,25 +140,26 @@ export default function MembersList({ initialMembers }: MembersListProps) {
                       </td>
                       <td className="px-8 py-6 text-right">
                         <div className="flex justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                          {/* Botón de puntos — Motor 1, solo visible al hacer hover */}
                           <AssignPointsButton
                             memberId={member.id}
                             memberName={`${member.firstName} ${member.lastName}`}
                           />
                           <button
                             onClick={() => setSelectedMember(member)}
-                            className="p-2 rounded-lg bg-slate-50 text-main-gray hover:text-primary transition-colors"
+                            className="p-2 rounded-lg bg-slate-50 text-main-gray hover:text-primary transition-colors cursor-pointer"
                             title="Ver Ficha"
                           >
                             <ExternalLink className="w-4 h-4" />
                           </button>
-                          <button
-                            onClick={() => handleDelete(member.id)}
-                            className="p-2 rounded-lg bg-slate-50 text-main-gray hover:text-rose-500 transition-colors"
-                            title="Eliminar"
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </button>
+                          {canDelete && (
+                            <button
+                              onClick={() => handleDelete(member.id)}
+                              className="p-2 rounded-lg bg-slate-50 text-main-gray hover:text-rose-500 transition-colors cursor-pointer"
+                              title="Eliminar"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </button>
+                          )}
                         </div>
                       </td>
                     </tr>

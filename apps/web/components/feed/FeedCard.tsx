@@ -1,10 +1,12 @@
 "use client";
 
-import React, { useTransition } from "react";
+import * as React from "react";
+import { useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { EyeOff } from "lucide-react";
 import { toggleReactionAction } from "../../app/actions/feed-actions";
 import { hidePostAction } from "../../app/actions/moderation-actions";
-import { EyeOff } from "lucide-react";
+import { confirmWithInput } from "../../lib/confirm";
 
 export interface FeedReaction {
   id: string;
@@ -36,27 +38,29 @@ interface FeedCardProps {
 const REACTION_ICONS: Record<string, string> = {
   APPLAUSE: "👏",
   HEART: "💜",
-  FIRE: "🔥"
+  FIRE: "🔥",
 };
 
 export default function FeedCard({ post, currentMemberId, canModerate }: FeedCardProps) {
-  const router = useRouter();   
+  const router = useRouter();
   const [isPending, startTransition] = useTransition();
 
- const handleHide = () => {
-    const reason = window.prompt("Razón para ocultar la publicación:");
-    if (reason === null) return;               // <-- Cancelación no debe ocultar
-    if (reason.trim().length < 3) {
-      window.alert("La razón debe tener al menos 3 caracteres.");
-      return;
-    }
+  const handleHide = async () => {
+    const reason = await confirmWithInput({
+      title: "Ocultar publicación",
+      inputPlaceholder: "Razón para ocultar (mínimo 3 caracteres)...",
+      minLength: 3,
+    });
+    if (!reason) return;
+
     startTransition(async () => {
-      await hidePostAction(post.id, reason.trim());
+      await hidePostAction(post.id, reason);
       router.refresh();
     });
   };
 
   const handleReaction = (type: string) => {
+    if (!currentMemberId) return;
     startTransition(async () => {
       await toggleReactionAction(post.id, type);
       router.refresh();
@@ -87,7 +91,7 @@ export default function FeedCard({ post, currentMemberId, canModerate }: FeedCar
             disabled={isPending}
             onClick={handleHide}
             aria-label="Ocultar publicación"
-            className="ml-auto p-2 rounded-xl text-slate-400 hover:text-rose-500 hover:bg-rose-50 transition-colors"
+            className="ml-auto p-2 rounded-xl text-slate-400 hover:text-rose-500 hover:bg-rose-50 transition-colors cursor-pointer"
             title="Ocultar publicación (moderación)"
           >
             <EyeOff className="w-4 h-4" />
@@ -103,14 +107,23 @@ export default function FeedCard({ post, currentMemberId, canModerate }: FeedCar
         {(["APPLAUSE", "HEART", "FIRE"] as const).map((type) => {
           const active = hasReacted(type);
           const count = getCount(type);
+          const isDisabled = isPending || !currentMemberId;
+          const tooltip = !currentMemberId
+            ? "Solo patinadoras pueden reaccionar"
+            : active
+              ? "Tú ya reaccionaste"
+              : `Reaccionar con ${type}`;
+
           return (
             <button
               key={type}
               type="button"
-              disabled={isPending}
+              disabled={isDisabled}
               onClick={() => handleReaction(type)}
               aria-label={`Reaccionar con ${type}`}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-transform active:scale-95 disabled:opacity-50 ${
+              aria-pressed={active}
+              title={tooltip}
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-transform active:scale-95 disabled:opacity-60 disabled:cursor-not-allowed ${
                 active
                   ? "bg-primary/10 text-primary border border-primary/20"
                   : "bg-slate-50 text-slate-600 hover:bg-slate-100 border border-slate-100"
@@ -125,4 +138,3 @@ export default function FeedCard({ post, currentMemberId, canModerate }: FeedCar
     </article>
   );
 }
-
