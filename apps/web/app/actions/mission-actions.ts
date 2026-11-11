@@ -5,7 +5,8 @@
  */
 "use server";
 
-import { getServerSession, type Session } from "next-auth";
+import { getServerSession } from "next-auth";
+import type { Session } from "next-auth";
 import { authOptions } from "@repo/auth";
 import { prisma } from "@repo/db";
 import { z } from "zod";
@@ -13,12 +14,19 @@ import { revalidatePath } from "next/cache";
 import {
   completeMemberMission,
   ensureDefaultMissions,
-  getMissionPeriodKey
+  getMissionPeriodKey,
 } from "../../services/gamification/mission-service";
 import { evaluateAndAwardBadges } from "../../services/gamification/badge-engine";
 import { evaluateAndAwardTitles } from "../../services/gamification/title-engine";
 import { evaluateAndAwardStreak } from "../../services/gamification/streak-service";
+import { calculateLevelProgress } from "../../services/gamification/level-service";
 import { withActionLogging } from "../../lib/action-logger";
+
+export interface CompleteMissionResult {
+  success: boolean;
+  levelUp: boolean;
+  badgesAwarded: string[];
+}
 
 async function getSessionMember() {
   const session = (await getServerSession(authOptions)) as Session | null;
@@ -26,7 +34,7 @@ async function getSessionMember() {
 
   const member = await prisma.member.findFirst({
     where: { userId: session.user.id, tenantId: session.user.tenantId },
-    select: { id: true, tenantId: true }
+    select: { id: true, tenantId: true },
   });
   return member;
 }
@@ -38,47 +46,62 @@ export const getMyMissions = withActionLogging("getMyMissions", async () => {
   await ensureDefaultMissions(member.tenantId);
   const missions = await prisma.mission.findMany({
     where: { tenantId: member.tenantId, isActive: true },
-    orderBy: [{ type: "asc" }, { xpReward: "asc" }]
+    orderBy: [{ type: "asc" }, { xpReward: "asc" }],
   });
 
   const completions = await prisma.memberMission.findMany({
     where: { memberId: member.id },
-    select: { missionId: true, periodKey: true }
+    select: { missionId: true, periodKey: true },
   });
   const completedKeys = new Set(
-    completions.map((completion) => `${completion.missionId}:${completion.periodKey}`)
+    completions.map((c) => `${c.missionId}:${c.periodKey}`)
   );
 
   return {
     success: true as const,
     data: missions.map((mission) => ({
       ...mission,
-      completed: completedKeys.has(`${mission.id}:${getMissionPeriodKey(mission.type)}`)
-    }))
+      completed: completedKeys.has(`${mission.id}:${getMissionPeriodKey(mission.type)}`),
+    })),
   };
 });
 
 export const completeMissionAction = withActionLogging(
   "completeMissionAction",
-  async (formData: FormData): Promise<void> => {
-  const rawMissionId = formData.get("missionId");
-  // Validar que el campo sea un string con formato de ID valido
-  const parsed = z.string().min(1).max(64).safeParse(rawMissionId);
-  if (!parsed.success) return;
+  async (formData: FormData): Promise<CompleteMissionResult> => {
+    const rawId = formData.get("missionId");
+    const parsed = z.string().min(1).max(64).safeParse(rawId);
+    if (!parsed.success) return { success: false, levelUp: false, badgesAwarded: [] };
 
-  const member = await getSessionMember();
-  if (!member) return;
+    const member = await getSessionMember();
+    if (!member) return { success: false, levelUp: false, badgesAwarded: [] };
 
-  const result = await completeMemberMission(member.id, member.tenantId, parsed.data);
-  if (!result.success) return;
+    const before = await prisma.pointLog.aggregate({
+      where: { memberId: member.id, tenantId: member.tenantId },
+      _sum: { points: true },
+    });
 
-  await evaluateAndAwardStreak(member.id, member.tenantId);
-  await Promise.all([
-    evaluateAndAwardBadges(member.id, member.tenantId),
-    evaluateAndAwardTitles(member.id, member.tenantId)
-  ]);
+    const result = await completeMemberMission(member.id, member.tenantId, parsed.data);
+    if (!result.success) return { success: false, levelUp: false, badgesAwarded: [] };
 
-  revalidatePath("/dashboard/missions");
-  revalidatePath("/dashboard/profile");
-}
+    await evaluateAndAwardStreak(member.id, member.tenantId);
+    const [badgeResult] = await Promise.all([
+      evaluateAndAwardBadges(member.id, member.tenantId),
+      evaluateAndAwardTitles(member.id, member.tenantId),
+    ]);
+
+    const after = await prisma.pointLog.aggregate({
+      where: { memberId: member.id, tenantId: member.tenantId },
+      _sum: { points: true },
+    });
+
+    const levelUp =
+      calculateLevelProgress(after._sum.points ?? 0).currentLevel >
+      calculateLevelProgress(before._sum.points ?? 0).currentLevel;
+
+    revalidatePath("/dashboard/missions");
+    revalidatePath("/dashboard/profile");
+
+    return { success: true, levelUp, badgesAwarded: badgeResult.awarded };
+  }
 );

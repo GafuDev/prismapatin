@@ -31,6 +31,7 @@ export const envSchema = z.object({
   SLACK_ALERT_WEBHOOK_URL: z.string().url().optional(),
   ALERT_EMAIL_TO: z.string().email().optional(),
   ALLOW_DEGRADED_PROD: z.coerce.boolean().default(false),
+  AVATAR_STORAGE: z.enum(["local", "s3"]).default("local"),
 });
 
 // Defaults para build phase (Docker build, CI, dev sin .env)
@@ -41,6 +42,7 @@ const BUILD_DEFAULTS = {
   NODE_ENV: "production",
   GUARDIAN_CONSENT_AGE: 14,
   ALLOW_DEGRADED_PROD: false,
+  AVATAR_STORAGE: "local",
 } as const;
 
 // Valida variables base del sistema

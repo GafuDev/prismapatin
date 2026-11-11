@@ -35,7 +35,7 @@ services:
   web:
     build:
       context: .
-      dockerfile: Dockerfile
+      dockerfile: apps/web/Dockerfile
 
     container_name: patinaje-web
     restart: unless-stopped

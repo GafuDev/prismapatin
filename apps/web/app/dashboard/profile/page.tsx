@@ -3,22 +3,22 @@
  *
  * Pantalla de perfil de la patinadora — la más importante del dashboard.
  */
-import React, { Suspense } from "react";
+import * as React from "react";
+import { Suspense } from "react";
 import { UserCircle2 } from "lucide-react";
 import { redirect } from "next/navigation";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@repo/auth";
-
-// Dinamico para que siempre traiga la data mas reciente
-export const dynamic = "force-dynamic";
-
 import { getMemberProfile } from "../../actions/profile-actions";
 import ProfileLevelCard from "../../../components/profile/ProfileLevelCard";
 import ProfileScoreCard from "../../../components/profile/ProfileScoreCard";
 import ProfileProgress from "../../../components/profile/ProfileProgress";
 import ProfileStreakCard from "../../../components/profile/ProfileStreakCard";
 import ProfileBadges, { BadgesSkeleton } from "../../../components/profile/ProfileBadges";
-import ProfileActivity, { ActivitySkeleton } from "../../../components/profile/ProfileActivity";
+import ProgressTimeline, { TimelineSkeleton } from "./ProgressTimeline";
+import AvatarUploader from "../../../components/profile/AvatarUploader";
+
+export const dynamic = "force-dynamic";
 
 export default async function ProfilePage() {
   const session = await getServerSession(authOptions);
@@ -26,9 +26,7 @@ export default async function ProfilePage() {
     redirect("/auth/login?callbackUrl=/dashboard/profile");
   }
 
-  // Cargamos el perfil del usuario logueado usando el Server Action refactorizado.
   const result = await getMemberProfile();
-
   if (!result?.success) {
     return (
       <div className="p-8 text-center text-red-500 font-bold bg-red-50 rounded-[2rem] border border-red-100">
@@ -38,8 +36,6 @@ export default async function ProfilePage() {
   }
 
   const data = result.data;
-
-  // Estado: usuario sin perfil de patinadora vinculado
   if (!data) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[60vh] text-center space-y-4 px-8">
@@ -56,44 +52,36 @@ export default async function ProfilePage() {
   }
 
   const { member, totalScore, activeTitle, currentStreak } = data;
-
-  // Iniciales para el avatar (usamos firstName y lastName)
-  const initials = `${member.firstName[0]}${member.lastName[0]}`.toUpperCase();
+  const fullName = `${member.firstName} ${member.lastName}`;
 
   return (
     <div className="space-y-6 max-w-4xl mx-auto">
       {/* ── HEADER DEL PERFIL ─────────────────────────────────────────── */}
       <div className="bg-white rounded-[2.5rem] border border-pink-50 shadow-sm p-8">
-        <div className="flex items-center gap-6">
-          {/* Avatar circular con iniciales */}
-          <div className="relative">
-            <div className="w-24 h-24 rounded-full bg-gradient-to-br from-[#F472B6] to-[#A78BFA] flex items-center justify-center text-white text-3xl font-black shadow-lg shadow-pink-200/60">
-              {initials}
-            </div>
-            {/* Indicador de "online" / activo */}
-            <div className="absolute bottom-1 right-1 w-4 h-4 rounded-full bg-green-400 border-2 border-white" />
-          </div>
+        <div className="flex flex-col sm:flex-row items-center sm:items-start gap-6">
+          <AvatarUploader
+            currentAvatarUrl={member.avatarUrl}
+            memberName={fullName}
+            memberId={member.id}
+          />
 
           {/* Nombre y título */}
-          <div className="flex-1 space-y-1.5">
+          <div className="flex-1 space-y-1.5 text-center sm:text-left">
             <h1 className="text-3xl font-black text-slate-900 tracking-tight">
-              {member.firstName} {member.lastName}
+              {fullName}
             </h1>
 
-            <div className="flex flex-wrap gap-2 items-center">
-              {/* Título activo */}
+            <div className="flex flex-wrap gap-2 items-center justify-center sm:justify-start">
               {activeTitle && (
                 <span className="px-3 py-1 rounded-full bg-amber-400 text-white text-[10px] font-black uppercase tracking-widest shadow-sm">
                   {activeTitle}
                 </span>
               )}
-              {/* Rol estático de "Patinadora" */}
               <span className="px-3 py-1 rounded-full bg-pink-50 text-[#F472B6] text-[10px] font-black uppercase tracking-widest border border-pink-100">
                 Patinadora
               </span>
             </div>
 
-            {/* Email vinculado */}
             {member.user?.email && (
               <p className="text-xs text-slate-400 font-medium">{member.user.email}</p>
             )}
@@ -111,13 +99,13 @@ export default async function ProfilePage() {
           <ProfileProgress items={member.progress} />
         </div>
 
-        {/* Columna derecha: Badges + Actividad reciente con streaming Suspense */}
+        {/* Columna derecha: Badges + Timeline de progreso */}
         <div className="lg:col-span-2 space-y-6">
           <Suspense fallback={<BadgesSkeleton />}>
             <ProfileBadges memberId={member.id} tenantId={session.user.tenantId} />
           </Suspense>
-          <Suspense fallback={<ActivitySkeleton />}>
-            <ProfileActivity memberId={member.id} tenantId={session.user.tenantId} />
+          <Suspense fallback={<TimelineSkeleton />}>
+            <ProgressTimeline events={data.recentActivity} />
           </Suspense>
         </div>
       </div>

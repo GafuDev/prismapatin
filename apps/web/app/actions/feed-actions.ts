@@ -39,7 +39,7 @@ export const getFeedPostsAction = withActionLogging(
         skip: cursor ? 1 : 0,
         orderBy: { createdAt: "desc" },
         include: {
-          member: { select: { id: true, firstName: true, lastName: true } },
+          member: { select: { id: true, firstName: true, lastName: true, avatarUrl: true } },
           reactions: true
         }
       });

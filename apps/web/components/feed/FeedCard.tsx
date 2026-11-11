@@ -7,6 +7,7 @@ import { EyeOff } from "lucide-react";
 import { toggleReactionAction } from "../../app/actions/feed-actions";
 import { hidePostAction } from "../../app/actions/moderation-actions";
 import { confirmWithInput } from "../../lib/confirm";
+import Avatar from "../ui/Avatar";
 
 export interface FeedReaction {
   id: string;
@@ -25,6 +26,7 @@ export interface FeedPost {
     id: string;
     firstName: string;
     lastName: string;
+    avatarUrl?: string | null;
   };
   reactions: FeedReaction[];
 }
@@ -79,11 +81,18 @@ export default function FeedCard({ post, currentMemberId, canModerate }: FeedCar
         <span className="text-3xl p-3 bg-pink-50/50 rounded-2xl" role="img" aria-label={post.title}>
           {post.icon}
         </span>
-        <div>
-          <h3 className="font-bold text-main-black text-sm md:text-base">{post.title}</h3>
-          <p className="text-xs text-main-gray font-medium">
-            {post.member.firstName} {post.member.lastName}
-          </p>
+        <div className="flex-1 min-w-0">
+          <h3 className="font-bold text-main-black text-sm md:text-base truncate">{post.title}</h3>
+          <div className="flex items-center gap-2 mt-1">
+            <Avatar
+              src={post.member.avatarUrl}
+              name={`${post.member.firstName} ${post.member.lastName}`}
+              size="sm"
+            />
+            <p className="text-xs text-main-gray font-medium truncate">
+              {post.member.firstName} {post.member.lastName}
+            </p>
+          </div>
         </div>
         {canModerate && (
           <button

@@ -21,8 +21,8 @@ COPY packages/logger/package.json   ./packages/logger/package.json
 COPY packages/types/package.json    ./packages/types/package.json
 
 # npm ci respeta package-lock.json exactamente; falla si hay drift
+RUN apk add --no-cache libc6-compat
 RUN npm ci --ignore-scripts
-
 # ── builder: genera cliente Prisma y compila Next.js ─────────────────────────
 FROM base AS builder
 ENV NEXT_TELEMETRY_DISABLED=1
@@ -44,24 +44,33 @@ ENV NEXT_TELEMETRY_DISABLED=1
 ENV PORT=3000
 ENV HOSTNAME="0.0.0.0"
 
-# Usuario sin privilegios — coincide con el esperado por Next.js standalone
+# Usuario sin privilegios
 RUN addgroup --system --gid 1001 nodejs \
- && adduser  --system --uid 1001 nextjs
+     && adduser --system --uid 1001 nextjs
 
-# Solo los artefactos del build standalone (imagen mínima)
-COPY --from=builder /app/apps/web/public ./public
+# Standalone (monorepo: preserva apps/web/server.js)
 COPY --from=builder --chown=nextjs:nodejs \
      /app/apps/web/.next/standalone ./
+
+# Static de Next.js → debe ir dentro de apps/web/.next/static
 COPY --from=builder --chown=nextjs:nodejs \
-     /app/apps/web/.next/static ./.next/static
+     /app/apps/web/.next/static ./apps/web/.next/static
+
+# Public de Next.js → debe ir dentro de apps/web/public
+COPY --from=builder --chown=nextjs:nodejs \
+     /app/apps/web/public ./apps/web/public
+
+# Crear directorio de uploads con permisos correctos
+RUN mkdir -p /app/apps/web/public/uploads/avatars \
+     && chown -R nextjs:nodejs /app/apps/web/public
 
 USER nextjs
 
 EXPOSE 3000
 
-# Healthcheck: falla si /api/health no responde en 5 s
 HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=3 \
-  CMD wget -qO- http://localhost:3000/api/health || exit 1
+     CMD wget -qO- http://localhost:3000/api/health || exit 1
 
-CMD ["node", "server.js"]
+# CMD con path del monorepo
+CMD ["node", "apps/web/server.js"]
 

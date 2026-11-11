@@ -38,3 +38,10 @@ packages/db/prisma/*.db-journal
 # IDE
 .vscode/
 .idea/
+
+# Uploads locales
+apps/web/public/uploads/
+
+
+apps/web/public/uploads/
+apps/web/public/uploads/

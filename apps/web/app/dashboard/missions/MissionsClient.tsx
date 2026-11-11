@@ -1,10 +1,12 @@
 "use client";
 
+import * as React from "react";
 import { useTransition, useState } from "react";
 import { CalendarCheck2, CheckCircle2, Clock3, Sparkles } from "lucide-react";
 import Card from "../../../components/ui/Card";
 import MotionWrapper from "../../../components/ui/MotionWrapper";
 import { completeMissionAction } from "../../actions/mission-actions";
+import { celebrateLevelUp, celebrateBadge } from "../../../lib/celebrate";
 
 const TYPE_LABELS = {
   DAILY: "Diaria",
@@ -34,7 +36,14 @@ export default function MissionsClient({ missions }: Props) {
     startTransition(async () => {
       const fd = new FormData();
       fd.set("missionId", missionId);
-      await completeMissionAction(fd);
+      const res = await completeMissionAction(fd);
+
+      if (res?.levelUp) {
+        celebrateLevelUp();
+      } else if (res?.badgesAwarded && res.badgesAwarded.length > 0) {
+        celebrateBadge();
+      }
+
       // Feedback optimista: marcar como completada localmente
       setClaimedId(missionId);
       setLocalMissions((prev) =>

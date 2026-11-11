@@ -9,11 +9,13 @@ import { Trash2, ExternalLink, Search } from "lucide-react";
 import { deleteMember } from "../../app/actions/member-actions";
 import AssignPointsButton from "../gamification/AssignPointsButton";
 import { confirmDanger, toastSuccess, toastError } from "../../lib/confirm";
+import Avatar from "../ui/Avatar";
 
 interface Member {
   id: string;
   firstName: string;
   lastName: string;
+  avatarUrl?: string | null;
   birthDate: Date | null;
   user?: { email: string } | null;
   createdAt: Date;
@@ -109,10 +111,11 @@ export default function MembersList({ initialMembers, canDelete = true }: Member
                   filteredMembers.map((member) => (
                     <tr key={member.id} className="group hover:bg-pink-50/20 transition-colors">
                       <td className="px-8 py-6 flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-full bg-linear-to-br from-pink-100 to-purple-100 border-2 border-white shadow-sm flex items-center justify-center text-primary font-black text-xs">
-                          {member.firstName[0]}
-                          {member.lastName[0]}
-                        </div>
+                        <Avatar
+                          src={member.avatarUrl}
+                          name={`${member.firstName} ${member.lastName}`}
+                          size="sm"
+                        />
                         <div>
                           <p className="font-bold text-main-black">
                             {member.firstName} {member.lastName}

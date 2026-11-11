@@ -88,6 +88,7 @@ model Member {
   firstName       String
   lastName        String
   birthDate       DateTime?
+  avatarUrl       String?         // Ruta pública local. Null = usar iniciales.
   guardianEmail   String?
   guardianConsent Boolean         @default(false)
   consentToken    String?         @unique

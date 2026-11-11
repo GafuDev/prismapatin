@@ -1054,3 +1054,45 @@ npm run typecheck
 npm run lint
 npm run test -w @repo/web      # 130 passing / 3 skipped
 ```
+
+---
+
+## SPRINT v2.0 — V2.7B: Avatar + Visual Polish — 2026-11-11
+
+### V2.7B.1 — Avatar circular
+- Schema: `Member.avatarUrl` (migración aplicada).
+- Upload API: validación MIME real (sharp), ≤2MB, resize 512x512 WebP.
+- Storage: local `public/uploads/avatars/` (S3 en V2.7C).
+- Componente `<Avatar>` reutilizable (Image o iniciales).
+- `<AvatarUploader>` en `/dashboard/profile` con preview + validación.
+- Integrado en 5 puntos: dashboard header, profile, feed cards, ranking, members list.
+
+### V2.7B.2 — Podium animado
+- Top 3 del ranking en podio físico (oro/plata/bronce) con animación de entrada.
+- RankingList renderiza Podium arriba si hay ≥3 members.
+
+### V2.7B.3 — Confetti
+- `celebrateLevelUp()` (3 explosiones), `celebrateBadge()` (1), `celebrateStreak()`.
+- `completeMissionAction` extendido para retornar `{ levelUp, badgesAwarded }`.
+- Disparo automático al completar misión.
+
+### V2.7B.4 — Fuego de racha
+- Animación pulsante de 🔥 con escala según días (0, 1-6, 7-29, 30+).
+- Título dinámico: "Enciende tu fuego" → "Sigue así" → "¡En racha!" → "Imparable".
+
+### V2.7B.5 — Timeline visual
+- `/dashboard/profile` con línea de tiempo animada de los últimos 10 eventos.
+- Reemplaza ProfileActivity en la vista de perfil.
+
+### Tests
+- +9 tests nuevos → 139 total passing.
+
+### Verificación
+```bash
+npm run typecheck && npm run lint
+npm run test -w @repo/web
+# Verificación visual:
+docker compose down && docker compose up -d --build
+# Login demo → ver avatar (iniciales o subido), completar misión → confetti + fuego racha
+# Login admin → ver podium en ranking
+```

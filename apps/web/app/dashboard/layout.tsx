@@ -10,15 +10,8 @@ import { authOptions } from "@repo/auth";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import Sidebar from "../../components/dashboard/Sidebar";
+import Avatar from "../../components/ui/Avatar";
 import { runWithCorrelationId } from "../../lib/correlation";
-
-// Calcula iniciales a partir del nombre completo. Fallback: "??"
-function getInitials(name?: string | null): string {
-  if (!name) return "??";
-  const parts = name.trim().split(/\s+/);
-  if (parts.length === 1) return (parts[0]?.[0] ?? "?").toUpperCase();
-  return `${parts[0]?.[0] ?? ""}${parts[parts.length - 1]?.[0] ?? ""}`.toUpperCase();
-}
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   const headersList = await headers();
@@ -32,7 +25,6 @@ export default async function DashboardLayout({ children }: { children: React.Re
     if (!session?.user) {
       redirect("/auth/login");
     }
-    const initials = getInitials(session.user.name);
 
     return (
       <div className="min-h-screen w-full flex p-4 gap-6 box-border">
@@ -52,13 +44,8 @@ export default async function DashboardLayout({ children }: { children: React.Re
               </p>
             </div>
 
-            {/* Avatar del usuario — iniciales reales de la sesión */}
-            <div
-              aria-label={`Avatar de ${session.user.name ?? "usuario"}`}
-              className="w-12 h-12 rounded-full bg-linear-to-br from-[#F472B6] to-[#A78BFA] border-2 border-white shadow-md shadow-pink-200/50 flex items-center justify-center text-white font-black text-sm uppercase select-none"
-            >
-              {initials}
-            </div>
+            {/* Avatar del usuario — iniciales reales o avatar */}
+            <Avatar src={null} name={session.user.name ?? "Usuario"} size="md" />
           </header>
 
           {/* Contenido de la ruta */}
