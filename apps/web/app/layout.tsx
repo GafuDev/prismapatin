@@ -1,14 +1,18 @@
+import * as React from "react";
 import type { Metadata } from "next";
-//import Link from "next/link";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@repo/auth";
+import { prisma } from "@repo/db";
 import "./globals.css";
 
 import Header from "../components/layout/Header";
 import Footer from "../components/layout/Footer";
+import SessionProvider from "../components/providers/SessionProvider";
 
 export const metadata: Metadata = {
   title: {
     default: "Prisma Patín | Club de Patinaje Artístico",
-    template: "%s | Prisma Patín"
+    template: "%s | Prisma Patín",
   },
   description:
     "Club de Patinaje Artístico en Santiago, Chile. Formamos atletas con alma de artistas a través de la técnica, disciplina y pasión sobre ruedas.",
@@ -18,7 +22,7 @@ export const metadata: Metadata = {
     "Santiago",
     "Chile",
     "deporte artístico",
-    "Prisma Patín"
+    "Prisma Patín",
   ],
   authors: [{ name: "Prisma Patín" }],
   openGraph: {
@@ -27,35 +31,48 @@ export const metadata: Metadata = {
     url: "https://prismapatin.com",
     siteName: "Prisma Patín",
     locale: "es_CL",
-    type: "website"
+    type: "website",
   },
   robots: {
     index: true,
-    follow: true
-  }
+    follow: true,
+  },
 };
 
-import SessionProvider from "../components/providers/SessionProvider";
+// Genera la hoja de estilos dinámica con las variables de marca del tenant
+function buildBrandCss(tenant: { primaryColor: string; secondaryColor: string; accentColor: string } | null): string {
+  return `
+    :root {
+      --brand-primary: ${tenant?.primaryColor ?? "#F472B6"};
+      --brand-secondary: ${tenant?.secondaryColor ?? "#A78BFA"};
+      --brand-accent: ${tenant?.accentColor ?? "#FBBF24"};
+    }
+  `;
+}
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  try {
-    return (
-      <html lang="es">
-        {/* body usa el fondo claro del sistema de diseño — nunca oscuro global */}
-        <body className="bg-[#F8FAFC] text-[#0F172A]">
-          <SessionProvider>
-            <Header />
-            <main className="pt-32 min-h-screen">{children}</main>
-            <Footer />
-          </SessionProvider>
-        </body>
-      </html>
-    );
-  } catch {
-    return (
-      <html lang="en">
-        <body>Application shell unavailable.</body>
-      </html>
-    );
-  }
+export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  const session = await getServerSession(authOptions);
+  const tenant = session?.user?.tenantId
+    ? await prisma.tenant.findUnique({
+        where: { id: session.user.tenantId },
+        select: { primaryColor: true, secondaryColor: true, accentColor: true },
+      })
+    : null;
+
+  const brandVars = buildBrandCss(tenant);
+
+  return (
+    <html lang="es">
+      <head>
+        <style dangerouslySetInnerHTML={{ __html: brandVars }} />
+      </head>
+      <body className="bg-[#F8FAFC] text-[#0F172A]">
+        <SessionProvider>
+          <Header />
+          <main className="pt-32 min-h-screen">{children}</main>
+          <Footer />
+        </SessionProvider>
+      </body>
+    </html>
+  );
 }

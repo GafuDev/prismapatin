@@ -6,7 +6,7 @@ import { prisma } from "@repo/db";
 import { logger } from "@repo/logger";
 import type { Role } from "@repo/types";
 
-type AuthUser = NextAuthUser & { role: Role; tenantId: string };
+type AuthUser = NextAuthUser & { role: Role; tenantId: string; isSuperAdmin?: boolean };
 type AuthRequest = { headers?: Headers | Record<string, string | string[] | undefined> };
 type RateEntry = { count: number; expiresAt: number };
 
@@ -79,7 +79,8 @@ async function findAuthorizedUser(
       id: user.id,
       name: user.name,
       role: user.role,
-      tenantId: user.tenantId
+      tenantId: user.tenantId,
+      isSuperAdmin: user.isSuperAdmin,
     };
   } catch {
     return null;
@@ -164,11 +165,13 @@ export const authOptions: NextAuthOptions = {
   callbacks: {
     jwt({ token, user }) {
       try {
-        if (user)
+        if (user) {
           Object.assign(token, {
             role: (user as AuthUser).role,
-            tenantId: (user as AuthUser).tenantId
+            tenantId: (user as AuthUser).tenantId,
+            isSuperAdmin: (user as AuthUser).isSuperAdmin ?? false,
           });
+        }
         return token;
       } catch {
         return token;
@@ -177,7 +180,12 @@ export const authOptions: NextAuthOptions = {
     session({ session, token }) {
       try {
         if (!session.user) return session;
-        Object.assign(session.user, { id: token.sub, role: token.role, tenantId: token.tenantId });
+        Object.assign(session.user, {
+          id: token.sub,
+          role: token.role,
+          tenantId: token.tenantId,
+          isSuperAdmin: token.isSuperAdmin ?? false,
+        });
         return session;
       } catch {
         return session;

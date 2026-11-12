@@ -1,7 +1,6 @@
 "use client";
 
 import * as React from "react";
-import Image from "next/image";
 
 export interface AvatarProps {
   src?: string | null;
@@ -50,7 +49,8 @@ export default function Avatar({
         style={{ width: px, height: px }}
         className={`relative rounded-full overflow-hidden shrink-0 ${className}`}
       >
-        <Image
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
           src={src}
           alt={`Avatar de ${name}`}
           width={px}
@@ -66,10 +66,9 @@ export default function Avatar({
     <div
       style={{ width: px, height: px }}
       aria-label={`Avatar de ${name}`}
-      className={`rounded-full bg-linear-to-br from-[#F472B6] to-[#A78BFA] border-2 border-white shadow-xs flex items-center justify-center text-white font-black uppercase select-none shrink-0 ${textSize} ${className}`}
+      className={`rounded-full bg-linear-to-br from-[var(--brand-primary)] to-[var(--brand-secondary)] border-2 border-white shadow-xs flex items-center justify-center text-white font-black uppercase select-none shrink-0 ${textSize} ${className}`}
     >
       {initials}
     </div>
   );
 }
-

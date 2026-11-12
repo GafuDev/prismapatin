@@ -27,9 +27,13 @@ enum SeasonRewardType {
 
 model Tenant {
   id        String     @id @default(cuid())
-  name      String
-  slug      String     @unique
-  createdAt DateTime   @default(now())
+  name           String
+  slug           String     @unique
+  primaryColor   String     @default("#F472B6") // rosa Glide por defecto
+  secondaryColor String     @default("#A78BFA")
+  accentColor    String     @default("#FBBF24")
+  logoUrl        String?
+  createdAt      DateTime   @default(now())
   updatedAt DateTime   @updatedAt
   members   Member[]
   posts     Post[]
@@ -55,6 +59,7 @@ model User {
   name         String
   passwordHash String
   role         Role     @default(MEMBER)
+  isSuperAdmin Boolean  @default(false)
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
   members      Member[]

@@ -63,14 +63,14 @@ export default function Sidebar({ role }: { role?: Role }) {
     <aside className="w-70 h-[calc(100vh-32px)] sticky top-4 left-4 flex flex-col bg-white rounded-3xl shadow-[0_4px_24px_rgba(15,23,42,0.04)] border border-slate-50 p-6 overflow-hidden">
       {/* Perfil / Header */}
       <div className="flex items-center gap-4 px-2 mb-10">
-        <div className="w-12 h-12 rounded-2xl bg-linear-to-br from-[#F472B6] to-[#A78BFA] flex items-center justify-center text-white font-black text-xl shadow-sm shadow-pink-200">
+        <div className="w-12 h-12 rounded-2xl bg-linear-to-br from-[var(--brand-primary)] to-[var(--brand-secondary)] flex items-center justify-center text-white font-black text-xl shadow-sm">
           P
         </div>
         <div>
           <h2 className="font-black text-[#0F172A] tracking-tight leading-none text-lg">
             Prisma Patín
           </h2>
-          <span className="text-[10px] font-bold text-[#F472B6] uppercase tracking-widest mt-1 block">
+          <span className="text-[10px] font-bold text-brand-primary uppercase tracking-widest mt-1 block">
             Panel de Control
           </span>
         </div>
@@ -88,7 +88,7 @@ export default function Sidebar({ role }: { role?: Role }) {
               href={item.href}
               className={`group relative flex items-center gap-3 px-4 py-3 rounded-2xl transition-all duration-300 ${
                 isActive
-                  ? "text-[#F472B6] font-bold bg-[#FDF2F8]"
+                  ? "text-brand-primary font-bold bg-[#FDF2F8]"
                   : "text-[#64748B] hover:text-[#0F172A] hover:bg-[#FDF2F8]"
               }`}
             >
@@ -101,7 +101,7 @@ export default function Sidebar({ role }: { role?: Role }) {
               )}
 
               <item.icon
-                className={`w-5 h-5 relative z-10 transition-transform duration-300 group-hover:scale-110 ${isActive ? "text-[#F472B6]" : "text-[#64748B]"}`}
+                className={`w-5 h-5 relative z-10 transition-transform duration-300 group-hover:scale-110 ${isActive ? "text-brand-primary" : "text-[#64748B]"}`}
               />
               <span className="relative z-10 text-sm">{item.name}</span>
 
@@ -111,7 +111,7 @@ export default function Sidebar({ role }: { role?: Role }) {
                   animate={{ opacity: 1, x: 0 }}
                   className="ml-auto relative z-10"
                 >
-                  <ChevronRight className="w-4 h-4 text-[#F472B6]/60" />
+                  <ChevronRight className="w-4 h-4 text-brand-primary/60" />
                 </motion.div>
               )}
             </Link>

@@ -1096,3 +1096,44 @@ docker compose down && docker compose up -d --build
 # Login demo → ver avatar (iniciales o subido), completar misión → confetti + fuego racha
 # Login admin → ver podium en ranking
 ```
+
+---
+
+## SPRINT v2.0 — V2.8A: Fixes + Theme Multi-Tenant + Super Admin — 2026-11-11
+
+### Fix 1 — Persistencia de Avatar en Standalone / Docker
+- `apps/web/lib/avatar-storage.ts`: Resolución de directorio unificada con soporte de `UPLOADS_DIR` en standalone.
+- `apps/web/env.ts`: Variable opcional `UPLOADS_DIR`.
+- `apps/web/Dockerfile`: `ENV UPLOADS_DIR=/app/apps/web/public/uploads` previo al usuario `nextjs`.
+- `apps/web/next.config.mjs`: `images.unoptimized: false`.
+- `apps/web/components/ui/Avatar.tsx`: `<img>` nativo para resolver avatares locales sin fallos de resolución en modo standalone.
+
+### Fix 2 — Fuego animado de Racha
+- `apps/web/components/profile/ProfileStreakCard.tsx`: Client component con `"use client"` verificado, `<motion.span>` animado con escala e inclinación en bucle, halo ping en racha ≥7 y drop-shadow rojo en racha ≥30 con `streakTitle(days)`.
+
+### Feature 1 — Theme Multi-Tenant
+- **Prisma Schema**: `Tenant` extendido con `primaryColor`, `secondaryColor`, `accentColor`, `logoUrl`. Migración aplicada.
+- **Inyección dinámica de variables CSS**: `apps/web/app/layout.tsx` inyecta `--brand-primary`, `--brand-secondary`, `--brand-accent` en `:root` según el tenant del usuario conectado.
+- **Tailwind v4 theme**: Clases `@theme` para `bg-brand-primary`, `text-brand-primary`, etc. vinculadas a las variables CSS.
+- **Archivos clave actualizados**: `Sidebar.tsx`, `Avatar.tsx`, `login/page.tsx`, `FeedCard.tsx`, `profile/page.tsx`, `Button.tsx`.
+
+### Feature 2 — Super Admin Panel
+- **NextAuth Extendido**: `isSuperAdmin` tipado y propagado en callbacks `jwt` y `session`.
+- **Server Actions**: `updateTenantBranding` y `createTenantWithOwner` protegidas con `isSuperAdmin`.
+- **Rutas Super Admin**:
+  - `/super-admin`: Listado de tenants con preview de colores y accesos.
+  - `/super-admin/tenants/[id]`: Edición de colores institucionales y logo.
+  - `/super-admin/tenants/new`: Creación de club + usuario OWNER inicial.
+  - `/super-admin/metrics`: Métricas consolidadas (clubes, cuentas, patinadoras, puntos totales) y gráfico de distribución.
+- **Script CLI**: `scripts/promote-super-admin.ts` para promover usuarios a Super Admin.
+- **Pruebas**: `apps/web/__tests__/super-admin.test.ts` (4 casos de prueba).
+
+### Tests
+- +4 tests nuevos → 143 total passing / 3 skipped.
+
+### Comandos de verificación
+```bash
+npm run typecheck
+npm run lint
+npm run test -w @repo/web
+```

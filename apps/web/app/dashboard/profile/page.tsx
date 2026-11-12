@@ -77,7 +77,7 @@ export default async function ProfilePage() {
                   {activeTitle}
                 </span>
               )}
-              <span className="px-3 py-1 rounded-full bg-pink-50 text-[#F472B6] text-[10px] font-black uppercase tracking-widest border border-pink-100">
+              <span className="px-3 py-1 rounded-full bg-pink-50 text-brand-primary text-[10px] font-black uppercase tracking-widest border border-pink-100">
                 Patinadora
               </span>
             </div>

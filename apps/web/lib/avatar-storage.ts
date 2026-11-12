@@ -1,21 +1,26 @@
 /**
  * avatar-storage.ts — Almacenamiento local de avatares en el sistema de archivos.
  */
-import fs from "fs";
-import path from "path";
+import fs from "node:fs";
+import path from "node:path";
 import { logger } from "@repo/logger";
 
-// Obtiene el directorio absoluto de uploads según el directorio de trabajo
-export function getUploadDir(tenantId: string): string {
+// Resuelve el directorio base de uploads considerando Docker y entorno de desarrollo
+function getUploadsDir(): string {
+  if (process.env.UPLOADS_DIR) return process.env.UPLOADS_DIR;
+
   const inWebPackage =
     fs.existsSync(path.join(process.cwd(), "public")) &&
     !fs.existsSync(path.join(process.cwd(), "apps", "web"));
 
-  const root = inWebPackage
-    ? process.cwd()
-    : path.join(process.cwd(), "apps", "web");
+  return inWebPackage
+    ? path.join(process.cwd(), "public", "uploads")
+    : path.join(process.cwd(), "apps", "web", "public", "uploads");
+}
 
-  return path.join(root, "public", "uploads", "avatars", tenantId);
+// Obtiene el directorio absoluto de avatares para un tenant específico
+export function getUploadDir(tenantId: string): string {
+  return path.join(getUploadsDir(), "avatars", tenantId);
 }
 
 // Guarda el buffer del avatar procesado en disco y retorna la URL pública
@@ -46,4 +51,3 @@ export async function deleteAvatar(
     // El archivo no existe o ya fue eliminado
   }
 }
-

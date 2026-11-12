@@ -54,6 +54,9 @@ services:
     ports:
       - "3000:3000"
 
+    volumes:
+      - uploads_data:/app/apps/web/public/uploads
+
     networks:
       - app_network
 
@@ -68,6 +71,7 @@ services:
 
 volumes:
   postgres_data:
+  uploads_data:
 
 networks:
   app_network:

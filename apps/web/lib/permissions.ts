@@ -129,3 +129,8 @@ export function getAllowedNavItems(role: Role | undefined | null): NavItemConfig
   if (!role) return [];
   return NAV_ITEMS.filter((item) => can(role, item.permission));
 }
+
+// Verifica si la sesión pertenece a un Super Administrador de la plataforma
+export function isSuperAdmin(session: Session | null | undefined): boolean {
+  return session?.user?.isSuperAdmin === true;
+}

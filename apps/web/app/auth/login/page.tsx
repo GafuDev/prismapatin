@@ -1,11 +1,12 @@
+import * as React from "react";
 import Link from "next/link";
 import LoginForm from "./LoginForm";
 
 export default function LoginPage() {
   return (
     <div className="min-h-screen w-full flex bg-[#F8FAFC]">
-      {/* Lado izquierdo - Branding */}
-      <div className="hidden lg:flex flex-col justify-between w-1/2 bg-linear-to-br from-[#F472B6] to-[#A78BFA] p-12 text-white">
+      {/* Lado izquierdo - Branding con gradiente institucional */}
+      <div className="hidden lg:flex flex-col justify-between w-1/2 bg-linear-to-br from-[var(--brand-primary)] to-[var(--brand-secondary)] p-12 text-white">
         <div className="text-3xl font-black tracking-tight">Prisma Patín</div>
         <div className="space-y-4">
           <h1 className="text-5xl font-black leading-tight">
@@ -32,7 +33,7 @@ export default function LoginPage() {
 
           <div className="mt-8 text-center text-sm text-[#64748B]">
             ¿Problemas para entrar? <br />
-            <Link href="/contacto" className="text-[#F472B6] font-bold hover:underline">
+            <Link href="/contacto" className="text-brand-primary font-bold hover:underline">
               Contacta a tu coach
             </Link>
           </div>

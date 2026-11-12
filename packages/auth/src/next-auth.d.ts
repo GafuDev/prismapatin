@@ -7,12 +7,14 @@ declare module "next-auth" {
       id: string;
       role: Role;
       tenantId: string;
+      isSuperAdmin?: boolean;
     };
   }
 
   interface User {
     role: Role;
     tenantId: string;
+    isSuperAdmin?: boolean;
   }
 }
 
@@ -20,5 +22,6 @@ declare module "next-auth/jwt" {
   interface JWT {
     role?: Role;
     tenantId?: string;
+    isSuperAdmin?: boolean;
   }
 }

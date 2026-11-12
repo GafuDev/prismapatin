@@ -1,0 +1,9 @@
+-- AlterTable
+ALTER TABLE "Tenant" ADD COLUMN "primaryColor" TEXT NOT NULL DEFAULT '#F472B6',
+ADD COLUMN "secondaryColor" TEXT NOT NULL DEFAULT '#A78BFA',
+ADD COLUMN "accentColor" TEXT NOT NULL DEFAULT '#FBBF24',
+ADD COLUMN "logoUrl" TEXT;
+
+-- AlterTable
+ALTER TABLE "User" ADD COLUMN "isSuperAdmin" BOOLEAN NOT NULL DEFAULT false;
+

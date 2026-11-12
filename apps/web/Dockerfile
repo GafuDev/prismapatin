@@ -64,6 +64,8 @@ COPY --from=builder --chown=nextjs:nodejs \
 RUN mkdir -p /app/apps/web/public/uploads/avatars \
      && chown -R nextjs:nodejs /app/apps/web/public
 
+ENV UPLOADS_DIR=/app/apps/web/public/uploads
+
 USER nextjs
 
 EXPOSE 3000

@@ -26,6 +26,7 @@ const nextConfig = {
   },
   transpilePackages: ["@repo/auth", "@repo/db", "@repo/logger", "@repo/types"],
   images: {
+    unoptimized: false,
     formats: ["image/avif", "image/webp"],
     minimumCacheTTL: 60,
     deviceSizes: [640, 750, 828, 1080, 1200, 1920],

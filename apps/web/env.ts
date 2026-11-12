@@ -32,6 +32,7 @@ export const envSchema = z.object({
   ALERT_EMAIL_TO: z.string().email().optional(),
   ALLOW_DEGRADED_PROD: z.coerce.boolean().default(false),
   AVATAR_STORAGE: z.enum(["local", "s3"]).default("local"),
+  UPLOADS_DIR: z.string().optional(),
 });
 
 // Defaults para build phase (Docker build, CI, dev sin .env)
