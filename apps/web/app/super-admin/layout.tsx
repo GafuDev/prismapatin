@@ -6,7 +6,7 @@ import { authOptions } from "@repo/auth";
 import { Shield, Building2, BarChart3, PlusCircle, ArrowLeft } from "lucide-react";
 
 export default async function SuperAdminLayout({
-  children,
+  children
 }: {
   children: React.ReactNode;
 }) {
@@ -16,46 +16,46 @@ export default async function SuperAdminLayout({
   }
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col">
-      <header className="border-b border-slate-800 bg-slate-900/60 backdrop-blur-md px-6 py-4 flex items-center justify-between sticky top-0 z-20">
+    <div className="min-h-screen bg-[#FAF7F2] text-[#1F2937] flex flex-col font-sans">
+      <header className="border-b border-[#E5E0D8] bg-white/80 backdrop-blur-md px-6 py-4 flex items-center justify-between sticky top-0 z-20 shadow-xs">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-pink-500/20 text-pink-400 border border-pink-500/30 flex items-center justify-center">
+          <div className="w-10 h-10 rounded-2xl bg-purple-100 text-[#7C3AED] border border-purple-200 flex items-center justify-center font-black">
             <Shield className="w-5 h-5" />
           </div>
           <div>
-            <h1 className="text-lg font-black tracking-tight text-white">Super Admin</h1>
-            <p className="text-xs text-slate-400">Plataforma Prisma Patín</p>
+            <h1 className="text-base font-black tracking-tight text-[#1F2937]">Super Admin</h1>
+            <p className="text-xs text-[#6B7280]">Plataforma Prisma Patín</p>
           </div>
         </div>
 
         <nav className="flex items-center gap-2">
           <Link
             href="/super-admin"
-            className="px-3.5 py-2 rounded-xl text-xs font-bold text-slate-300 hover:text-white hover:bg-slate-800 transition flex items-center gap-2"
+            className="px-3.5 py-2 rounded-xl text-xs font-bold text-[#4B5563] hover:text-[#1F2937] hover:bg-[#F3EFEA] transition flex items-center gap-2"
           >
-            <Building2 className="w-4 h-4" />
-            Tenants
+            <Building2 className="w-4 h-4 text-[#7C3AED]" />
+            Clubes
           </Link>
           <Link
             href="/super-admin/metrics"
-            className="px-3.5 py-2 rounded-xl text-xs font-bold text-slate-300 hover:text-white hover:bg-slate-800 transition flex items-center gap-2"
+            className="px-3.5 py-2 rounded-xl text-xs font-bold text-[#4B5563] hover:text-[#1F2937] hover:bg-[#F3EFEA] transition flex items-center gap-2"
           >
-            <BarChart3 className="w-4 h-4" />
+            <BarChart3 className="w-4 h-4 text-[#C084A0]" />
             Métricas
           </Link>
           <Link
             href="/super-admin/tenants/new"
-            className="px-3.5 py-2 rounded-xl text-xs font-bold bg-pink-600 hover:bg-pink-500 text-white transition flex items-center gap-2"
+            className="px-3.5 py-2 rounded-xl text-xs font-bold bg-[#7C3AED] hover:bg-[#6D28D9] text-white transition flex items-center gap-2 shadow-xs"
           >
             <PlusCircle className="w-4 h-4" />
             Nuevo Club
           </Link>
           <Link
             href="/dashboard"
-            className="ml-4 px-3 py-2 rounded-xl text-xs font-bold text-slate-400 hover:text-slate-200 border border-slate-800 hover:bg-slate-900 transition flex items-center gap-1.5"
+            className="ml-4 px-3 py-2 rounded-xl text-xs font-bold text-[#6B7280] hover:text-[#1F2937] border border-[#E5E0D8] hover:bg-[#F3EFEA] transition flex items-center gap-1.5"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
-            Ir a la App
+            → App
           </Link>
         </nav>
       </header>
@@ -64,4 +64,3 @@ export default async function SuperAdminLayout({
     </div>
   );
 }
-

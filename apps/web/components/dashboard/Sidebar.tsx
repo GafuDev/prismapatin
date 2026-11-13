@@ -17,6 +17,7 @@ import {
   CalendarRange,
   MessageSquare,
   BookOpen,
+  Link2,
 } from "lucide-react";
 import type { Role } from "@repo/types";
 import type { Permission } from "../../lib/permissions";
@@ -38,6 +39,7 @@ const menuItems: readonly MenuItem[] = [
   { name: "Ranking", href: "/dashboard/ranking", icon: Medal, permission: "viewRanking" },
   { name: "Feed", href: "/dashboard/feed", icon: MessageSquare, permission: "reactFeed" },
   { name: "Temporadas", href: "/dashboard/seasons", icon: CalendarRange, permission: "viewSeasons" },
+  { name: "Entrenamientos", href: "/dashboard/links", icon: Link2, permission: "viewLinks" },
   { name: "Blog", href: "/dashboard/blog", icon: BookOpen, permission: "manageBlog" },
   { name: "Configuración", href: "/dashboard/settings", icon: Settings, permission: "manageSettings" },
 ];

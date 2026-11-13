@@ -1137,3 +1137,48 @@ npm run typecheck
 npm run lint
 npm run test -w @repo/web
 ```
+
+---
+
+## SPRINT v2.0 — V2.8B: CRUD Coach/Owner + Perfil Extendido + Super Admin Refinado — 2026-11-11
+
+### Sub-fase 1 — Member Extendido + Ficha con Avatar + Creación de Cuenta
+- **Prisma Schema**: `Member` extendido con `email`, `phone`, `displayName`, `bio`, `level` (default 1).
+- **Creación de Cuenta Automática**: `createMember` en `apps/web/app/actions/member-actions.ts` genera contraseñas temporales criptográficamente seguras (`generateTempPassword`), las hashea con bcryptjs y crea el registro de usuario `MEMBER` vinculado.
+- **Formulario Extendido**: `apps/web/components/members/MemberForm.tsx` con soporte para cuenta de acceso, cálculo dinámico de edad y modal SweetAlert2 con botón para copiar credenciales temporales.
+- **Ficha de Miembro con 4 Pestañas**: `apps/web/app/dashboard/members/[id]/page.tsx` + `MemberFichaView.tsx` con pestañas de Perfil (Avatar 2xl + datos editables según RBAC), Gamificación (XP, nivel, insignias), Progreso técnico e Historial de puntos (PointLog).
+- **Seguridad**: `ChangePasswordForm.tsx` y Server Action `changePasswordAction` para actualización de contraseña con validación de complejidad.
+- **RBAC**: Guard estricto donde MEMBER solo visualiza su propia ficha y COACH no puede alterar nombres legales de patinadoras con cuenta activa.
+
+### Sub-fase 2 — Perfil del Club (OWNER) con Avatar y Nombre Readonly
+- **Prisma Schema**: `Tenant` extendido con `description`, `city`, `country`, `website`, `instagramUrl`, `phone`, `contactEmail`, `foundedYear`.
+- **Server Action**: `updateClubProfileAction` con protección exclusiva para `OWNER`; `name` y `slug` son estrictamente inmutables.
+- **Página de Configuración**: `apps/web/app/dashboard/settings/profile/page.tsx` + `ClubProfileForm.tsx`.
+- **Adaptación de Rutas**: Redirección automática de `OWNER` desde `/dashboard/profile` hacia `/dashboard/settings/profile`. Vista adaptada para `COACH` (`CoachProfileView.tsx`).
+
+### Sub-fase 3 — CRUD Misiones (Coach/Admin/Owner)
+- **Server Actions**: `createMissionAction`, `updateMissionAction`, `toggleMissionAction`, `deleteMissionAction` en `apps/web/app/actions/mission-manage-actions.ts`.
+- **Página de Gestión**: `apps/web/app/dashboard/missions/manage/page.tsx` + `MissionManager.tsx` con listado, modales de creación/edición, toggle de estado y borrado seguro con confirmación SweetAlert2.
+
+### Sub-fase 4 — CRUD Temporadas (Admin/Owner)
+- **Server Actions**: `createSeasonAction`, `updateSeasonAction`, `deleteSeasonAction` en `apps/web/app/actions/season-manage-actions.ts`.
+- **Página de Gestión**: `apps/web/app/dashboard/seasons/manage/page.tsx` + `SeasonManager.tsx` con validación de fechas cronológicas y borrado en cascada protegido.
+
+### Sub-fase 5 — Links Externos + Perfil de Coach
+- **Prisma Schema**: Nuevo modelo `ExternalLink` (`id`, `tenantId`, `name`, `url`, `description`, `category` ["PF" | "PATIN" | "OTRO"], `icon`, `isActive`, `createdAt`).
+- **Página y Navegación**: `apps/web/app/dashboard/links/page.tsx` + `LinksManager.tsx`.
+- **Sidebar & Permisos**: Permisos `viewLinks` y `manageLinks` agregados a `permissions.ts` y nuevo ítem de navegación "Entrenamientos" en `Sidebar.tsx`.
+- **Perfil de Coach**: Integración de vista dedicada sin componentes de gamificación de atleta y con datos técnicos del entrenador.
+
+### Sub-fase 6 — Super Admin Refinado
+- **Diseño Refinado**: `apps/web/app/super-admin/layout.tsx` con paleta clara crema (`#FAF7F2`), tarjetas blancas, acento `#7C3AED` / `#C084A0`, bordes `#E5E0D8` y navegación horizontal unificada.
+- **Dashboard de Métricas**: `apps/web/app/super-admin/metrics/page.tsx` con cálculo en tiempo real de retención estimada (proxy DAU/MAU vía PointLog), crecimiento a 30d/90d, métricas de adopción de features (% avatar, % badges, % misiones), actividad de comunidad a 7d y top clubes por engagement.
+
+### Tests
+- **+17 tests nuevos** → **160 tests passing / 3 skipped**.
+  - `apps/web/__tests__/member-extended.test.ts` (5 tests)
+  - `apps/web/__tests__/club-profile.test.ts` (3 tests)
+  - `apps/web/__tests__/mission-crud.test.ts` (3 tests)
+  - `apps/web/__tests__/season-crud.test.ts` (3 tests)
+  - `apps/web/__tests__/external-links.test.ts` (3 tests)
+

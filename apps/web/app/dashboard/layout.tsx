@@ -10,7 +10,6 @@ import { authOptions } from "@repo/auth";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import Sidebar from "../../components/dashboard/Sidebar";
-import Avatar from "../../components/ui/Avatar";
 import { runWithCorrelationId } from "../../lib/correlation";
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
@@ -43,11 +42,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
                 Estado del club: Activo
               </p>
             </div>
-
-            {/* Avatar del usuario — iniciales reales o avatar */}
-            <Avatar src={null} name={session.user.name ?? "Usuario"} size="md" />
           </header>
-
           {/* Contenido de la ruta */}
           <div className="grow p-10 overflow-y-auto">{children}</div>
         </main>

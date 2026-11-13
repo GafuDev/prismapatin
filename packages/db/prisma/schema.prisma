@@ -33,6 +33,14 @@ model Tenant {
   secondaryColor String     @default("#A78BFA")
   accentColor    String     @default("#FBBF24")
   logoUrl        String?
+  description    String?
+  city           String?
+  country        String?    // ISO 3166-1 alpha-2
+  website        String?
+  instagramUrl   String?
+  phone          String?
+  contactEmail   String?    // email de contacto público del club
+  foundedYear    Int?
   createdAt      DateTime   @default(now())
   updatedAt DateTime   @updatedAt
   members   Member[]
@@ -50,6 +58,7 @@ model Tenant {
   moderationLogs   ModerationLog[]
   apiKeys          ApiKey[]
   webhookEvents    WebhookEvent[]
+  externalLinks    ExternalLink[]
 }
 
 model User {
@@ -94,6 +103,11 @@ model Member {
   lastName        String
   birthDate       DateTime?
   avatarUrl       String?         // Ruta pública local. Null = usar iniciales.
+  email           String?         // email de contacto
+  phone           String?         // E.164: +56912345678
+  displayName     String?         // apodo
+  bio             String?         // máx 280
+  level           Int             @default(1) // nivel técnico 1-10
   guardianEmail   String?
   guardianConsent Boolean         @default(false)
   consentToken    String?         @unique
@@ -381,5 +395,20 @@ model WebhookEvent {
   tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
 
   @@unique([tenantId, eventId])
+  @@index([tenantId])
+}
+
+model ExternalLink {
+  id          String   @id @default(cuid())
+  tenantId    String
+  name        String
+  url         String
+  description String?
+  category    String   // "PF" | "PATIN" | "OTRO"
+  icon        String?
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
   @@index([tenantId])
 }

@@ -1,7 +1,7 @@
 /**
  * /app/(dashboard)/profile/page.tsx
  *
- * Pantalla de perfil de la patinadora — la más importante del dashboard.
+ * Pantalla de perfil de la patinadora / coach / owner.
  */
 import * as React from "react";
 import { Suspense } from "react";
@@ -17,6 +17,8 @@ import ProfileStreakCard from "../../../components/profile/ProfileStreakCard";
 import ProfileBadges, { BadgesSkeleton } from "../../../components/profile/ProfileBadges";
 import ProgressTimeline, { TimelineSkeleton } from "./ProgressTimeline";
 import AvatarUploader from "../../../components/profile/AvatarUploader";
+import CoachProfileView from "./CoachProfileView";
+import ChangePasswordForm from "./ChangePasswordForm";
 
 export const dynamic = "force-dynamic";
 
@@ -24,6 +26,11 @@ export default async function ProfilePage() {
   const session = await getServerSession(authOptions);
   if (!session?.user?.tenantId) {
     redirect("/auth/login?callbackUrl=/dashboard/profile");
+  }
+
+  // Si es OWNER, redirigir al perfil institucional del club
+  if (session.user.role === "OWNER") {
+    redirect("/dashboard/settings/profile");
   }
 
   const result = await getMemberProfile();
@@ -44,11 +51,16 @@ export default async function ProfilePage() {
         </div>
         <h2 className="text-2xl font-black text-slate-800">Sin perfil vinculado</h2>
         <p className="text-slate-400 max-w-sm text-sm leading-relaxed">
-          Aún no tienes un perfil de patinadora asociado a tu cuenta. Contacta a tu coach para
-          comenzar a trackear tu progreso.
+          Aún no tienes un perfil asociado a tu cuenta. Contacta a la administración para
+          configurar tu cuenta.
         </p>
       </div>
     );
+  }
+
+  // Vista adaptada para Entrenador / Coach
+  if (session.user.role === "COACH") {
+    return <CoachProfileView member={data.member} />;
   }
 
   const { member, totalScore, activeTitle, currentStreak } = data;
@@ -109,6 +121,9 @@ export default async function ProfilePage() {
           </Suspense>
         </div>
       </div>
+
+      {/* ── SEGURIDAD DE LA CUENTA ──────────────────────────────────────── */}
+      <ChangePasswordForm />
     </div>
   );
 }

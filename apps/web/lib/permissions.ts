@@ -23,7 +23,9 @@ export type Permission =
   | "manageSettings"
   | "moderateFeed"
   | "viewRanking"
-  | "reactFeed";
+  | "reactFeed"
+  | "viewLinks"
+  | "manageLinks";
 
 // Matriz exhaustiva de permisos por rol del sistema
 export const PERMISSIONS: Record<Role, readonly Permission[]> = {
@@ -43,6 +45,8 @@ export const PERMISSIONS: Record<Role, readonly Permission[]> = {
     "moderateFeed",
     "viewRanking",
     "reactFeed",
+    "viewLinks",
+    "manageLinks",
   ],
   ADMIN: [
     "viewDashboardSummary",
@@ -60,6 +64,8 @@ export const PERMISSIONS: Record<Role, readonly Permission[]> = {
     "moderateFeed",
     "viewRanking",
     "reactFeed",
+    "viewLinks",
+    "manageLinks",
   ],
   COACH: [
     "viewDashboardSummary",
@@ -73,6 +79,8 @@ export const PERMISSIONS: Record<Role, readonly Permission[]> = {
     "moderateFeed",
     "viewRanking",
     "reactFeed",
+    "viewLinks",
+    "manageLinks",
   ],
   MEMBER: [
     "viewProfile",
@@ -80,6 +88,7 @@ export const PERMISSIONS: Record<Role, readonly Permission[]> = {
     "viewSeasons",
     "viewRanking",
     "reactFeed",
+    "viewLinks",
   ],
 } as const;
 
@@ -97,6 +106,7 @@ export const NAV_ITEMS: readonly NavItemConfig[] = [
   { name: "Ranking", href: "/dashboard/ranking", permission: "viewRanking" },
   { name: "Feed", href: "/dashboard/feed", permission: "reactFeed" },
   { name: "Temporadas", href: "/dashboard/seasons", permission: "viewSeasons" },
+  { name: "Entrenamientos", href: "/dashboard/links", permission: "viewLinks" },
   { name: "Blog", href: "/dashboard/blog", permission: "manageBlog" },
   { name: "Configuración", href: "/dashboard/settings", permission: "manageSettings" },
 ] as const;

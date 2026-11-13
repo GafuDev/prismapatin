@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { useState } from "react";
+import Link from "next/link";
 import MotionWrapper from "../ui/MotionWrapper";
 import MemberForm from "./MemberForm";
 import MemberDetail from "./MemberDetail";
@@ -147,13 +148,13 @@ export default function MembersList({ initialMembers, canDelete = true }: Member
                             memberId={member.id}
                             memberName={`${member.firstName} ${member.lastName}`}
                           />
-                          <button
-                            onClick={() => setSelectedMember(member)}
+                          <Link
+                            href={`/dashboard/members/${member.id}`}
                             className="p-2 rounded-lg bg-slate-50 text-main-gray hover:text-primary transition-colors cursor-pointer"
                             title="Ver Ficha"
                           >
                             <ExternalLink className="w-4 h-4" />
-                          </button>
+                          </Link>
                           {canDelete && (
                             <button
                               onClick={() => handleDelete(member.id)}
