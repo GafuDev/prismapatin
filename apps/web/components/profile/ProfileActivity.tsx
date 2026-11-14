@@ -81,7 +81,7 @@ export default async function ProfileActivity({ memberId, tenantId }: Props) {
               </span>
               <div>
                 <p className="text-sm font-bold text-slate-700">{event.reason}</p>
-                <p className="text-[10px] text-slate-400 font-medium">
+                <p className="text-[10px] text-slate-400 font-medium" suppressHydrationWarning>
                   {new Date(event.createdAt).toLocaleDateString("es-CL", {
                     day: "numeric",
                     month: "short",

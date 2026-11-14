@@ -51,7 +51,7 @@ export default function SeasonsClient({ result }: Props) {
                       {season.name}
                     </h3>
                     <p className="text-sm text-main-gray">{season.description}</p>
-                    <p className="mt-2 flex items-center gap-2 text-xs font-bold text-main-gray">
+                    <p className="mt-2 flex items-center gap-2 text-xs font-bold text-main-gray" suppressHydrationWarning>
                       <CalendarDays className="w-4 h-4 text-secondary" />
                       {new Date(season.startsAt).toLocaleDateString("es-CL")} -{" "}
                       {new Date(season.endsAt).toLocaleDateString("es-CL")}

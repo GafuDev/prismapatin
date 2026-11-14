@@ -5,8 +5,6 @@ import { authOptions } from "@repo/auth";
 import { prisma } from "@repo/db";
 import "./globals.css";
 
-import Header from "../components/layout/Header";
-import Footer from "../components/layout/Footer";
 import SessionProvider from "../components/providers/SessionProvider";
 
 export const metadata: Metadata = {
@@ -67,11 +65,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         <style dangerouslySetInnerHTML={{ __html: brandVars }} />
       </head>
       <body className="bg-[#F8FAFC] text-[#0F172A]">
-        <SessionProvider>
-          <Header />
-          <main className="pt-32 min-h-screen">{children}</main>
-          <Footer />
-        </SessionProvider>
+        <SessionProvider>{children}</SessionProvider>
       </body>
     </html>
   );

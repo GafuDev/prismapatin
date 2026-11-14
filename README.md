@@ -1370,4 +1370,26 @@ npm run test -w @repo/web -- __tests__/plans.test.ts
 - D.3 UI ✓
 - Total: 18 tests nuevos en V2.8D.
 
+---
+
+## SPRINT v2.0 — V2.8E.1: Fix hydration + layout separation — 14-11-2026
+
+### Fix hydration #418
+- `CurrentDate.tsx` Client Component con `useEffect` para evitar mismatch UTC vs local.
+- `suppressHydrationWarning` en todas las fechas renderizadas.
+
+### Layout separation
+- `app/layout.tsx` sin Navbar/Footer públicos.
+- `app/(public)/layout.tsx` nuevo (landing con Navbar + Footer completos).
+- `app/dashboard/layout.tsx` solo Sidebar + BottomNav.
+- Fix: "Tu progreso nos mueve" landing vuelve a rosa Prisma hardcoded.
+- Fix: doble hamburguesa mobile eliminada.
+
+### Super admin mobile
+- Nav horizontal colapsable con menú apilado en mobile.
+
+### Tests
+- `apps/web/__tests__/layout-and-hydration.test.ts` (4 casos) → 189 passing total.
+
+
 

@@ -203,7 +203,7 @@ export default function MembersList({ initialMembers, canDelete = true }: Member
                             : "-"}
                         </span>
                       </td>
-                      <td className="px-6 py-4 text-xs text-slate-400 font-medium">
+                      <td className="px-6 py-4 text-xs text-slate-400 font-medium" suppressHydrationWarning>
                         {new Date(member.createdAt).toLocaleDateString()}
                       </td>
                       <td className="px-6 py-4 text-right">

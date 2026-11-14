@@ -25,9 +25,9 @@ export default function MemberDetail({ member, onClose }: MemberDetailProps) {
   const activeTitle = member.titles?.find((t) => t.isActive)?.title.name;
 
   return (
-    <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-main-black/20 backdrop-blur-sm animate-in fade-in duration-300">
+    <div className="fixed inset-0 z-60 flex items-center justify-center p-4 bg-main-black/20 backdrop-blur-sm animate-in fade-in duration-300">
       <div className="w-full max-w-2xl bg-white rounded-[3.5rem] shadow-2xl border border-pink-50 overflow-hidden animate-in zoom-in-95 duration-500">
-        <div className="relative h-48 bg-gradient-to-br from-primary via-primary to-secondary">
+        <div className="relative h-48 bg-linear-to-br from-primary via-primary to-secondary">
           <button
             aria-label="Cerrar modal"
             onClick={onClose}
@@ -106,7 +106,7 @@ export default function MemberDetail({ member, onClose }: MemberDetailProps) {
                     <p className="text-[10px] font-black text-main-gray uppercase tracking-widest leading-none">
                       Nacimiento
                     </p>
-                    <p className="font-bold">
+                    <p className="font-bold" suppressHydrationWarning>
                       {member.birthDate
                         ? new Date(member.birthDate).toLocaleDateString()
                         : "No registrada"}
@@ -128,7 +128,7 @@ export default function MemberDetail({ member, onClose }: MemberDetailProps) {
                   <p className="text-[10px] font-black text-main-gray uppercase tracking-widest leading-none">
                     Email
                   </p>
-                  <p className="font-bold truncate max-w-[180px]">
+                  <p className="font-bold truncate max-w-45">
                     {member.user?.email || "Sin email"}
                   </p>
                 </div>
@@ -144,7 +144,7 @@ export default function MemberDetail({ member, onClose }: MemberDetailProps) {
             <div className="space-y-4">
               <div className="flex justify-between items-center pb-4 border-b border-slate-200">
                 <span className="text-xs font-bold text-main-gray">Fecha Registro</span>
-                <span className="text-xs font-black text-main-black">
+                <span className="text-xs font-black text-main-black" suppressHydrationWarning>
                   {new Date(member.createdAt).toLocaleDateString()}
                 </span>
               </div>

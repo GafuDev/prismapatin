@@ -1,66 +1,108 @@
-import * as React from "react";
-import Link from "next/link";
-import { getServerSession } from "next-auth";
-import { redirect } from "next/navigation";
-import { authOptions } from "@repo/auth";
-import { Shield, Building2, BarChart3, PlusCircle, ArrowLeft } from "lucide-react";
+"use client";
 
-export default async function SuperAdminLayout({
-  children
+import * as React from "react";
+import { useState } from "react";
+import type { ReactNode } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { Menu, X } from "lucide-react";
+
+interface NavLinkItem {
+  href: string;
+  label: string;
+}
+
+const NAV_LINKS: NavLinkItem[] = [
+  { href: "/super-admin", label: "Clubes" },
+  { href: "/super-admin/metrics", label: "Métricas" },
+  { href: "/super-admin/tenants/new", label: "Nuevo Club" },
+  { href: "/dashboard", label: "→ App" },
+];
+
+function SuperAdminBrand() {
+  return (
+    <Link href="/super-admin" className="flex items-center gap-2 md:gap-3">
+      <div className="w-9 h-9 md:w-10 md:h-10 rounded-2xl bg-gradient-to-br from-[#C084A0] to-[#7C3AED] flex items-center justify-center text-white font-black text-xs md:text-sm">
+        SA
+      </div>
+      <div>
+        <p className="text-[10px] md:text-xs font-bold uppercase tracking-wider text-[#7C3AED]">Super Admin</p>
+        <p className="text-sm md:text-base font-black">Prisma Patín</p>
+      </div>
+    </Link>
+  );
+}
+
+function DesktopNav({ pathname }: { pathname: string }) {
+  return (
+    <nav className="hidden md:flex items-center gap-1">
+      {NAV_LINKS.map((l) => (
+        <Link
+          key={l.href}
+          href={l.href}
+          className={`px-3 py-1.5 rounded-xl text-xs font-bold transition ${
+            pathname === l.href
+              ? "bg-[#7C3AED] text-white"
+              : "text-[#1F2937] hover:bg-white"
+          }`}
+        >
+          {l.label}
+        </Link>
+      ))}
+    </nav>
+  );
+}
+
+function MobileNav({
+  pathname,
+  onClose,
 }: {
-  children: React.ReactNode;
+  pathname: string;
+  onClose: () => void;
 }) {
-  const session = await getServerSession(authOptions);
-  if (!session?.user?.isSuperAdmin) {
-    redirect("/dashboard");
-  }
+  return (
+    <nav className="md:hidden px-4 py-3 space-y-1 border-t border-[#E5E0D8] bg-white">
+      {NAV_LINKS.map((l) => (
+        <Link
+          key={l.href}
+          href={l.href}
+          onClick={onClose}
+          className={`block px-3 py-2 rounded-xl text-sm font-bold transition ${
+            pathname === l.href
+              ? "bg-[#7C3AED] text-white"
+              : "text-[#1F2937] hover:bg-[#FAF7F2]"
+          }`}
+        >
+          {l.label}
+        </Link>
+      ))}
+    </nav>
+  );
+}
+
+export default function SuperAdminLayout({ children }: { children: ReactNode }) {
+  const [open, setOpen] = useState(false);
+  const pathname = usePathname();
 
   return (
-    <div className="min-h-screen bg-[#FAF7F2] text-[#1F2937] flex flex-col font-sans">
-      <header className="border-b border-[#E5E0D8] bg-white/80 backdrop-blur-md px-6 py-4 flex items-center justify-between sticky top-0 z-20 shadow-xs">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-2xl bg-purple-100 text-[#7C3AED] border border-purple-200 flex items-center justify-center font-black">
-            <Shield className="w-5 h-5" />
-          </div>
-          <div>
-            <h1 className="text-base font-black tracking-tight text-[#1F2937]">Super Admin</h1>
-            <p className="text-xs text-[#6B7280]">Plataforma Prisma Patín</p>
-          </div>
+    <div className="min-h-screen bg-[#FAF7F2] text-[#1F2937]">
+      <header className="border-b border-[#E5E0D8] bg-white/90 backdrop-blur-md sticky top-0 z-40">
+        <div className="max-w-7xl mx-auto px-4 md:px-6 py-3 flex items-center justify-between">
+          <SuperAdminBrand />
+          <DesktopNav pathname={pathname} />
+          <button
+            onClick={() => setOpen(!open)}
+            className="md:hidden p-2 rounded-xl bg-white border border-[#E5E0D8]"
+            aria-label="Abrir menú"
+          >
+            {open ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+          </button>
         </div>
 
-        <nav className="flex items-center gap-2">
-          <Link
-            href="/super-admin"
-            className="px-3.5 py-2 rounded-xl text-xs font-bold text-[#4B5563] hover:text-[#1F2937] hover:bg-[#F3EFEA] transition flex items-center gap-2"
-          >
-            <Building2 className="w-4 h-4 text-[#7C3AED]" />
-            Clubes
-          </Link>
-          <Link
-            href="/super-admin/metrics"
-            className="px-3.5 py-2 rounded-xl text-xs font-bold text-[#4B5563] hover:text-[#1F2937] hover:bg-[#F3EFEA] transition flex items-center gap-2"
-          >
-            <BarChart3 className="w-4 h-4 text-[#C084A0]" />
-            Métricas
-          </Link>
-          <Link
-            href="/super-admin/tenants/new"
-            className="px-3.5 py-2 rounded-xl text-xs font-bold bg-[#7C3AED] hover:bg-[#6D28D9] text-white transition flex items-center gap-2 shadow-xs"
-          >
-            <PlusCircle className="w-4 h-4" />
-            Nuevo Club
-          </Link>
-          <Link
-            href="/dashboard"
-            className="ml-4 px-3 py-2 rounded-xl text-xs font-bold text-[#6B7280] hover:text-[#1F2937] border border-[#E5E0D8] hover:bg-[#F3EFEA] transition flex items-center gap-1.5"
-          >
-            <ArrowLeft className="w-3.5 h-3.5" />
-            → App
-          </Link>
-        </nav>
+        {open && <MobileNav pathname={pathname} onClose={() => setOpen(false)} />}
       </header>
 
-      <main className="p-8 max-w-6xl w-full mx-auto grow">{children}</main>
+      <main className="max-w-7xl mx-auto p-4 md:p-8">{children}</main>
     </div>
   );
 }
