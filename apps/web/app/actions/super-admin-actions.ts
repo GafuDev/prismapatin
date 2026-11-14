@@ -13,12 +13,23 @@ import { revalidatePath } from "next/cache";
 import { withActionLogging } from "../../lib/action-logger";
 import { logger } from "@repo/logger";
 
-const brandingSchema = z.object({
+export const updateTenantBrandingSchema = z.object({
+  name: z.string().min(2).max(100).optional(),
   primaryColor: z.string().regex(/^#[0-9A-Fa-f]{6}$/, "Formato hex inválido (#RRGGBB)"),
   secondaryColor: z.string().regex(/^#[0-9A-Fa-f]{6}$/, "Formato hex inválido (#RRGGBB)"),
   accentColor: z.string().regex(/^#[0-9A-Fa-f]{6}$/, "Formato hex inválido (#RRGGBB)"),
   logoUrl: z.string().url("URL de logo inválida").optional().or(z.literal("")),
+  description: z.string().max(500).optional().or(z.literal("")),
+  city: z.string().max(100).optional().or(z.literal("")),
+  country: z.string().length(2).optional().or(z.literal("")),
+  website: z.string().url().optional().or(z.literal("")),
+  instagramUrl: z.string().url().optional().or(z.literal("")),
+  phone: z.string().regex(/^\+?[1-9]\d{6,14}$/).optional().or(z.literal("")),
+  contactEmail: z.string().email().optional().or(z.literal("")),
+  foundedYear: z.number().int().min(1900).max(new Date().getFullYear()).optional().nullable(),
 });
+
+export type TenantBrandingInput = z.infer<typeof updateTenantBrandingSchema>;
 
 const newTenantSchema = z.object({
   name: z.string().min(2).max(100),
@@ -39,33 +50,47 @@ async function verifySuperAdmin(): Promise<boolean> {
   return Boolean(session?.user?.isSuperAdmin);
 }
 
+function buildBrandingUpdateData(data: TenantBrandingInput): Prisma.TenantUpdateInput {
+  return {
+    ...(data.name ? { name: data.name } : {}),
+    primaryColor: data.primaryColor,
+    secondaryColor: data.secondaryColor,
+    accentColor: data.accentColor,
+    logoUrl: data.logoUrl || null,
+    description: data.description || null,
+    city: data.city || null,
+    country: data.country || null,
+    website: data.website || null,
+    instagramUrl: data.instagramUrl || null,
+    phone: data.phone || null,
+    contactEmail: data.contactEmail || null,
+    foundedYear: data.foundedYear ?? null,
+  };
+}
+
 // Actualiza los colores institucionales y logo de un tenant
 export const updateTenantBranding = withActionLogging(
   "updateTenantBranding",
   async (
-    tenantId: string,
-    data: { primaryColor: string; secondaryColor: string; accentColor: string; logoUrl?: string }
+    arg1: string | (TenantBrandingInput & { tenantId: string }),
+    arg2?: TenantBrandingInput
   ) => {
-    if (!(await verifySuperAdmin())) {
-      return { success: false, error: "FORBIDDEN" };
-    }
+    if (!(await verifySuperAdmin())) return { success: false, error: "FORBIDDEN" };
 
-    const parsed = brandingSchema.safeParse(data);
-    if (!parsed.success) {
-      return { success: false, error: "BAD_REQUEST", details: parsed.error.issues };
+    const tenantId = typeof arg1 === "string" ? arg1 : arg1.tenantId;
+    const rawData = typeof arg1 === "string" ? (arg2 ?? {}) : arg1;
+    const parsed = updateTenantBrandingSchema.safeParse(rawData);
+    if (!parsed.success || !tenantId) {
+      return { success: false, error: "BAD_REQUEST", details: parsed.error?.issues };
     }
 
     await prisma.tenant.update({
       where: { id: tenantId },
-      data: {
-        primaryColor: parsed.data.primaryColor,
-        secondaryColor: parsed.data.secondaryColor,
-        accentColor: parsed.data.accentColor,
-        logoUrl: parsed.data.logoUrl || null,
-      },
+      data: buildBrandingUpdateData(parsed.data),
     });
 
     revalidatePath("/super-admin");
+    revalidatePath(`/super-admin/tenants/${tenantId}`);
     revalidatePath("/dashboard");
     return { success: true };
   }

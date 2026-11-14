@@ -1412,6 +1412,30 @@ npm run test -w @repo/web -- __tests__/plans.test.ts
 ### Tests
 - `dashboard-counters.test.ts` (2) + `dashboard-footer.test.ts` (1) → 192 passing.
 
+---
+
+## SPRINT v2.0 — V2.8E.3: Settings tabs + sidebar + super admin form — 14-11-2026
+
+### Settings tabs
+- `/dashboard/settings/profile` — Club + Plan
+- `/dashboard/settings/security` — Password + 2FA placeholder + Sesiones activas
+- `/dashboard/settings/subscription` — PlanUsageCard + tabla comparativa + mailto upgrade
+- `settings/page.tsx` redirige a `/profile`.
+- `ChangePasswordForm` movido a `components/settings/`.
+
+### Sidebar
+- "Mi Perfil" oculto para OWNER.
+- Logout movido arriba (fijo, visible sin scroll).
+
+### Super Admin form completo
+- Nueva sección "Datos del Club": description, city, country, website, instagram, phone, contactEmail, foundedYear.
+- `updateTenantBranding` ampliado con 8 campos nuevos.
+- Plan selector ya existía (V2.8D.3).
+
+### Tests
+- `settings-tabs.test.ts` (3) + `super-admin-form.test.ts` (2) → 197 passing.
+
+
 
 
 

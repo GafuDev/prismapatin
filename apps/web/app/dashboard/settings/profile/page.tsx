@@ -30,16 +30,7 @@ export default async function ClubSettingsProfilePage() {
   const stats = await getPlanUsage(session.user.tenantId);
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6">
-      <div className="space-y-1">
-        <h1 className="text-3xl font-black text-slate-900 tracking-tight">
-          Perfil del Club
-        </h1>
-        <p className="text-slate-500 font-medium text-sm">
-          Información pública, canales de contacto e identidad institucional.
-        </p>
-      </div>
-
+    <div className="space-y-6">
       <PlanUsageCard stats={stats} />
       <ClubProfileForm tenant={tenant} />
     </div>
