@@ -46,8 +46,8 @@ export default async function ProfilePage() {
   if (!data) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[60vh] text-center space-y-4 px-8">
-        <div className="w-24 h-24 rounded-full bg-pink-50 flex items-center justify-center">
-          <UserCircle2 className="w-12 h-12 text-[#F472B6]/60" />
+        <div className="w-24 h-24 rounded-full bg-brand-primary/10 flex items-center justify-center">
+          <UserCircle2 className="w-12 h-12 text-brand-primary/60" />
         </div>
         <h2 className="text-2xl font-black text-slate-800">Sin perfil vinculado</h2>
         <p className="text-slate-400 max-w-sm text-sm leading-relaxed">
@@ -69,7 +69,7 @@ export default async function ProfilePage() {
   return (
     <div className="space-y-6 max-w-4xl mx-auto">
       {/* ── HEADER DEL PERFIL ─────────────────────────────────────────── */}
-      <div className="bg-white rounded-[2.5rem] border border-pink-50 shadow-sm p-8">
+      <div className="bg-white rounded-3xl border border-slate-100 shadow-xs p-6 md:p-8">
         <div className="flex flex-col sm:flex-row items-center sm:items-start gap-6">
           <AvatarUploader
             currentAvatarUrl={member.avatarUrl}
@@ -77,20 +77,27 @@ export default async function ProfilePage() {
             memberId={member.id}
           />
 
-          {/* Nombre y título */}
+          {/* Nombre, apodo y rol */}
           <div className="flex-1 space-y-1.5 text-center sm:text-left">
-            <h1 className="text-3xl font-black text-slate-900 tracking-tight">
+            <h1 className="text-2xl md:text-3xl font-black text-slate-900 tracking-tight">
               {fullName}
             </h1>
 
-            <div className="flex flex-wrap gap-2 items-center justify-center sm:justify-start">
+            {member.displayName && (
+              <p className="text-sm text-slate-500 italic">"{member.displayName}"</p>
+            )}
+
+            <div className="flex flex-wrap gap-2 items-center justify-center sm:justify-start pt-1">
               {activeTitle && (
-                <span className="px-3 py-1 rounded-full bg-amber-400 text-white text-[10px] font-black uppercase tracking-widest shadow-sm">
+                <span className="px-3 py-1 rounded-full bg-amber-400 text-white text-[10px] font-black uppercase tracking-widest shadow-xs">
                   {activeTitle}
                 </span>
               )}
-              <span className="px-3 py-1 rounded-full bg-pink-50 text-brand-primary text-[10px] font-black uppercase tracking-widest border border-pink-100">
-                Patinadora
+              <span
+                className="px-3 py-1 rounded-full bg-slate-50 text-[10px] font-black uppercase tracking-widest border border-slate-100"
+                style={{ color: "var(--brand-primary)" }}
+              >
+                Deportista
               </span>
             </div>
 

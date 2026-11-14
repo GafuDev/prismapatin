@@ -47,7 +47,7 @@ export default function MemberDetail({ member, onClose }: MemberDetailProps) {
               </h2>
               <div className="flex gap-2">
                 <span className="px-3 py-1 rounded-full bg-white/20 backdrop-blur-md text-white text-[10px] font-black uppercase tracking-widest border border-white/30">
-                  Patinadora Base
+                  Deportista Base
                 </span>
                 {activeTitle && (
                   <span className="px-3 py-1 rounded-full bg-amber-400 text-white text-[10px] font-black uppercase tracking-widest border border-amber-300 shadow-sm">

@@ -26,11 +26,11 @@ export default async function FeedPage() {
       <header className="space-y-1">
         <h1 className="text-3xl font-black text-main-black tracking-tight">Muro de Logros</h1>
         <p className="text-sm font-medium text-main-gray">
-          Celebremos los hitos, insignias y progreso de todas las patinadoras del club.
+          Celebremos los hitos, insignias y progreso de todas las deportistas del club.
         </p>
       </header>
       {posts.length === 0 ? (
-        <div className="p-12 text-center bg-white rounded-3xl border border-pink-50 shadow-sm space-y-3">
+        <div className="p-12 text-center bg-white rounded-3xl border border-slate-100 shadow-sm space-y-3">
           <span className="text-4xl">🌟</span>
           <h2 className="text-base font-bold text-main-black">¡Aún no hay publicaciones!</h2>
           <p className="text-xs text-main-gray max-w-sm mx-auto">

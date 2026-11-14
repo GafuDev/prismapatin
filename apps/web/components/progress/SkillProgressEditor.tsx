@@ -21,7 +21,8 @@
  */
 "use client";
 
-import React, { useState, useTransition } from "react";
+import * as React from "react";
+import { useState, useTransition } from "react";
 import { updateSkillProgress } from "../../app/actions/progress-actions";
 
 const QUICK_SCORES = [
@@ -77,7 +78,7 @@ export default function SkillProgressEditor({ memberId, skillId, skillName, curr
         <div className="flex justify-between items-center mb-1.5">
           <span className="text-sm font-bold text-slate-700">{skillName}</span>
           <div className="flex items-center gap-2">
-            <span className="text-sm font-black text-[#F472B6]">{currentScore}%</span>
+            <span className="text-sm font-black text-brand-primary">{currentScore}%</span>
             {/* Lápiz de edición, solo visible en hover */}
             <span className="opacity-0 group-hover:opacity-100 transition-opacity text-[10px] text-slate-400 font-bold">
               ✏️ editar
@@ -89,15 +90,15 @@ export default function SkillProgressEditor({ memberId, skillId, skillName, curr
           <div
             className={`h-full rounded-full transition-all duration-700 ${
               currentScore === 100
-                ? "bg-gradient-to-r from-[#F472B6] to-[#A78BFA]" // completa: gradiente completo
-                : "bg-gradient-to-r from-[#F472B6] to-pink-300" // en progreso: rosa suave
+                ? "bg-gradient-to-r from-brand-primary to-brand-secondary"
+                : "bg-gradient-to-r from-brand-primary to-brand-primary/50"
             }`}
             style={{ width: `${currentScore}%` }}
           />
         </div>
         {/* Indicador de completada */}
         {currentScore === 100 && (
-          <p className="text-[9px] font-black text-[#A78BFA] uppercase tracking-widest mt-1">
+          <p className="text-[9px] font-black text-brand-secondary uppercase tracking-widest mt-1">
             ✓ Completada
           </p>
         )}
@@ -107,10 +108,10 @@ export default function SkillProgressEditor({ memberId, skillId, skillName, curr
 
   // Panel de edición expandido
   return (
-    <div className="bg-[#FDF2F8] rounded-2xl p-4 space-y-4 border border-pink-100">
+    <div className="bg-brand-primary/5 rounded-2xl p-4 space-y-4 border border-brand-primary/20">
       <div className="flex justify-between items-center">
         <p className="text-sm font-black text-slate-800">{skillName}</p>
-        <span className="text-2xl font-black text-[#F472B6]">{score}%</span>
+        <span className="text-2xl font-black text-brand-primary">{score}%</span>
       </div>
 
       {/* Slider principal */}
@@ -122,7 +123,7 @@ export default function SkillProgressEditor({ memberId, skillId, skillName, curr
         step={5}
         value={score}
         onChange={(e) => setScore(Number(e.target.value))}
-        className="w-full accent-[#F472B6] cursor-pointer"
+        className="w-full accent-[var(--brand-primary)] cursor-pointer"
       />
 
       {/* Botones de acceso rápido a valores comunes */}
@@ -133,8 +134,8 @@ export default function SkillProgressEditor({ memberId, skillId, skillName, curr
             onClick={() => setScore(value)}
             className={`flex-1 py-1.5 rounded-lg text-xs font-black transition-all ${
               score === value
-                ? "bg-[#F472B6] text-white shadow-sm"
-                : "bg-white text-slate-500 border border-slate-100 hover:border-pink-200"
+                ? "bg-brand-primary text-white shadow-sm"
+                : "bg-white text-slate-500 border border-slate-100 hover:border-brand-primary/20"
             }`}
           >
             {label}
@@ -145,7 +146,7 @@ export default function SkillProgressEditor({ memberId, skillId, skillName, curr
       {/* Acciones: Cancelar + Guardar */}
       {feedback ? (
         // Feedback de guardado — reemplaza los botones brevemente
-        <p className="text-center text-sm font-bold text-[#A78BFA] py-1">{feedback}</p>
+        <p className="text-center text-sm font-bold text-brand-secondary py-1">{feedback}</p>
       ) : (
         <div className="flex gap-2">
           <button
@@ -153,14 +154,14 @@ export default function SkillProgressEditor({ memberId, skillId, skillName, curr
               setEditing(false);
               setScore(currentScore);
             }}
-            className="flex-1 py-2 rounded-xl border border-slate-200 text-slate-500 text-xs font-bold hover:bg-slate-50 transition-all"
+            className="flex-1 py-2 rounded-xl border border-slate-200 text-slate-500 text-xs font-bold hover:bg-slate-50 transition-all min-h-[44px]"
           >
             Cancelar
           </button>
           <button
             onClick={handleSave}
             disabled={isPending || score === currentScore}
-            className="flex-1 py-2 rounded-xl bg-[#F472B6] text-white text-xs font-black shadow-sm hover:bg-pink-500 disabled:opacity-40 disabled:cursor-not-allowed transition-all"
+            className="flex-1 py-2 rounded-xl bg-brand-primary text-white text-xs font-black shadow-sm hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed transition-all min-h-[44px]"
           >
             {isPending ? "Guardando..." : "Guardar"}
           </button>

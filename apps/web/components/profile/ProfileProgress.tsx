@@ -9,7 +9,7 @@
  */
 "use client";
 
-import React from "react";
+import * as React from "react";
 
 // Tipo de un registro de progreso tal como llega desde la BD
 interface ProgressItem {
@@ -28,7 +28,7 @@ interface Props {
 export default function ProfileProgress({ items }: Props) {
   if (items.length === 0) {
     return (
-      <div className="bg-white rounded-[2rem] border border-pink-50 p-8 text-center space-y-2">
+      <div className="bg-white rounded-[2rem] border border-slate-100 p-8 text-center space-y-2">
         <p className="text-3xl">⛸️</p>
         <p className="text-sm font-bold text-slate-400">Aún sin habilidades registradas.</p>
         <p className="text-xs text-slate-300">Tu coach comenzará a trackear tu progreso pronto.</p>
@@ -37,8 +37,8 @@ export default function ProfileProgress({ items }: Props) {
   }
 
   return (
-    <div className="bg-white rounded-[2rem] border border-pink-50 shadow-sm overflow-hidden">
-      <div className="px-8 py-5 border-b border-pink-50">
+    <div className="bg-white rounded-[2rem] border border-slate-100 shadow-sm overflow-hidden">
+      <div className="px-8 py-5 border-b border-slate-100">
         <h3 className="text-sm font-black text-slate-800 uppercase tracking-wider">
           Habilidades Técnicas
         </h3>
@@ -50,19 +50,19 @@ export default function ProfileProgress({ items }: Props) {
             <div className="flex justify-between items-center">
               <div>
                 {/* Nivel como badge pequeño */}
-                <span className="text-[9px] font-black text-[#A78BFA] uppercase mr-2">
+                <span className="text-[9px] font-black text-brand-secondary uppercase mr-2">
                   N{skill.level}
                 </span>
                 <span className="text-sm font-bold text-slate-700">{skill.name}</span>
               </div>
-              {/* Porcentaje en rosa para que resalte */}
-              <span className="text-sm font-black text-[#F472B6]">{score}%</span>
+              {/* Porcentaje con color de marca para que resalte */}
+              <span className="text-sm font-black text-brand-primary">{score}%</span>
             </div>
 
-            {/* Barra de progreso: fondo gris claro, relleno gradiente rosa→violeta */}
+            {/* Barra de progreso: fondo gris claro, relleno gradiente marca */}
             <div className="h-2 bg-slate-100 rounded-full overflow-hidden">
               <div
-                className="h-full rounded-full bg-gradient-to-r from-[#F472B6] to-[#A78BFA] transition-all duration-700"
+                className="h-full rounded-full bg-gradient-to-r from-brand-primary to-brand-secondary transition-all duration-700"
                 style={{ width: `${score}%` }}
               />
             </div>

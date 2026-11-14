@@ -41,7 +41,7 @@ export default async function SettingsPage() {
                 <input
                   type="text"
                   placeholder="Prisma Patín"
-                  className="w-full px-6 py-3.5 rounded-2xl bg-[#F8FAFC]/50 border border-slate-100 focus:border-[#F472B6] focus:ring-4 focus:ring-pink-100/50 transition-all outline-none text-sm font-medium text-[#0F172A]"
+                  className="w-full px-6 py-3.5 rounded-2xl bg-[#F8FAFC]/50 border border-slate-100 focus:border-brand-primary focus:ring-4 focus:ring-brand-primary/20 transition-all outline-none text-sm font-medium text-[#0F172A]"
                 />
               </div>
               <div className="space-y-2">
@@ -51,7 +51,7 @@ export default async function SettingsPage() {
                 <input
                   type="email"
                   placeholder="contacto@prismapatin.cl"
-                  className="w-full px-6 py-3.5 rounded-2xl bg-[#F8FAFC]/50 border border-slate-100 focus:border-[#F472B6] focus:ring-4 focus:ring-pink-100/50 transition-all outline-none text-sm font-medium text-[#0F172A]"
+                  className="w-full px-6 py-3.5 rounded-2xl bg-[#F8FAFC]/50 border border-slate-100 focus:border-brand-primary focus:ring-4 focus:ring-brand-primary/20 transition-all outline-none text-sm font-medium text-[#0F172A]"
                 />
               </div>
             </div>
@@ -72,13 +72,13 @@ export default async function SettingsPage() {
               ].map((pref) => (
                 <div
                   key={pref.label}
-                  className="flex items-center justify-between p-4 rounded-2xl hover:bg-[#FDF2F8] transition-colors"
+                  className="flex items-center justify-between p-4 rounded-2xl hover:bg-brand-primary/5 transition-colors"
                 >
                   <div>
                     <p className="text-sm font-bold text-[#0F172A]">{pref.label}</p>
                     <p className="text-xs text-[#64748B]">{pref.desc}</p>
                   </div>
-                  <div className="w-12 h-6 bg-gradient-to-r from-[#F472B6] to-[#A78BFA] rounded-full relative shadow-sm shadow-pink-200">
+                  <div className="w-12 h-6 bg-gradient-to-r from-brand-primary to-brand-secondary rounded-full relative shadow-sm">
                     <div className="absolute right-1 top-1 w-4 h-4 bg-white rounded-full shadow-sm" />
                   </div>
                 </div>

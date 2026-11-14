@@ -9,7 +9,7 @@
  */
 "use client";
 
-import React from "react";
+import * as React from "react";
 
 interface Props {
   score: number;
@@ -17,8 +17,8 @@ interface Props {
 
 export default function ProfileScoreCard({ score }: Props) {
   return (
-    // Tarjeta con gradiente rosa → violeta, siguiendo la paleta Prisma
-    <div className="relative overflow-hidden bg-gradient-to-br from-[#F472B6] to-[#A78BFA] rounded-[2rem] p-8 text-white shadow-lg shadow-pink-200/50">
+    // Tarjeta con gradiente de marca
+    <div className="relative overflow-hidden bg-gradient-to-br from-brand-primary to-brand-secondary rounded-[2rem] p-8 text-white shadow-lg">
       {/* Círculo decorativo de fondo para darle profundidad visual */}
       <div className="absolute -right-6 -top-6 w-32 h-32 rounded-full bg-white/10" />
       <div className="absolute -right-2 -bottom-8 w-20 h-20 rounded-full bg-white/10" />

@@ -22,7 +22,7 @@ interface PodiumProps {
 const PODIUM_CONFIG = {
   1: {
     height: "h-48",
-    color: "bg-[#FBBF24] text-amber-950",
+    color: "bg-brand-accent text-amber-950",
     avatarSize: "xl" as const,
     label: "1º",
     crown: true,

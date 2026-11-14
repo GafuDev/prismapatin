@@ -8,7 +8,6 @@ import ProfileLevelCard from "../../../../components/profile/ProfileLevelCard";
 import ProfileStreakCard from "../../../../components/profile/ProfileStreakCard";
 import ProfileScoreCard from "../../../../components/profile/ProfileScoreCard";
 import ProfileProgress from "../../../../components/profile/ProfileProgress";
-//import ProfileBadges from "../../../../components/profile/ProfileBadges";
 import { updateMemberAction } from "../../../actions/member-profile-actions";
 import { toastSuccess, toastError } from "../../../../lib/confirm";
 import type { Role } from "@repo/types";
@@ -33,22 +32,8 @@ interface MemberData {
   pointLogs: Array<{ id: string; points: number; reason: string; createdAt: Date; coach?: { name: string } | null }>;
 }
 
-interface MemberFichaViewProps {
-  member: MemberData;
-  currentUserRole: Role;
-  totalScore: number;
-  currentStreak: number;
-}
-
-interface BadgeItem {
-  id: string;
-  name: string;
-  icon: string;
-  description: string | null;
-}
-
 interface MemberBadgeWithBadge {
-  badge: BadgeItem;
+  badge: { id: string; name: string; icon: string; description: string | null };
 }
 
 function BadgesGrid({ badges }: { badges: MemberBadgeWithBadge[] }) {
@@ -85,7 +70,12 @@ export default function MemberFichaView({
   currentUserRole,
   totalScore,
   currentStreak
-}: MemberFichaViewProps) {
+}: {
+  member: MemberData;
+  currentUserRole: Role;
+  totalScore: number;
+  currentStreak: number;
+}) {
   const [activeTab, setActiveTab] = useState<"perfil" | "gamificacion" | "progreso" | "historial">("perfil");
   const [isPending, setIsPending] = useState(false);
   const [firstName, setFirstName] = useState(member.firstName);
@@ -95,8 +85,7 @@ export default function MemberFichaView({
   const [bio, setBio] = useState(member.bio || "");
   const [level, setLevel] = useState(member.level || 1);
 
-  const isNameReadonly =
-    currentUserRole === "MEMBER" || (currentUserRole === "COACH" && Boolean(member.userId));
+  const isNameReadonly = currentUserRole === "MEMBER" || (currentUserRole === "COACH" && Boolean(member.userId));
   const isLevelReadonly = currentUserRole === "MEMBER";
 
   const handleSaveProfile = async (e: React.FormEvent) => {
@@ -112,7 +101,7 @@ export default function MemberFichaView({
         level: isLevelReadonly ? undefined : Number(level)
       });
       if (!res.success) {
-        await toastError(res.error || "No se pudo actualizar el perfil");
+        await toastError(res.error || "No se pudo actualizar la ficha");
       } else {
         await toastSuccess("Ficha actualizada con éxito");
       }
@@ -133,23 +122,21 @@ export default function MemberFichaView({
   return (
     <div className="space-y-6 max-w-5xl mx-auto">
       {/* Header Ficha */}
-      <div className="bg-white rounded-3xl border border-pink-50 shadow-sm p-6 flex flex-col md:flex-row items-center gap-6">
+      <div className="bg-white rounded-3xl border border-slate-100 shadow-xs p-6 flex flex-col md:flex-row items-center gap-6">
         <AvatarUploader
           currentAvatarUrl={member.avatarUrl}
           memberName={`${member.firstName} ${member.lastName}`}
           memberId={member.id}
         />
-        <div className="space-y-1 text-center md:text-left flex-1">
+        <div className="space-y-1.5 text-center md:text-left flex-1">
           <div className="flex flex-wrap items-center justify-center md:justify-start gap-2">
-            <h1 className="text-2xl font-black text-slate-900">
-              {member.firstName} {member.lastName}
-            </h1>
+            <h1 className="text-2xl font-black text-slate-900">{member.firstName} {member.lastName}</h1>
             {member.displayName && (
-              <span className="text-xs text-brand-primary font-bold bg-pink-50 px-2.5 py-1 rounded-full border border-pink-100">
+              <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-slate-50 border border-slate-200" style={{ color: "var(--brand-primary)" }}>
                 "{member.displayName}"
               </span>
             )}
-            <span className="text-xs font-black text-purple-700 bg-purple-50 px-2.5 py-1 rounded-full border border-purple-100">
+            <span className="text-xs font-black text-slate-700 bg-slate-100 px-2.5 py-1 rounded-full border border-slate-200">
               Nivel {level}
             </span>
           </div>
@@ -159,8 +146,8 @@ export default function MemberFichaView({
         </div>
       </div>
 
-      {/* Tabs Selector */}
-      <div className="flex border-b border-slate-200 gap-2">
+      {/* Tabs Selector Mobile Responsive */}
+      <div className="flex border-b border-slate-200 gap-1 overflow-x-auto pb-1">
         {tabs.map((tab) => {
           const Icon = tab.icon;
           const isActive = activeTab === tab.id;
@@ -168,11 +155,11 @@ export default function MemberFichaView({
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
-              className={`flex items-center gap-2 px-5 py-3 text-sm font-bold border-b-2 transition-all cursor-pointer ${
-                isActive
-                  ? "border-brand-primary text-brand-primary"
-                  : "border-transparent text-slate-500 hover:text-slate-800"
-              }`}
+              className="flex items-center gap-2 px-4 py-3 text-xs md:text-sm font-bold border-b-2 transition-all cursor-pointer whitespace-nowrap min-h-[44px]"
+              style={{
+                borderColor: isActive ? "var(--brand-primary)" : "transparent",
+                color: isActive ? "var(--brand-primary)" : "#64748B"
+              }}
             >
               <Icon className="w-4 h-4" />
               {tab.label}
@@ -183,8 +170,8 @@ export default function MemberFichaView({
 
       {/* Tab 1: Perfil */}
       {activeTab === "perfil" && (
-        <form onSubmit={handleSaveProfile} className="bg-white rounded-3xl border border-pink-50 p-6 shadow-sm space-y-4">
-          <h2 className="text-lg font-bold text-slate-800">Información de la Patinadora</h2>
+        <form onSubmit={handleSaveProfile} className="bg-white rounded-3xl border border-slate-100 p-6 shadow-xs space-y-4">
+          <h2 className="text-base font-bold text-slate-800">Información de la Deportista</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-1">
               <label className="text-xs font-bold text-slate-600">
@@ -194,7 +181,7 @@ export default function MemberFichaView({
                 disabled={isNameReadonly}
                 value={firstName}
                 onChange={(e) => setFirstName(e.target.value)}
-                className="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 disabled:bg-slate-50 disabled:text-slate-500 outline-none"
+                className="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 disabled:bg-slate-50 disabled:text-slate-500 outline-none min-h-[44px]"
               />
             </div>
             <div className="space-y-1">
@@ -205,19 +192,19 @@ export default function MemberFichaView({
                 disabled={isNameReadonly}
                 value={lastName}
                 onChange={(e) => setLastName(e.target.value)}
-                className="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 disabled:bg-slate-50 disabled:text-slate-500 outline-none"
+                className="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 disabled:bg-slate-50 disabled:text-slate-500 outline-none min-h-[44px]"
               />
             </div>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div className="space-y-1">
-              <label className="text-xs font-bold text-slate-600">Apodo Deportivo</label>
+              <label className="text-xs font-bold text-slate-600">Apodo / Cómo le gusta que le llamen</label>
               <input
                 value={displayName}
                 onChange={(e) => setDisplayName(e.target.value)}
                 placeholder="Ej. Sofi"
-                className="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 outline-none focus:border-brand-primary"
+                className="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 outline-none min-h-[44px]"
               />
             </div>
             <div className="space-y-1">
@@ -226,7 +213,7 @@ export default function MemberFichaView({
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
                 placeholder="+56 9 1234 5678"
-                className="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 outline-none focus:border-brand-primary"
+                className="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 outline-none min-h-[44px]"
               />
             </div>
             <div className="space-y-1">
@@ -237,12 +224,10 @@ export default function MemberFichaView({
                 disabled={isLevelReadonly}
                 value={level}
                 onChange={(e) => setLevel(Number(e.target.value))}
-                className="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 disabled:bg-slate-50 outline-none bg-white"
+                className="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 disabled:bg-slate-50 outline-none bg-white min-h-[44px]"
               >
                 {Array.from({ length: 10 }, (_, i) => i + 1).map((lvl) => (
-                  <option key={lvl} value={lvl}>
-                    Nivel {lvl}
-                  </option>
+                  <option key={lvl} value={lvl}>Nivel {lvl}</option>
                 ))}
               </select>
             </div>
@@ -255,7 +240,7 @@ export default function MemberFichaView({
               value={bio}
               onChange={(e) => setBio(e.target.value)}
               placeholder="Notas de entrenamiento, objetivos del año..."
-              className="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 outline-none focus:border-brand-primary"
+              className="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 outline-none"
             />
           </div>
 
@@ -263,7 +248,8 @@ export default function MemberFichaView({
             <button
               type="submit"
               disabled={isPending}
-              className="px-6 py-2.5 rounded-xl bg-brand-primary text-white font-bold text-sm shadow-md hover:opacity-90 disabled:opacity-50 transition-all flex items-center gap-2 cursor-pointer"
+              className="px-6 py-2.5 rounded-xl text-white font-bold text-sm shadow-md hover:opacity-90 disabled:opacity-50 transition-all flex items-center gap-2 cursor-pointer min-h-[44px]"
+              style={{ backgroundColor: "var(--brand-primary)" }}
             >
               <Save className="w-4 h-4" />
               {isPending ? "Guardando..." : "Guardar Cambios"}
@@ -288,16 +274,16 @@ export default function MemberFichaView({
 
       {/* Tab 3: Progreso */}
       {activeTab === "progreso" && (
-        <div className="bg-white rounded-3xl border border-pink-50 p-6 shadow-sm">
-          <h2 className="text-lg font-bold text-slate-800 mb-4">Habilidades Evaluadas</h2>
+        <div className="bg-white rounded-3xl border border-slate-100 p-6 shadow-xs">
+          <h2 className="text-base font-bold text-slate-800 mb-4">Habilidades Evaluadas</h2>
           <ProfileProgress items={member.progress} />
         </div>
       )}
 
       {/* Tab 4: Historial */}
       {activeTab === "historial" && (
-        <div className="bg-white rounded-3xl border border-pink-50 p-6 shadow-sm space-y-4">
-          <h2 className="text-lg font-bold text-slate-800">Últimos Registros de Puntos (PointLog)</h2>
+        <div className="bg-white rounded-3xl border border-slate-100 p-6 shadow-xs space-y-4">
+          <h2 className="text-base font-bold text-slate-800">Últimos Registros de Puntos (PointLog)</h2>
           {member.pointLogs.length === 0 ? (
             <p className="text-sm text-slate-400 italic">No hay registros de puntos aún.</p>
           ) : (
@@ -310,7 +296,7 @@ export default function MemberFichaView({
                       {new Date(log.createdAt).toLocaleDateString()} {log.coach?.name ? `· Otorgado por ${log.coach.name}` : ""}
                     </p>
                   </div>
-                  <span className="px-3 py-1 rounded-full bg-pink-50 text-brand-primary text-xs font-black">
+                  <span className="px-3 py-1 rounded-full bg-slate-50 text-xs font-black" style={{ color: "var(--brand-primary)" }}>
                     +{log.points} XP
                   </span>
                 </div>

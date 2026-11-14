@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import * as React from "react";
 
 interface ProgressItemProps {
   label: string;
@@ -22,11 +22,9 @@ const ProgressItem = ({ label, value }: ProgressItemProps) => (
           h-full
           rounded-full
           bg-gradient-to-r
-          from-[#F472B6]
-          via-[#C084FC]
-          to-[#60A5FA]
+          from-brand-primary
+          to-brand-secondary
           shadow-md
-          shadow-pink-300/40
           transition-all
           duration-1000
           ease-out
@@ -56,19 +54,19 @@ export default function CardProgreso() {
         border-white/40
         bg-gradient-to-br
         from-white/80
-        via-pink-50/70
-        to-purple-50/80
+        via-brand-primary/5
+        to-brand-secondary/5
         backdrop-blur-xl
-        shadow-[0_20px_60px_rgba(244,114,182,0.15)]
+        shadow-xl
         flex
         flex-col
         gap-6
       "
     >
       {/* Glow */}
-      <div className="absolute -top-20 -right-20 w-48 h-48 bg-pink-300/20 rounded-full blur-3xl" />
+      <div className="absolute -top-20 -right-20 w-48 h-48 bg-brand-primary/10 rounded-full blur-3xl" />
 
-      <div className="absolute -bottom-20 -left-20 w-48 h-48 bg-purple-300/20 rounded-full blur-3xl" />
+      <div className="absolute -bottom-20 -left-20 w-48 h-48 bg-brand-secondary/10 rounded-full blur-3xl" />
 
       {/* Header */}
       <div className="relative flex items-center justify-between">
@@ -82,14 +80,13 @@ export default function CardProgreso() {
             h-12
             rounded-2xl
             bg-gradient-to-br
-            from-[#F472B6]
-            to-[#A78BFA]
+            from-brand-primary
+            to-brand-secondary
             flex
             items-center
             justify-center
             text-white
             shadow-lg
-            shadow-pink-300/40
           "
         >
           <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">

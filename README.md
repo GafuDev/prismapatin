@@ -1060,6 +1060,7 @@ npm run test -w @repo/web      # 130 passing / 3 skipped
 ## SPRINT v2.0 — V2.7B: Avatar + Visual Polish — 2026-11-11
 
 ### V2.7B.1 — Avatar circular
+
 - Schema: `Member.avatarUrl` (migración aplicada).
 - Upload API: validación MIME real (sharp), ≤2MB, resize 512x512 WebP.
 - Storage: local `public/uploads/avatars/` (S3 en V2.7C).
@@ -1068,26 +1069,32 @@ npm run test -w @repo/web      # 130 passing / 3 skipped
 - Integrado en 5 puntos: dashboard header, profile, feed cards, ranking, members list.
 
 ### V2.7B.2 — Podium animado
+
 - Top 3 del ranking en podio físico (oro/plata/bronce) con animación de entrada.
 - RankingList renderiza Podium arriba si hay ≥3 members.
 
 ### V2.7B.3 — Confetti
+
 - `celebrateLevelUp()` (3 explosiones), `celebrateBadge()` (1), `celebrateStreak()`.
 - `completeMissionAction` extendido para retornar `{ levelUp, badgesAwarded }`.
 - Disparo automático al completar misión.
 
 ### V2.7B.4 — Fuego de racha
+
 - Animación pulsante de 🔥 con escala según días (0, 1-6, 7-29, 30+).
 - Título dinámico: "Enciende tu fuego" → "Sigue así" → "¡En racha!" → "Imparable".
 
 ### V2.7B.5 — Timeline visual
+
 - `/dashboard/profile` con línea de tiempo animada de los últimos 10 eventos.
 - Reemplaza ProfileActivity en la vista de perfil.
 
 ### Tests
+
 - +9 tests nuevos → 139 total passing.
 
 ### Verificación
+
 ```bash
 npm run typecheck && npm run lint
 npm run test -w @repo/web
@@ -1102,6 +1109,7 @@ docker compose down && docker compose up -d --build
 ## SPRINT v2.0 — V2.8A: Fixes + Theme Multi-Tenant + Super Admin — 2026-11-11
 
 ### Fix 1 — Persistencia de Avatar en Standalone / Docker
+
 - `apps/web/lib/avatar-storage.ts`: Resolución de directorio unificada con soporte de `UPLOADS_DIR` en standalone.
 - `apps/web/env.ts`: Variable opcional `UPLOADS_DIR`.
 - `apps/web/Dockerfile`: `ENV UPLOADS_DIR=/app/apps/web/public/uploads` previo al usuario `nextjs`.
@@ -1109,15 +1117,18 @@ docker compose down && docker compose up -d --build
 - `apps/web/components/ui/Avatar.tsx`: `<img>` nativo para resolver avatares locales sin fallos de resolución en modo standalone.
 
 ### Fix 2 — Fuego animado de Racha
+
 - `apps/web/components/profile/ProfileStreakCard.tsx`: Client component con `"use client"` verificado, `<motion.span>` animado con escala e inclinación en bucle, halo ping en racha ≥7 y drop-shadow rojo en racha ≥30 con `streakTitle(days)`.
 
 ### Feature 1 — Theme Multi-Tenant
+
 - **Prisma Schema**: `Tenant` extendido con `primaryColor`, `secondaryColor`, `accentColor`, `logoUrl`. Migración aplicada.
 - **Inyección dinámica de variables CSS**: `apps/web/app/layout.tsx` inyecta `--brand-primary`, `--brand-secondary`, `--brand-accent` en `:root` según el tenant del usuario conectado.
 - **Tailwind v4 theme**: Clases `@theme` para `bg-brand-primary`, `text-brand-primary`, etc. vinculadas a las variables CSS.
 - **Archivos clave actualizados**: `Sidebar.tsx`, `Avatar.tsx`, `login/page.tsx`, `FeedCard.tsx`, `profile/page.tsx`, `Button.tsx`.
 
 ### Feature 2 — Super Admin Panel
+
 - **NextAuth Extendido**: `isSuperAdmin` tipado y propagado en callbacks `jwt` y `session`.
 - **Server Actions**: `updateTenantBranding` y `createTenantWithOwner` protegidas con `isSuperAdmin`.
 - **Rutas Super Admin**:
@@ -1129,9 +1140,11 @@ docker compose down && docker compose up -d --build
 - **Pruebas**: `apps/web/__tests__/super-admin.test.ts` (4 casos de prueba).
 
 ### Tests
+
 - +4 tests nuevos → 143 total passing / 3 skipped.
 
 ### Comandos de verificación
+
 ```bash
 npm run typecheck
 npm run lint
@@ -1143,6 +1156,7 @@ npm run test -w @repo/web
 ## SPRINT v2.0 — V2.8B: CRUD Coach/Owner + Perfil Extendido + Super Admin Refinado — 2026-11-11
 
 ### Sub-fase 1 — Member Extendido + Ficha con Avatar + Creación de Cuenta
+
 - **Prisma Schema**: `Member` extendido con `email`, `phone`, `displayName`, `bio`, `level` (default 1).
 - **Creación de Cuenta Automática**: `createMember` en `apps/web/app/actions/member-actions.ts` genera contraseñas temporales criptográficamente seguras (`generateTempPassword`), las hashea con bcryptjs y crea el registro de usuario `MEMBER` vinculado.
 - **Formulario Extendido**: `apps/web/components/members/MemberForm.tsx` con soporte para cuenta de acceso, cálculo dinámico de edad y modal SweetAlert2 con botón para copiar credenciales temporales.
@@ -1151,30 +1165,36 @@ npm run test -w @repo/web
 - **RBAC**: Guard estricto donde MEMBER solo visualiza su propia ficha y COACH no puede alterar nombres legales de patinadoras con cuenta activa.
 
 ### Sub-fase 2 — Perfil del Club (OWNER) con Avatar y Nombre Readonly
+
 - **Prisma Schema**: `Tenant` extendido con `description`, `city`, `country`, `website`, `instagramUrl`, `phone`, `contactEmail`, `foundedYear`.
 - **Server Action**: `updateClubProfileAction` con protección exclusiva para `OWNER`; `name` y `slug` son estrictamente inmutables.
 - **Página de Configuración**: `apps/web/app/dashboard/settings/profile/page.tsx` + `ClubProfileForm.tsx`.
 - **Adaptación de Rutas**: Redirección automática de `OWNER` desde `/dashboard/profile` hacia `/dashboard/settings/profile`. Vista adaptada para `COACH` (`CoachProfileView.tsx`).
 
 ### Sub-fase 3 — CRUD Misiones (Coach/Admin/Owner)
+
 - **Server Actions**: `createMissionAction`, `updateMissionAction`, `toggleMissionAction`, `deleteMissionAction` en `apps/web/app/actions/mission-manage-actions.ts`.
 - **Página de Gestión**: `apps/web/app/dashboard/missions/manage/page.tsx` + `MissionManager.tsx` con listado, modales de creación/edición, toggle de estado y borrado seguro con confirmación SweetAlert2.
 
 ### Sub-fase 4 — CRUD Temporadas (Admin/Owner)
+
 - **Server Actions**: `createSeasonAction`, `updateSeasonAction`, `deleteSeasonAction` en `apps/web/app/actions/season-manage-actions.ts`.
 - **Página de Gestión**: `apps/web/app/dashboard/seasons/manage/page.tsx` + `SeasonManager.tsx` con validación de fechas cronológicas y borrado en cascada protegido.
 
 ### Sub-fase 5 — Links Externos + Perfil de Coach
+
 - **Prisma Schema**: Nuevo modelo `ExternalLink` (`id`, `tenantId`, `name`, `url`, `description`, `category` ["PF" | "PATIN" | "OTRO"], `icon`, `isActive`, `createdAt`).
 - **Página y Navegación**: `apps/web/app/dashboard/links/page.tsx` + `LinksManager.tsx`.
 - **Sidebar & Permisos**: Permisos `viewLinks` y `manageLinks` agregados a `permissions.ts` y nuevo ítem de navegación "Entrenamientos" en `Sidebar.tsx`.
 - **Perfil de Coach**: Integración de vista dedicada sin componentes de gamificación de atleta y con datos técnicos del entrenador.
 
 ### Sub-fase 6 — Super Admin Refinado
+
 - **Diseño Refinado**: `apps/web/app/super-admin/layout.tsx` con paleta clara crema (`#FAF7F2`), tarjetas blancas, acento `#7C3AED` / `#C084A0`, bordes `#E5E0D8` y navegación horizontal unificada.
 - **Dashboard de Métricas**: `apps/web/app/super-admin/metrics/page.tsx` con cálculo en tiempo real de retención estimada (proxy DAU/MAU vía PointLog), crecimiento a 30d/90d, métricas de adopción de features (% avatar, % badges, % misiones), actividad de comunidad a 7d y top clubes por engagement.
 
 ### Tests
+
 - **+17 tests nuevos** → **160 tests passing / 3 skipped**.
   - `apps/web/__tests__/member-extended.test.ts` (5 tests)
   - `apps/web/__tests__/club-profile.test.ts` (3 tests)
@@ -1182,3 +1202,8 @@ npm run test -w @repo/web
   - `apps/web/__tests__/season-crud.test.ts` (3 tests)
   - `apps/web/__tests__/external-links.test.ts` (3 tests)
 
+---
+
+### Tests
+
+se agregó seed para super admin en packages\db\scripts\create-super-admin.ts, (esto no está subido a GH.)

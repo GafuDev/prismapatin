@@ -26,7 +26,7 @@ export default async function MissionsPage() {
     }
     return (
       <p className="text-main-gray font-bold">
-        No hay un perfil de patinadora vinculado.
+        No hay un perfil de deportista vinculado.
       </p>
     );
   }

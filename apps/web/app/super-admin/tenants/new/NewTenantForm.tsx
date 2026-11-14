@@ -52,24 +52,31 @@ export default function NewTenantForm() {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6 max-w-xl bg-slate-900 border border-slate-800 p-8 rounded-2xl">
+    <form
+      onSubmit={handleSubmit}
+      className="space-y-6 max-w-xl bg-white border border-[#E5E0D8] p-8 rounded-3xl shadow-sm"
+    >
       <div className="space-y-4">
         <div>
-          <label className="block text-xs font-bold text-slate-300 mb-1.5">Nombre del Club</label>
+          <label className="block text-xs font-bold text-[#4B5563] mb-1.5">
+            Nombre del Club
+          </label>
           <input
             type="text"
             required
             placeholder="Club Deportivo Patín Estrellas"
             value={name}
             onChange={(e) => handleNameChange(e.target.value)}
-            className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-slate-100 text-sm focus:border-pink-500 outline-none"
+            className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#E5E0D8] text-[#1F2937] placeholder:text-[#9CA3AF] text-sm focus:border-[#7C3AED] outline-none"
           />
         </div>
 
         <div>
-          <label className="block text-xs font-bold text-slate-300 mb-1.5">Slug (Identificador URL)</label>
+          <label className="block text-xs font-bold text-[#4B5563] mb-1.5">
+            Slug (Identificador URL)
+          </label>
           <div className="flex items-center">
-            <span className="px-3 py-2.5 bg-slate-800 text-slate-400 text-sm rounded-l-xl border border-r-0 border-slate-800 font-mono">
+            <span className="px-3 py-2.5 bg-[#FAF7F2] text-[#6B7280] text-sm rounded-l-xl border border-r-0 border-[#E5E0D8] font-mono">
               /
             </span>
             <input
@@ -79,30 +86,34 @@ export default function NewTenantForm() {
               placeholder="estrellas"
               value={slug}
               onChange={(e) => setSlug(e.target.value.toLowerCase())}
-              className="w-full px-3.5 py-2.5 rounded-r-xl bg-slate-950 border border-slate-800 text-slate-100 text-sm font-mono focus:border-pink-500 outline-none"
+              className="w-full px-3.5 py-2.5 rounded-r-xl bg-white border border-[#E5E0D8] text-[#1F2937] placeholder:text-[#9CA3AF] text-sm font-mono focus:border-[#7C3AED] outline-none"
             />
           </div>
         </div>
 
-        <div className="pt-2 border-t border-slate-800 space-y-4">
-          <h3 className="text-xs font-black uppercase tracking-wider text-pink-400">
+        <div className="pt-2 border-t border-[#E5E0D8] space-y-4">
+          <h3 className="text-xs font-black uppercase tracking-wider text-[#7C3AED]">
             Usuario Administrador (OWNER)
           </h3>
 
           <div>
-            <label className="block text-xs font-bold text-slate-300 mb-1.5">Correo del Administrador</label>
+            <label className="block text-xs font-bold text-[#4B5563] mb-1.5">
+              Correo del Administrador
+            </label>
             <input
               type="email"
               required
               placeholder="directora@estrellas.cl"
               value={adminEmail}
               onChange={(e) => setAdminEmail(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-slate-100 text-sm focus:border-pink-500 outline-none"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#E5E0D8] text-[#1F2937] placeholder:text-[#9CA3AF] text-sm focus:border-[#7C3AED] outline-none"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-slate-300 mb-1.5">Contraseña Inicial</label>
+            <label className="block text-xs font-bold text-[#4B5563] mb-1.5">
+              Contraseña Inicial
+            </label>
             <input
               type="password"
               required
@@ -110,17 +121,17 @@ export default function NewTenantForm() {
               placeholder="Mínimo 8 caracteres"
               value={adminPassword}
               onChange={(e) => setAdminPassword(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-slate-100 text-sm focus:border-pink-500 outline-none"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#E5E0D8] text-[#1F2937] placeholder:text-[#9CA3AF] text-sm focus:border-[#7C3AED] outline-none"
             />
           </div>
         </div>
       </div>
 
-      <div className="pt-4 border-t border-slate-800 flex justify-end">
+      <div className="pt-4 border-t border-[#E5E0D8] flex justify-end">
         <button
           type="submit"
           disabled={isPending}
-          className="px-6 py-2.5 rounded-xl bg-pink-600 hover:bg-pink-500 text-white font-bold text-sm transition disabled:opacity-50 cursor-pointer"
+          className="px-6 py-2.5 rounded-xl bg-[#7C3AED] hover:bg-[#6D28D9] text-white font-bold text-sm transition disabled:opacity-50 cursor-pointer min-h-[44px]"
         >
           {isPending ? "Creando…" : "Crear Club y Owner"}
         </button>
@@ -128,4 +139,3 @@ export default function NewTenantForm() {
     </form>
   );
 }
-

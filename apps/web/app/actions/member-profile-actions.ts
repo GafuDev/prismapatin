@@ -29,7 +29,7 @@ function checkNameEditPermissions(
 ): { allowed: boolean; error?: string } {
   if (role === "MEMBER") {
     if ((newFirst && newFirst !== currentFirst) || (newLast && newLast !== currentLast)) {
-      return { allowed: false, error: "Las patinadoras no pueden modificar su nombre legal." };
+      return { allowed: false, error: "Las personas deportistas no pueden modificar su nombre legal." };
     }
   }
 
@@ -37,7 +37,7 @@ function checkNameEditPermissions(
     if ((newFirst && newFirst !== currentFirst) || (newLast && newLast !== currentLast)) {
       return {
         allowed: false,
-        error: "Un coach no puede modificar el nombre de patinadoras con cuenta activa. Solicítalo a un Administrador."
+        error: "Un coach no puede modificar el nombre de deportistas con cuenta activa. Solicítalo a un Administrador."
       };
     }
   }

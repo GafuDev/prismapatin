@@ -118,7 +118,7 @@ export default function FeedCard({ post, currentMemberId, canModerate }: FeedCar
           const count = getCount(type);
           const isDisabled = isPending || !currentMemberId;
           const tooltip = !currentMemberId
-            ? "Solo patinadoras pueden reaccionar"
+            ? "Solo deportistas pueden reaccionar"
             : active
               ? "Tú ya reaccionaste"
               : `Reaccionar con ${type}`;
@@ -132,7 +132,7 @@ export default function FeedCard({ post, currentMemberId, canModerate }: FeedCar
               aria-label={`Reaccionar con ${type}`}
               aria-pressed={active}
               title={tooltip}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-transform active:scale-95 disabled:opacity-60 disabled:cursor-not-allowed ${
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-transform active:scale-95 disabled:opacity-60 disabled:cursor-not-allowed min-h-[44px] ${
                 active
                   ? "bg-[var(--brand-primary)]/10 text-brand-primary border border-brand-primary/20"
                   : "bg-slate-50 text-slate-600 hover:bg-slate-100 border border-slate-100"

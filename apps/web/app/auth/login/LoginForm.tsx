@@ -1,5 +1,6 @@
 "use client";
 
+import * as React from "react";
 import { useState } from "react";
 import { signIn } from "next-auth/react";
 import { useRouter } from "next/navigation";
@@ -15,20 +16,18 @@ export default function LoginForm() {
     setError(null);
 
     const formData = new FormData(e.currentTarget);
-    
-    // redirect: false para manejar el error manualmente
+
     const res = await signIn("credentials", {
       email: formData.get("email"),
       password: formData.get("password"),
       tenantSlug: formData.get("tenantSlug"),
-      redirect: false, 
+      redirect: false,
     });
 
     if (res?.error) {
       setError("Credenciales inválidas o club no encontrado.");
       setIsLoading(false);
     } else {
-      // Si es exitoso, navegamos
       router.push("/dashboard");
       router.refresh();
     }
@@ -47,9 +46,10 @@ export default function LoginForm() {
         <input
           name="email"
           type="email"
+          autoComplete="email"
           required
           placeholder="tu@email.com"
-          className="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-100 focus:outline-none focus:ring-2 focus:ring-[#F472B6]/50 transition-all text-sm"
+          className="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-primary/50 transition-all text-sm"
         />
       </div>
 
@@ -58,9 +58,10 @@ export default function LoginForm() {
         <input
           name="password"
           type="password"
+          autoComplete="current-password"
           required
           placeholder="••••••••"
-          className="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-100 focus:outline-none focus:ring-2 focus:ring-[#F472B6]/50 transition-all text-sm"
+          className="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-primary/50 transition-all text-sm"
         />
       </div>
 
@@ -69,16 +70,17 @@ export default function LoginForm() {
         <input
           name="tenantSlug"
           type="text"
+          autoComplete="organization"
           required
           placeholder="ej: prisma"
-          className="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-100 focus:outline-none focus:ring-2 focus:ring-[#F472B6]/50 transition-all text-sm"
+          className="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-primary/50 transition-all text-sm"
         />
       </div>
 
       <button
         type="submit"
         disabled={isLoading}
-        className="mt-2 w-full py-3 rounded-2xl bg-[#F472B6] text-white font-black text-sm hover:bg-pink-500 hover:shadow-lg hover:shadow-pink-200 transition-all disabled:opacity-50"
+        className="mt-2 w-full py-3 rounded-2xl bg-brand-primary text-white font-black text-sm hover:opacity-90 hover:shadow-lg transition-all disabled:opacity-50 cursor-pointer min-h-[44px]"
       >
         {isLoading ? "Entrando..." : "Iniciar Sesión"}
       </button>

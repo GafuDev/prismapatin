@@ -37,7 +37,7 @@ export function TimelineSkeleton() {
   return (
     <Card className="p-6">
       <div className="space-y-4 animate-pulse">
-        <div className="h-5 w-40 bg-pink-100/60 rounded-md" />
+        <div className="h-5 w-40 bg-brand-primary/10 rounded-md" />
         <div className="space-y-3 pt-2">
           {[1, 2, 3].map((i) => (
             <div key={i} className="flex gap-4 items-center">
@@ -75,7 +75,7 @@ export default function ProgressTimeline({ events }: ProgressTimelineProps) {
 
       <div className="relative pl-6 space-y-6">
         <div
-          className="absolute left-2.5 top-2 bottom-2 w-0.5 bg-gradient-to-b from-[#F472B6] to-[#A78BFA]"
+          className="absolute left-2.5 top-2 bottom-2 w-0.5 bg-gradient-to-b from-brand-primary to-brand-secondary"
           aria-hidden
         />
 
@@ -88,7 +88,7 @@ export default function ProgressTimeline({ events }: ProgressTimelineProps) {
             viewport={{ once: true }}
             className="relative flex items-start gap-3"
           >
-            <div className="absolute -left-6 top-1 w-2.5 h-2.5 rounded-full bg-pink-400 border-2 border-white shadow-xs" />
+            <div className="absolute -left-6 top-1 w-2.5 h-2.5 rounded-full bg-brand-primary border-2 border-white shadow-xs" />
             <div className="flex-1 flex items-center justify-between gap-4">
               <div className="min-w-0">
                 <div className="flex items-center gap-1.5">
@@ -104,7 +104,7 @@ export default function ProgressTimeline({ events }: ProgressTimelineProps) {
                 </p>
               </div>
 
-              <span className="text-sm font-black text-pink-500 whitespace-nowrap">
+              <span className="text-sm font-black text-brand-primary whitespace-nowrap">
                 +{ev.points} XP
               </span>
             </div>

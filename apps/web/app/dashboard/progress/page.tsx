@@ -3,7 +3,7 @@
  *
  * Pantalla de Progreso Técnico — FASE 3 integrada.
  */
-import React from "react";
+import * as React from "react";
 import MotionWrapper from "../../../components/ui/MotionWrapper";
 import { redirect } from "next/navigation";
 import { getServerSession, type Session } from "next-auth";
@@ -35,7 +35,7 @@ export default async function ProgressPage() {
     redirect("/auth/login?callbackUrl=/dashboard/progress");
   }
 
-  // Determinamos si el usuario puede editar el progreso de otras patinadoras
+  // Determinamos si el usuario puede editar el progreso de otras deportistas
   const isCoach: boolean = ["COACH", "ADMIN", "OWNER"].includes(session.user.role ?? "");
 
   // Buscamos el miembro vinculado al usuario actual de forma defensiva
@@ -53,12 +53,12 @@ export default async function ProgressPage() {
   if (!member) {
     return (
       <div className="flex flex-col items-center justify-center py-20 space-y-4 text-center">
-        <div className="w-20 h-20 bg-pink-50 rounded-full flex items-center justify-center">
-          <UserCircle2 className="w-10 h-10 text-[#F472B6]/60" />
+        <div className="w-20 h-20 bg-slate-50 rounded-full flex items-center justify-center">
+          <UserCircle2 className="w-10 h-10 opacity-60" style={{ color: "var(--brand-primary)" }} />
         </div>
         <h2 className="text-2xl font-black text-slate-900">Perfil de Atleta No Vinculado</h2>
         <p className="text-slate-400 max-w-md text-sm">
-          Aún no tienes un perfil de patinadora vinculado a tu cuenta. Contacta a tu coach para
+          Aún no tienes un perfil de deportista vinculado a tu cuenta. Contacta a tu coach para
           sincronizar tus avances.
         </p>
       </div>
@@ -126,18 +126,18 @@ export default async function ProgressPage() {
 
             return (
               <MotionWrapper key={lvl} delay={lvl * 0.1}>
-                <div className="bg-white rounded-[2rem] border border-pink-50 shadow-sm overflow-hidden">
+                <div className="bg-white rounded-[2rem] border border-slate-100 shadow-sm overflow-hidden">
                   {/* Cabecera del nivel con indicador de completado */}
                   <div
                     className={`px-8 py-5 flex items-center justify-between border-b ${
-                      isLevelComplete ? "border-purple-100 bg-purple-50/30" : "border-pink-50"
+                      isLevelComplete ? "border-purple-100 bg-purple-50/30" : "border-slate-100"
                     }`}
                   >
                     <div className="flex items-center gap-3">
                       {/* Badge de nivel */}
                       <span
                         className={`w-8 h-8 rounded-lg flex items-center justify-center text-sm font-black ${
-                          isLevelComplete ? "bg-[#A78BFA] text-white" : "bg-pink-50 text-[#F472B6]"
+                          isLevelComplete ? "bg-brand-secondary text-white" : "bg-brand-primary/10 text-brand-primary"
                         }`}
                       >
                         {safeLvlDisplay}
@@ -147,7 +147,7 @@ export default async function ProgressPage() {
 
                     {/* Indicador de nivel completado */}
                     {isLevelComplete && (
-                      <span className="text-[10px] font-black text-[#A78BFA] uppercase tracking-widest flex items-center gap-1">
+                      <span className="text-[10px] font-black text-brand-secondary uppercase tracking-widest flex items-center gap-1">
                         ✓ Completado
                       </span>
                     )}
@@ -174,13 +174,13 @@ export default async function ProgressPage() {
                                 <span className="text-sm font-bold text-slate-700">
                                   {skill.name}
                                 </span>
-                                <span className="text-sm font-black text-[#F472B6]">
+                                <span className="text-sm font-black text-brand-primary">
                                   {currentScore}%
                                 </span>
                               </div>
                               <div className="h-2 bg-slate-100 rounded-full overflow-hidden">
                                 <div
-                                  className="h-full rounded-full bg-gradient-to-r from-[#F472B6] to-[#A78BFA] transition-all duration-700"
+                                  className="h-full rounded-full bg-gradient-to-r from-brand-primary to-brand-secondary transition-all duration-700"
                                   style={{ width: `${currentScore}%` }}
                                 />
                               </div>
@@ -199,8 +199,8 @@ export default async function ProgressPage() {
         {/* Columna lateral: Badges y logros */}
         <div className="space-y-6">
           <MotionWrapper delay={0.4}>
-            <div className="bg-white rounded-[2rem] border border-pink-50 shadow-sm overflow-hidden">
-              <div className="px-6 py-4 border-b border-pink-50">
+            <div className="bg-white rounded-[2rem] border border-slate-100 shadow-sm overflow-hidden">
+              <div className="px-6 py-4 border-b border-slate-100">
                 <h3 className="text-sm font-black text-slate-800 uppercase tracking-wider">
                   Logros & Medallas
                 </h3>
@@ -219,10 +219,10 @@ export default async function ProgressPage() {
                       return (
                         <div
                           key={mb.badge?.id ?? `badge-${i}`}
-                          className="aspect-square rounded-2xl bg-pink-50/40 border border-pink-100 flex flex-col items-center justify-center gap-2 shadow-sm p-2"
+                          className="aspect-square rounded-2xl bg-brand-primary/5 border border-brand-primary/20 flex flex-col items-center justify-center gap-2 shadow-sm p-2"
                         >
                           <span className="text-2xl">{safeIconDisplay}</span>
-                          <span className="text-[9px] font-black text-[#F472B6] uppercase text-center px-1 leading-tight block">
+                          <span className="text-[9px] font-black text-brand-primary uppercase text-center px-1 leading-tight block">
                             {safeNameDisplay}
                           </span>
                         </div>
@@ -247,15 +247,15 @@ export default async function ProgressPage() {
           {/* Nota informativa para el coach sobre el sistema automático */}
           {isCoach && (
             <MotionWrapper delay={0.5}>
-              <div className="bg-[#FDF2F8] rounded-[2rem] border border-pink-100 p-5 space-y-2">
-                <p className="text-[10px] font-black text-[#F472B6] uppercase tracking-wider">
+              <div className="bg-slate-50/80 rounded-[2rem] border border-slate-100 p-5 space-y-2">
+                <p className="text-[10px] font-black uppercase tracking-wider" style={{ color: "var(--brand-primary)" }}>
                   ⚡ Sistema Automático
                 </p>
                 <p className="text-xs text-slate-500 leading-relaxed">
                   Al marcar una skill como 100%, el sistema otorga
-                  <span className="font-bold text-[#F472B6]"> +50 pts</span> automáticamente. Si
-                  todas las skills del nivel se completan, la patinadora recibe{" "}
-                  <span className="font-bold text-[#A78BFA]"> +200 pts + badge</span>.
+                  <span className="font-bold" style={{ color: "var(--brand-primary)" }}> +50 pts</span> automáticamente. Si
+                  todas las skills del nivel se completan, la deportista recibe{" "}
+                  <span className="font-bold" style={{ color: "var(--brand-secondary)" }}> +200 pts + badge</span>.
                 </p>
               </div>
             </MotionWrapper>

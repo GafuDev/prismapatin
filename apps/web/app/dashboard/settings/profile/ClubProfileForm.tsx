@@ -5,7 +5,7 @@ import { useState } from "react";
 import { Building2, Mail, Phone, Globe, Share2, MapPin, Calendar, Save, Shield } from "lucide-react";
 import { updateClubProfileAction } from "../../../actions/club-actions";
 import { toastSuccess, toastError } from "../../../../lib/confirm";
-import ClubLogoUploader from "./ClubLogoUploader";
+import Avatar from "../../../../components/ui/Avatar";
 
 interface TenantProfileData {
   id: string;
@@ -37,21 +37,12 @@ export default function ClubProfileForm({ tenant }: { tenant: TenantProfileData 
     e.preventDefault();
     setIsPending(true);
     try {
+      const year = foundedYear ? parseInt(foundedYear, 10) : undefined;
       const res = await updateClubProfileAction({
-        description,
-        contactEmail,
-        phone,
-        website,
-        instagramUrl,
-        city,
-        country,
-        foundedYear: foundedYear ? parseInt(foundedYear, 10) : undefined
+        description, contactEmail, phone, website, instagramUrl, city, country, foundedYear: year
       });
-      if (!res.success) {
-        await toastError(res.error || "No se pudo actualizar el perfil del club");
-      } else {
-        await toastSuccess("Perfil del club guardado exitosamente");
-      }
+      if (res.success) await toastSuccess("Perfil del club guardado exitosamente");
+      else await toastError(res.error || "No se pudo actualizar el perfil del club");
     } catch {
       await toastError("Error inesperado al guardar");
     } finally {
@@ -62,12 +53,11 @@ export default function ClubProfileForm({ tenant }: { tenant: TenantProfileData 
   return (
     <form onSubmit={handleSubmit} className="space-y-6 max-w-4xl mx-auto">
       {/* Cabecera / Identidad */}
-      <div className="bg-white rounded-3xl border border-pink-50 shadow-sm p-6 space-y-6">
+      <div className="bg-white rounded-3xl border border-slate-100 shadow-sm p-6 space-y-6">
         <div className="flex flex-col md:flex-row items-center gap-6 pb-6 border-b border-slate-100">
-          <ClubLogoUploader
-            currentLogoUrl={tenant.logoUrl}
-            clubName={tenant.name}
-          />
+          <div className="shrink-0">
+            <Avatar src={tenant.logoUrl} name={tenant.name} size="xl" />
+          </div>
           <div className="flex-1 text-center md:text-left space-y-2">
             <div className="flex flex-wrap items-center justify-center md:justify-start gap-2">
               <h1 className="text-2xl font-black text-slate-900">{tenant.name}</h1>
@@ -77,8 +67,8 @@ export default function ClubProfileForm({ tenant }: { tenant: TenantProfileData 
               </span>
             </div>
             <p className="text-xs font-mono text-slate-400">slug: {tenant.slug}</p>
-            <p className="text-xs text-amber-600 bg-amber-50 px-3 py-1.5 rounded-xl border border-amber-200 inline-block font-medium">
-              El nombre y slug del club son inmutables por seguridad.
+            <p className="text-xs text-slate-500 italic">
+              El logo y los colores institucionales son administrados por el equipo de Prisma Patín. Contacta a soporte para cambios.
             </p>
           </div>
         </div>
@@ -99,7 +89,7 @@ export default function ClubProfileForm({ tenant }: { tenant: TenantProfileData 
       </div>
 
       {/* Contacto y Redes */}
-      <div className="bg-white rounded-3xl border border-pink-50 shadow-sm p-6 space-y-4">
+      <div className="bg-white rounded-3xl border border-slate-100 shadow-sm p-6 space-y-4">
         <h2 className="text-sm font-black text-slate-800 uppercase tracking-wider">
           Canales de Contacto
         </h2>
@@ -160,7 +150,7 @@ export default function ClubProfileForm({ tenant }: { tenant: TenantProfileData 
       </div>
 
       {/* Ubicación e Historia */}
-      <div className="bg-white rounded-3xl border border-pink-50 shadow-sm p-6 space-y-4">
+      <div className="bg-white rounded-3xl border border-slate-100 shadow-sm p-6 space-y-4">
         <h2 className="text-sm font-black text-slate-800 uppercase tracking-wider">
           Ubicación e Historia
         </h2>
@@ -212,7 +202,7 @@ export default function ClubProfileForm({ tenant }: { tenant: TenantProfileData 
         <button
           type="submit"
           disabled={isPending}
-          className="px-8 py-3 rounded-xl bg-brand-primary text-white font-bold text-sm shadow-md hover:opacity-90 disabled:opacity-50 transition-all flex items-center gap-2 cursor-pointer"
+          className="px-8 py-3 rounded-xl bg-brand-primary text-white font-bold text-sm shadow-md hover:opacity-90 disabled:opacity-50 transition-all flex items-center gap-2 cursor-pointer min-h-[44px]"
         >
           <Save className="w-4 h-4" />
           {isPending ? "Guardando..." : "Guardar Perfil del Club"}

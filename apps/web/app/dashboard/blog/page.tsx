@@ -13,7 +13,7 @@ export default async function BlogPage() {
 
   return (
     <div className="flex flex-col items-center justify-center min-h-[500px] text-center p-8">
-      <div className="w-20 h-20 rounded-3xl bg-pink-50 border border-pink-100 flex items-center justify-center text-[#F472B6] mb-6 shadow-sm">
+      <div className="w-20 h-20 rounded-3xl bg-brand-primary/10 border border-brand-primary/20 flex items-center justify-center text-brand-primary mb-6 shadow-sm">
         <BookOpen className="w-10 h-10" />
       </div>
       <h2 className="text-2xl md:text-3xl font-black text-[#0F172A] mb-2 tracking-tight">
