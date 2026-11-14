@@ -3,6 +3,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@repo/auth";
 import { redirect } from "next/navigation";
 import ChangePasswordForm from "../../../../components/settings/ChangePasswordForm";
+import PushNotificationsCard from "../../../../components/settings/PushNotificationsCard";
 import { Shield, Lock, KeyRound } from "lucide-react";
 
 export const dynamic = "force-dynamic";
@@ -80,6 +81,7 @@ export default async function SecurityPage() {
 
   return (
     <div className="space-y-6">
+      <PushNotificationsCard />
       <PasswordSection />
       <TwoFactorSection />
       <SessionsSection email={session.user.email} role={session.user.role} />

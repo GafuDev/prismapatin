@@ -97,3 +97,38 @@ self.addEventListener("fetch", (event) => {
         return;
     }
 });
+
+// Push notifications
+self.addEventListener("push", (event) => {
+  if (!event.data) return;
+  let payload = { title: "Prisma Patín", body: "", url: "/dashboard", icon: "/icons/icon-192.png" };
+  try {
+    payload = { ...payload, ...event.data.json() };
+  } catch (error) {
+    if (error) {
+      payload.body = event.data.text();
+    }
+  }
+  event.waitUntil(
+    self.registration.showNotification(payload.title, {
+      body: payload.body,
+      icon: payload.icon,
+      badge: "/icons/icon-192.png",
+      tag: payload.tag,
+      data: { url: payload.url },
+    })
+  );
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const url = event.notification.data?.url || "/dashboard";
+  event.waitUntil(
+    clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => {
+      for (const client of list) {
+        if (client.url.includes(url) && "focus" in client) return client.focus();
+      }
+      if (clients.openWindow) return clients.openWindow(url);
+    })
+  );
+});

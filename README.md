@@ -1518,11 +1518,64 @@ npm run test -w @repo/web -- __tests__/plans.test.ts
 ### Tests
 - `pwa-install.test.ts` (2) → 205 passing.
 
+---
 
+## SPRINT v2.0 — V2.9.3: Web Push notifications — 14-11-2026
 
+### Modelo
+- `PushSubscription`: endpoint + p256dh + auth + userAgent, único por endpoint.
+- Relaciones con `Member` y `Tenant`.
 
+### Backend
+- `lib/push.ts`: `sendPushToMember` + `sendPushToTenant` con VAPID.
+- Auto-limpieza de subs expiradas (410/404).
+- `/api/push/subscribe` (upsert, 401 sin sesión, 400 payload inválido).
+- `/api/push/unsubscribe`.
+- `awardSystemPoints` dispara push al desbloquear badge/título.
 
+### Frontend
+- `usePushNotifications` hook (permission, subscribed, supported).
+- `PushNotificationsCard` en `/dashboard/settings/security`.
 
+### SW
+- Handlers `push` (recibe) y `notificationclick` (abre URL al click).
 
+### Tests
+- `push.test.ts` (2) → 207 passing.
 
+### PWA COMPLETA
+- ✅ Manifest + icons
+- ✅ Install prompt
+- ✅ Service Worker + offline
+- ✅ Web Push notifications
 
+---
+
+## SPRINT v2.0 — V2.9.3: Web Push notifications — 14-11-2026
+
+### Modelo
+- `PushSubscription`: endpoint + p256dh + auth + userAgent, único por endpoint.
+- Relaciones con `Member` y `Tenant`.
+
+### Backend
+- `lib/push.ts`: `sendPushToMember` + `sendPushToTenant` con VAPID.
+- Auto-limpieza de subs expiradas (410/404).
+- `/api/push/subscribe` (upsert, 401 sin sesión, 400 payload inválido).
+- `/api/push/unsubscribe`.
+- `awardSystemPoints` dispara push al desbloquear badge/título.
+
+### Frontend
+- `usePushNotifications` hook (permission, subscribed, supported).
+- `PushNotificationsCard` en `/dashboard/settings/security`.
+
+### SW
+- Handlers `push` (recibe) y `notificationclick` (abre URL al click).
+
+### Tests
+- `push.test.ts` (2) → 207 passing.
+
+### PWA COMPLETA
+- ✅ Manifest + icons
+- ✅ Install prompt
+- ✅ Service Worker + offline
+- ✅ Web Push notifications

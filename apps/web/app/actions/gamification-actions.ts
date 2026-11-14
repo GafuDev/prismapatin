@@ -39,6 +39,7 @@ import { evaluateAndAwardTitles } from "../../services/gamification/title-engine
 import { evaluateAndAwardStreak } from "../../services/gamification/streak-service";
 import { emitIfMilestone } from "../../services/gamification/feed-service";
 import { withActionLogging } from "../../lib/action-logger";
+import { sendPushToMember } from "../../lib/push";
 
 // ─── Schemas Zod ────────────────────────────────────────────────────────────
 
@@ -147,6 +148,31 @@ export const assignManualPoints = withActionLogging(
   }
 );
 
+async function sendGamificationPush(
+  memberId: string,
+  badges: Array<string | { name: string }>,
+  titles: Array<string | { name: string }>
+) {
+  if (badges.length > 0) {
+    const name = typeof badges[0] === "string" ? badges[0] : badges[0]?.name;
+    await sendPushToMember(memberId, {
+      title: "¡Nueva insignia!",
+      body: `Desbloqueaste "${name}"`,
+      url: "/dashboard/profile",
+      tag: "badge-unlocked",
+    }).catch(() => {});
+  }
+  if (titles.length > 0) {
+    const name = typeof titles[0] === "string" ? titles[0] : titles[0]?.name;
+    await sendPushToMember(memberId, {
+      title: "¡Nuevo título!",
+      body: `Ahora eres "${name}"`,
+      url: "/dashboard/profile",
+      tag: "title-unlocked",
+    }).catch(() => {});
+  }
+}
+
 /**
  * awardSystemPoints
  *
@@ -203,6 +229,8 @@ export const awardSystemPoints = withActionLogging(
           });
         }
       }
+
+      await sendGamificationPush(memberId, badgeResult.awarded, titleResult.unlocked);
 
       revalidatePath("/dashboard/profile");
       revalidatePath("/dashboard/progress");

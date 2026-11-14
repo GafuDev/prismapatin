@@ -70,6 +70,7 @@ model Tenant {
   apiKeys          ApiKey[]
   webhookEvents    WebhookEvent[]
   externalLinks    ExternalLink[]
+  pushSubscriptions PushSubscription[]
 }
 
 model User {
@@ -136,6 +137,7 @@ model Member {
   seasons         MemberSeason[]
   achievementPosts AchievementPost[]
   reactions       Reaction[]
+  pushSubscriptions PushSubscription[]
   tenant          Tenant          @relation(fields: [tenantId], references: [id], onDelete: Cascade)
   user            User?           @relation(fields: [userId], references: [id], onDelete: SetNull)
 
@@ -423,3 +425,20 @@ model ExternalLink {
 
   @@index([tenantId])
 }
+
+model PushSubscription {
+  id        String   @id @default(cuid())
+  memberId  String
+  tenantId  String
+  endpoint  String   @unique
+  p256dh    String
+  auth      String
+  userAgent String?
+  createdAt DateTime @default(now())
+  member    Member   @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  tenant    Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([memberId])
+  @@index([tenantId])
+}
+

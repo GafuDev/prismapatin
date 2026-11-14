@@ -85,7 +85,7 @@ function DashboardShell(props: DashboardShellProps) {
     <div className="min-h-screen flex flex-col md:flex-row bg-[#F8FAFC]">
       <Sidebar role={props.role} />
 
-      <main className="flex-1 relative pb-24 md:pb-4 px-4 md:px-6 pt-16 md:pt-0 overflow-hidden bg-gradient-to-br from-white via-[var(--brand-primary)]/[0.05] to-[var(--brand-secondary)]/[0.07]">
+      <main className="flex-1 relative pb-24 md:pb-4 px-4 md:px-6 pt-16 md:pt-0 overflow-hidden bg-linear-to-br from-white via-[var(--brand-primary)]/[0.05] to-[var(--brand-secondary)]/[0.07]">
         <MainBackground />
         <DashboardContent {...props} />
       </main>

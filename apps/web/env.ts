@@ -33,6 +33,10 @@ export const envSchema = z.object({
   ALLOW_DEGRADED_PROD: z.coerce.boolean().default(false),
   AVATAR_STORAGE: z.enum(["local", "s3"]).default("local"),
   UPLOADS_DIR: z.string().optional(),
+  VAPID_PUBLIC_KEY: z.string().optional(),
+  VAPID_PRIVATE_KEY: z.string().optional(),
+  VAPID_SUBJECT: z.string().optional(),
+  NEXT_PUBLIC_VAPID_PUBLIC_KEY: z.string().optional(),
 });
 
 // Defaults para build phase (Docker build, CI, dev sin .env)
