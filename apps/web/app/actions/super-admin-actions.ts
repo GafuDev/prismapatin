@@ -13,7 +13,7 @@ import { revalidatePath } from "next/cache";
 import { withActionLogging } from "../../lib/action-logger";
 import { logger } from "@repo/logger";
 
-export const updateTenantBrandingSchema = z.object({
+const updateTenantBrandingSchema = z.object({
   name: z.string().min(2).max(100).optional(),
   primaryColor: z.string().regex(/^#[0-9A-Fa-f]{6}$/, "Formato hex inválido (#RRGGBB)"),
   secondaryColor: z.string().regex(/^#[0-9A-Fa-f]{6}$/, "Formato hex inválido (#RRGGBB)"),
