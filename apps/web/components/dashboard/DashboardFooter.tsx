@@ -1,34 +1,119 @@
 import * as React from "react";
 import Link from "next/link";
+import Image from "next/image";
 
 interface DashboardFooterProps {
   tenantName: string;
   city?: string | null;
   country?: string | null;
+  instagramUrl?: string | null;
+  website?: string | null;
+  contactEmail?: string | null;
+  logoUrl?: string | null;
 }
 
-export default function DashboardFooter({ tenantName, city, country }: DashboardFooterProps) {
+function FooterLogo({ logoUrl, tenantName }: { logoUrl?: string | null; tenantName: string }) {
+  if (logoUrl) {
+    return (
+      <div className="flex justify-center">
+        <Image
+          src={logoUrl}
+          alt={`Logo de ${tenantName}`}
+          width={64}
+          height={64}
+          className="w-16 h-16 rounded-2xl bg-white/20 backdrop-blur-sm object-cover border-2 border-white/30"
+          unoptimized
+        />
+      </div>
+    );
+  }
+  return (
+    <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-white/20 backdrop-blur-sm border-2 border-white/30 mx-auto">
+      <span className="text-white font-black text-2xl">
+        {tenantName.charAt(0).toUpperCase()}
+      </span>
+    </div>
+  );
+}
+
+function FooterNav({
+  contactEmail,
+  website,
+  instagramUrl,
+}: Pick<DashboardFooterProps, "contactEmail" | "website" | "instagramUrl">) {
+  return (
+    <nav className="flex flex-wrap justify-center gap-x-5 gap-y-2 text-xs font-bold text-white/90 pt-2">
+      <Link href="/legal/privacidad" className="hover:text-white hover:underline">Privacidad</Link>
+      <Link href="/legal/terminos" className="hover:text-white hover:underline">Términos</Link>
+      <Link href="/legal/cookies" className="hover:text-white hover:underline">Cookies</Link>
+      {contactEmail ? (
+        <a href={`mailto:${contactEmail}`} className="hover:text-white hover:underline">Contacto</a>
+      ) : (
+        <Link href="/contacto" className="hover:text-white hover:underline">Contacto</Link>
+      )}
+      {website && (
+        <a href={website} target="_blank" rel="noopener noreferrer" className="hover:text-white hover:underline">Sitio web</a>
+      )}
+      {instagramUrl && (
+        <a href={instagramUrl} target="_blank" rel="noopener noreferrer" className="hover:text-white hover:underline">Instagram</a>
+      )}
+    </nav>
+  );
+}
+
+function FooterBackground() {
+  return (
+    <>
+      <div
+        className="absolute inset-0"
+        style={{
+          backgroundImage:
+            "linear-gradient(135deg, var(--brand-primary, #F472B6) 0%, var(--brand-secondary, #A78BFA) 100%)",
+        }}
+        aria-hidden
+      />
+      <div
+        className="absolute inset-0 opacity-10"
+        style={{
+          backgroundImage: "radial-gradient(circle, white 1px, transparent 1px)",
+          backgroundSize: "20px 20px",
+        }}
+        aria-hidden
+      />
+    </>
+  );
+}
+
+export default function DashboardFooter({
+  tenantName,
+  city,
+  country,
+  instagramUrl,
+  website,
+  contactEmail,
+  logoUrl,
+}: DashboardFooterProps) {
   const location = [city, country].filter(Boolean).join(", ");
+  const year = new Date().getFullYear();
 
   return (
-    <footer className="border-t border-slate-100 bg-white mt-12 pb-20 md:pb-8">
-      <div className="max-w-7xl mx-auto px-4 md:px-6 py-6">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs text-slate-500">
-          <div>
-            <p className="font-black text-slate-700">{tenantName}</p>
-            {location && <p className="mt-1">{location}</p>}
-          </div>
-          <nav className="flex flex-wrap gap-x-4 gap-y-1">
-            <Link href="/legal/privacidad" className="hover:text-slate-700">Privacidad</Link>
-            <Link href="/legal/terminos" className="hover:text-slate-700">Términos</Link>
-            <Link href="/legal/cookies" className="hover:text-slate-700">Cookies</Link>
-            <Link href="/contacto" className="hover:text-slate-700">Contacto</Link>
-          </nav>
-          <p className="md:text-right">
-            Prisma Patín © 2026
-            <br />
-            <span className="text-slate-400">Powered by Prisma Patín</span>
-          </p>
+    <footer
+      className="mt-12 pb-20 md:pb-8 relative overflow-hidden"
+      style={{
+        backgroundColor: "#F472B6",
+        backgroundImage: "linear-gradient(135deg, #F472B6 0%, #A78BFA 100%)",
+      }}
+    >
+      <FooterBackground />
+      <div className="relative max-w-4xl mx-auto px-6 py-10 text-center text-white space-y-4">
+        <FooterLogo logoUrl={logoUrl} tenantName={tenantName} />
+        <div>
+          <p className="text-xl font-black tracking-tight">{tenantName}</p>
+          {location && <p className="text-sm font-bold text-white/80 mt-1">{location}</p>}
+        </div>
+        <FooterNav contactEmail={contactEmail} website={website} instagramUrl={instagramUrl} />
+        <div className="pt-4 border-t border-white/20">
+          <p className="text-[10px] text-white/70">Prisma Patín © {year} · Powered by Prisma Patín</p>
         </div>
       </div>
     </footer>

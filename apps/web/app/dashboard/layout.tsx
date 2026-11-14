@@ -41,31 +41,55 @@ interface DashboardShellProps {
   tenantName: string;
   city?: string | null;
   country?: string | null;
+  instagramUrl?: string | null;
+  website?: string | null;
+  contactEmail?: string | null;
+  logoUrl?: string | null;
   children: React.ReactNode;
 }
 
-function DashboardShell({
-  role,
-  tenantName,
-  city,
-  country,
-  children
-}: DashboardShellProps) {
+function MainBackground() {
+  return (
+    <div
+      className="absolute inset-0 pointer-events-none opacity-[0.025]"
+      style={{
+        backgroundImage: "radial-gradient(circle, #0F172A 1px, transparent 1px)",
+        backgroundSize: "32px 32px",
+      }}
+      aria-hidden
+    />
+  );
+}
+
+function DashboardContent(props: DashboardShellProps) {
+  return (
+    <div className="relative z-10">
+      <DashboardHeader />
+      <div className="mt-4">{props.children}</div>
+      <DashboardFooter
+        tenantName={props.tenantName}
+        city={props.city}
+        country={props.country}
+        instagramUrl={props.instagramUrl}
+        website={props.website}
+        contactEmail={props.contactEmail}
+        logoUrl={props.logoUrl}
+      />
+    </div>
+  );
+}
+
+function DashboardShell(props: DashboardShellProps) {
   return (
     <div className="min-h-screen flex flex-col md:flex-row bg-[#F8FAFC]">
-      <Sidebar role={role} />
+      <Sidebar role={props.role} />
 
-      <main className="flex-1 pb-24 md:pb-6 px-4 md:px-8 pt-16 md:pt-4 flex flex-col overflow-x-hidden min-w-0">
-        <div className="bg-white rounded-3xl border border-slate-100 shadow-[0_4px_32px_rgba(15,23,42,0.03)] overflow-hidden flex flex-col flex-1">
-          <DashboardHeader />
-          <div className="flex-1 p-4 md:p-8 overflow-y-auto flex flex-col justify-between">
-            <div>{children}</div>
-            <DashboardFooter tenantName={tenantName} city={city} country={country} />
-          </div>
-        </div>
+      <main className="flex-1 relative pb-24 md:pb-4 px-4 md:px-6 pt-16 md:pt-0 overflow-hidden bg-linear-to-b from-white via-[var(--brand-primary)]/[0.02] to-[var(--brand-secondary)]/[0.03]">
+        <MainBackground />
+        <DashboardContent {...props} />
       </main>
 
-      <BottomNav role={role} />
+      <BottomNav role={props.role} />
     </div>
   );
 }
@@ -85,7 +109,15 @@ export default async function DashboardLayout({ children }: { children: React.Re
 
     const tenant = await prisma.tenant.findUnique({
       where: { id: session.user.tenantId },
-      select: { name: true, city: true, country: true },
+      select: {
+        name: true,
+        city: true,
+        country: true,
+        instagramUrl: true,
+        website: true,
+        contactEmail: true,
+        logoUrl: true,
+      },
     });
 
     return (
@@ -94,6 +126,10 @@ export default async function DashboardLayout({ children }: { children: React.Re
         tenantName={tenant?.name ?? "Mi Club"}
         city={tenant?.city}
         country={tenant?.country}
+        instagramUrl={tenant?.instagramUrl}
+        website={tenant?.website}
+        contactEmail={tenant?.contactEmail}
+        logoUrl={tenant?.logoUrl}
       >
         {children}
       </DashboardShell>

@@ -1435,6 +1435,50 @@ npm run test -w @repo/web -- __tests__/plans.test.ts
 ### Tests
 - `settings-tabs.test.ts` (3) + `super-admin-form.test.ts` (2) → 197 passing.
 
+---
+
+## SPRINT v2.0 — V2.8F: Footer gradiente + visuales — 14-11-2026
+
+### Footer gradiente
+- Gradiente `primary → secondary` del tenant con `linear-gradient(135deg, ...)`.
+- Capa sutil de puntos (opacity 10%).
+- Textos centrados: nombre, ubicación, links legales, copyright.
+- `pb-20 md:pb-8` para mobile (no choca con BottomNav).
+- Ampliado con instagram, website, contactEmail.
+
+### Confetti
+- `MissionsClient` dispara `celebrateLevelUp()` o `celebrateBadge()` según resultado.
+- `completeMissionAction` retorna `{ levelUp, badgesAwarded }` calculados con `calculateLevelProgress`.
+
+### Llama animada
+- `ProfileStreakCard` con `<StreakFire>` usando `motion.span` + drop-shadow según días.
+
+### PlanBanner
+- Gradiente `color-mix` con brand vars.
+- Corona + barra de progreso + botón "Ver plan".
+- Versión especial para FEDERATED.
+
+### Tests
+- `v28f-fixes.test.ts` (3) → 200 passing.
+
+---
+
+## SPRINT v2.0 — V2.8G: Fix footer + llama — 14-11-2026
+
+### Footer gradiente (robusto)
+- Fallback hex `#F472B6` + gradiente `linear-gradient(#F472B6, #A78BFA)`.
+- Override con `var(--brand-*)` si existen.
+- Logo del club (si `logoUrl`) o inicial en círculo blanco.
+- **Funciona siempre**, incluso si las CSS vars no cargan.
+
+### Llama animada
+- `<motion.span>` con scale + rotate + y (Framer Motion).
+- Duración 1.8s loop suave.
+- Halo animate extra para rachas >= 7.
+- Drop-shadow progresivo (5px → 8px → 12px).
+
+
+
 
 
 

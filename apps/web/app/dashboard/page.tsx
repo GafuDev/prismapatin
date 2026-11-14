@@ -4,59 +4,15 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@repo/auth";
 import { prisma } from "@repo/db";
 import { requireRole } from "../../lib/permissions";
-import { getPlanUsage, type PlanUsageStats } from "../../lib/plan-guard";
-import { formatLimit } from "../../lib/plans";
+import { getPlanUsage } from "../../lib/plan-guard";
 import PlanCounters from "../../components/dashboard/PlanCounters";
+import PlanBanner from "../../components/dashboard/PlanBanner";
 import MotionWrapper from "../../components/ui/MotionWrapper";
-import { UserPlus, Calendar, Crown } from "lucide-react";
+import { UserPlus, Calendar } from "lucide-react";
 
 export const dynamic = "force-dynamic";
 
-// ─── PlanBanner ─────────────────────────────────────────────────────────────
-
-function PlanBanner({ stats }: { stats: PlanUsageStats }) {
-  if (stats.plan === "FEDERATED") return null;
-  const memberLimit = stats.limits.maxMembers;
-  const isAtLimit = stats.usage.members >= memberLimit;
-
-  return (
-    <div
-      className={`rounded-2xl border p-4 flex items-center justify-between ${
-        isAtLimit ? "bg-rose-50 border-rose-200" : "bg-white border-slate-100"
-      }`}
-    >
-      <div className="flex items-center gap-3">
-        <Crown
-          className={`w-5 h-5 ${
-            isAtLimit ? "text-rose-600" : "text-[var(--brand-primary)]"
-          }`}
-        />
-        <div>
-          <p className="text-xs font-black uppercase tracking-wider text-slate-500">
-            Plan {stats.plan}
-          </p>
-          <p
-            className={`text-sm font-bold ${
-              isAtLimit ? "text-rose-600" : "text-slate-700"
-            }`}
-          >
-            {stats.usage.members} / {formatLimit(memberLimit)} deportistas ·{" "}
-            {stats.usage.dailyMissions} /{" "}
-            {formatLimit(stats.limits.maxDailyMissions)} misiones diarias
-          </p>
-        </div>
-      </div>
-      {isAtLimit && (
-        <Link
-          href="/dashboard/settings/profile"
-          className="text-xs font-bold px-3 py-1.5 rounded-full bg-rose-600 text-white hover:bg-rose-700"
-        >
-          Ver mi plan
-        </Link>
-      )}
-    </div>
-  );
-}
+//export { PlanBanner };
 
 // ─── Actividad reciente ────────────────────────────────────────────────────
 
