@@ -133,3 +133,29 @@ export async function toastInfo(message: string): Promise<void> {
   if (!isClient()) return;
   await getToastInstance().fire({ icon: "info", title: message });
 }
+
+export interface PlanLimitReachedOptions {
+  message: string;
+  used?: number;
+  limit?: number;
+}
+
+// Modal informativo cuando se alcanza un límite de plan
+export async function showPlanLimitReached(opts: PlanLimitReachedOptions): Promise<void> {
+  if (!isClient()) return;
+  const usageText =
+    opts.used !== undefined && opts.limit !== undefined
+      ? `<p class="text-sm text-slate-500 mt-2">Usados: <strong>${opts.used}</strong> de <strong>${opts.limit}</strong></p>`
+      : "";
+  await Swal.fire({
+    icon: "warning",
+    title: "Límite de plan alcanzado",
+    html: `<p>${opts.message}</p>${usageText}<p class="mt-4 text-sm">Contacta a Prisma Patín para actualizar tu plan.</p>`,
+    confirmButtonText: "Entendido",
+    customClass: {
+      confirmButton: "px-6 py-2 rounded-xl bg-[var(--brand-primary)] text-white font-bold",
+    },
+    buttonsStyling: false,
+  });
+}
+

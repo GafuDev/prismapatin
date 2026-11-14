@@ -1342,3 +1342,32 @@ npm run test -w @repo/web -- __tests__/plans.test.ts
 ### Tests
 - `apps/web/__tests__/plan-enforcement.test.ts` (6 casos) → 181 passing total.
 
+---
+
+## SPRINT v2.0 — V2.8D.3: Plans UI — 14-11-2026
+
+### Componentes
+- `PlanUsageCard`: card con plan actual + barras de uso + precio. Para OWNER en `/dashboard/settings/profile`.
+- Banner en `/dashboard` con resumen (plan + deportistas + misiones diarias) + CTA "Ver mi plan" si en límite.
+
+### Toast de límite alcanzado
+- `showPlanLimitReached()` en `confirm.ts` (SweetAlert2).
+- Integrado en MemberForm, MissionManager, SeasonManager, LinksManager.
+- Detecta `result.error === "PLAN_LIMIT_REACHED"` y muestra mensaje claro + CTA "contactar para upgrade".
+
+### Super Admin Plan Selector
+- Sección "Plan de Suscripción" en `/super-admin/tenants/[id]`.
+- Selector: BASIC/PREMIUM/ULTRA/FEDERATED con precio en label.
+- Campo `planExpiresAt` opcional (vacío = sin vencimiento).
+- Server action `updateTenantPlan` ya existente.
+
+### Tests
+- `apps/web/__tests__/plans-ui.test.ts` (4 casos) → 185 passing total.
+
+### V2.8D cerrada
+- D.1 Schema + helpers ✓
+- D.2 Enforcement ✓
+- D.3 UI ✓
+- Total: 18 tests nuevos en V2.8D.
+
+

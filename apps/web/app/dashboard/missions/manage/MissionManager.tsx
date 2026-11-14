@@ -10,7 +10,7 @@ import {
   toggleMissionAction,
   type MissionType
 } from "../../../actions/mission-manage-actions";
-import { confirmDanger, toastSuccess, toastError } from "../../../../lib/confirm";
+import { confirmDanger, toastSuccess, toastError, showPlanLimitReached } from "../../../../lib/confirm";
 import StatusBadge from "../../../../components/ui/StatusBadge";
 
 interface MissionItem {
@@ -81,24 +81,45 @@ export default function MissionManager({ initialMissions }: { initialMissions: M
     }
   };
 
+  const handleUpdate = async () => {
+    if (!editingId) return;
+    const res = await updateMissionAction(editingId, { name, description, type, xpReward });
+    if (res.success && res.data) {
+      setMissions((prev) => prev.map((m) => (m.id === editingId ? (res.data as MissionItem) : m)));
+      await toastSuccess("Misión actualizada");
+      setIsOpen(false);
+    } else if (res.error) {
+      await toastError(res.error);
+    }
+  };
+
+  const handleCreate = async () => {
+    const res = await createMissionAction({ name, description, type, xpReward });
+    if (res.error === "PLAN_LIMIT_REACHED") {
+      await showPlanLimitReached({
+        message: res.message ?? "Límite de plan alcanzado",
+        used: res.used,
+        limit: res.limit,
+      });
+      return;
+    }
+    if (res.success && res.data) {
+      setMissions((prev) => [res.data as MissionItem, ...prev]);
+      await toastSuccess("Misión creada");
+      setIsOpen(false);
+    } else if (res.error) {
+      await toastError(res.error);
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsPending(true);
     try {
       if (editingId) {
-        const res = await updateMissionAction(editingId, { name, description, type, xpReward });
-        if (res.success && res.data) {
-          setMissions((prev) => prev.map((m) => (m.id === editingId ? (res.data as MissionItem) : m)));
-          await toastSuccess("Misión actualizada");
-          setIsOpen(false);
-        }
+        await handleUpdate();
       } else {
-        const res = await createMissionAction({ name, description, type, xpReward });
-        if (res.success && res.data) {
-          setMissions((prev) => [res.data as MissionItem, ...prev]);
-          await toastSuccess("Misión creada");
-          setIsOpen(false);
-        }
+        await handleCreate();
       }
     } catch {
       await toastError("Error al procesar la misión");

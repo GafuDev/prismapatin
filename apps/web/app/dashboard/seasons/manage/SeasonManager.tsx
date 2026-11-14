@@ -8,7 +8,7 @@ import {
   updateSeasonAction,
   deleteSeasonAction
 } from "../../../actions/season-manage-actions";
-import { confirmDanger, toastSuccess, toastError } from "../../../../lib/confirm";
+import { confirmDanger, toastSuccess, toastError, showPlanLimitReached } from "../../../../lib/confirm";
 import StatusBadge from "../../../../components/ui/StatusBadge";
 
 interface SeasonItem {
@@ -68,24 +68,45 @@ export default function SeasonManager({ initialSeasons }: { initialSeasons: Seas
     }
   };
 
+  const handleUpdate = async () => {
+    if (!editingId) return;
+    const res = await updateSeasonAction(editingId, { name, description, startsAt, endsAt });
+    if (res.success && res.data) {
+      setSeasons((prev) => prev.map((s) => (s.id === editingId ? (res.data as SeasonItem) : s)));
+      await toastSuccess("Temporada actualizada");
+      setIsOpen(false);
+    } else if (res.error) {
+      await toastError(res.error);
+    }
+  };
+
+  const handleCreate = async () => {
+    const res = await createSeasonAction({ name, description, startsAt, endsAt });
+    if (res.error === "PLAN_LIMIT_REACHED") {
+      await showPlanLimitReached({
+        message: res.message ?? "Límite de plan alcanzado",
+        used: res.used,
+        limit: res.limit,
+      });
+      return;
+    }
+    if (res.success && res.data) {
+      setSeasons((prev) => [res.data as SeasonItem, ...prev]);
+      await toastSuccess("Temporada creada");
+      setIsOpen(false);
+    } else if (res.error) {
+      await toastError(res.error);
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsPending(true);
     try {
       if (editingId) {
-        const res = await updateSeasonAction(editingId, { name, description, startsAt, endsAt });
-        if (res.success && res.data) {
-          setSeasons((prev) => prev.map((s) => (s.id === editingId ? (res.data as SeasonItem) : s)));
-          await toastSuccess("Temporada actualizada");
-          setIsOpen(false);
-        }
+        await handleUpdate();
       } else {
-        const res = await createSeasonAction({ name, description, startsAt, endsAt });
-        if (res.success && res.data) {
-          setSeasons((prev) => [res.data as SeasonItem, ...prev]);
-          await toastSuccess("Temporada creada");
-          setIsOpen(false);
-        }
+        await handleCreate();
       }
     } catch {
       await toastError("Error al procesar la temporada");

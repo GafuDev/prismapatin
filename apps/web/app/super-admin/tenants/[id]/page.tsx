@@ -21,6 +21,8 @@ export default async function EditTenantPage({ params }: RouteProps) {
       secondaryColor: true,
       accentColor: true,
       logoUrl: true,
+      plan: true,
+      planExpiresAt: true,
     },
   });
 

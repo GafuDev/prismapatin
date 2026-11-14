@@ -10,7 +10,7 @@ import {
   toggleLinkAction,
   type LinkCategory
 } from "../../actions/link-actions";
-import { confirmDanger, toastSuccess, toastError } from "../../../lib/confirm";
+import { confirmDanger, toastSuccess, toastError, showPlanLimitReached } from "../../../lib/confirm";
 import StatusBadge from "../../../components/ui/StatusBadge";
 
 interface ExternalLinkItem {
@@ -82,7 +82,6 @@ export default function LinksManager({
       confirmButtonText: "Sí, eliminar"
     });
     if (!ok) return;
-
     try {
       const res = await deleteLinkAction(id);
       if (res.success) {
@@ -94,25 +93,41 @@ export default function LinksManager({
     }
   };
 
+  const handleUpdate = async () => {
+    if (!editingId) return;
+    const res = await updateLinkAction(editingId, { name, url, description, category });
+    if (res.success && res.data) {
+      setLinks((prev) => prev.map((l) => (l.id === editingId ? (res.data as ExternalLinkItem) : l)));
+      await toastSuccess("Enlace actualizado");
+      setIsOpen(false);
+    } else if (res.error) {
+      await toastError(res.error);
+    }
+  };
+
+  const handleCreate = async () => {
+    const res = await createLinkAction({ name, url, description, category });
+    if (res.error === "PLAN_LIMIT_REACHED") {
+      await showPlanLimitReached({
+        message: res.message ?? "Límite de plan alcanzado",
+      });
+      return;
+    }
+    if (res.success && res.data) {
+      setLinks((prev) => [res.data as ExternalLinkItem, ...prev]);
+      await toastSuccess("Enlace creado exitosamente");
+      setIsOpen(false);
+    } else if (res.error) {
+      await toastError(res.error);
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsPending(true);
     try {
-      if (editingId) {
-        const res = await updateLinkAction(editingId, { name, url, description, category });
-        if (res.success && res.data) {
-          setLinks((prev) => prev.map((l) => (l.id === editingId ? (res.data as ExternalLinkItem) : l)));
-          await toastSuccess("Enlace actualizado");
-          setIsOpen(false);
-        }
-      } else {
-        const res = await createLinkAction({ name, url, description, category });
-        if (res.success && res.data) {
-          setLinks((prev) => [res.data as ExternalLinkItem, ...prev]);
-          await toastSuccess("Enlace creado exitosamente");
-          setIsOpen(false);
-        }
-      }
+      if (editingId) await handleUpdate();
+      else await handleCreate();
     } catch {
       await toastError("Error al guardar enlace");
     } finally {
@@ -127,16 +142,10 @@ export default function LinksManager({
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
           <h1 className="text-2xl md:text-3xl font-black text-slate-900 tracking-tight">Entrenamientos</h1>
-          <p className="text-xs md:text-sm text-slate-500">
-            Planes de entrenamiento, rutinas físicas y enlaces externos recomendados
-          </p>
+          <p className="text-xs md:text-sm text-slate-500">Planes de entrenamiento, rutinas físicas y enlaces externos recomendados</p>
         </div>
         {canManage && (
-          <button
-            onClick={openCreate}
-            className="px-4 py-2.5 rounded-xl text-white text-xs font-bold shadow-md hover:opacity-90 flex items-center gap-1.5 cursor-pointer min-h-[44px]"
-            style={{ backgroundColor: "var(--brand-primary)" }}
-          >
+          <button onClick={openCreate} className="px-4 py-2.5 rounded-xl text-white text-xs font-bold shadow-md hover:opacity-90 flex items-center gap-1.5 cursor-pointer min-h-[44px]" style={{ backgroundColor: "var(--brand-primary)" }}>
             <Plus className="w-4 h-4" />
             Nuevo Enlace
           </button>
@@ -155,58 +164,30 @@ export default function LinksManager({
             </h2>
 
             {catLinks.length === 0 ? (
-              <p className="text-xs text-slate-400 italic bg-white p-4 rounded-2xl border border-dashed border-slate-200">
-                No hay enlaces registrados en esta categoría aún.
-              </p>
+              <p className="text-xs text-slate-400 italic bg-white p-4 rounded-2xl border border-dashed border-slate-200">No hay enlaces registrados en esta categoría aún.</p>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 {catLinks.map((item) => (
-                  <div
-                    key={item.id}
-                    className="bg-white rounded-3xl p-5 border border-slate-100 shadow-xs flex flex-col justify-between"
-                  >
+                  <div key={item.id} className="bg-white rounded-3xl p-5 border border-slate-100 shadow-xs flex flex-col justify-between">
                     <div className="space-y-2">
                       <div className="flex justify-between items-start gap-2">
                         <h3 className="text-sm font-bold text-slate-900">{item.name}</h3>
-                        <StatusBadge
-                          active={item.isActive}
-                          onClick={canManage ? () => handleToggle(item.id) : undefined}
-                          size="sm"
-                        />
+                        <StatusBadge active={item.isActive} onClick={canManage ? () => handleToggle(item.id) : undefined} size="sm" />
                       </div>
-                      {item.description && (
-                        <p className="text-xs text-slate-500 leading-relaxed line-clamp-2">
-                          {item.description}
-                        </p>
-                      )}
+                      {item.description && <p className="text-xs text-slate-500 leading-relaxed line-clamp-2">{item.description}</p>}
                     </div>
 
                     <div className="pt-4 mt-3 border-t border-slate-100 flex items-center justify-between">
-                      <a
-                        href={item.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="px-3 py-1.5 rounded-xl bg-slate-50 hover:bg-slate-100 text-xs font-bold transition-colors flex items-center gap-1.5 min-h-[44px]"
-                        style={{ color: "var(--brand-primary)" }}
-                      >
+                      <a href={item.url} target="_blank" rel="noopener noreferrer" className="px-3 py-1.5 rounded-xl bg-slate-50 hover:bg-slate-100 text-xs font-bold transition-colors flex items-center gap-1.5 min-h-[44px]" style={{ color: "var(--brand-primary)" }}>
                         <ExternalLink className="w-3.5 h-3.5" />
                         Abrir
                       </a>
-
                       {canManage && (
                         <div className="flex items-center gap-1">
-                          <button
-                            onClick={() => openEdit(item)}
-                            className="p-2 rounded-xl text-slate-400 hover:text-slate-700 min-h-[44px] min-w-[44px] flex items-center justify-center cursor-pointer"
-                            title="Editar"
-                          >
+                          <button onClick={() => openEdit(item)} className="p-2 rounded-xl text-slate-400 hover:text-slate-700 min-h-[44px] min-w-[44px] flex items-center justify-center cursor-pointer" title="Editar">
                             <Edit2 className="w-4 h-4" />
                           </button>
-                          <button
-                            onClick={() => handleDelete(item.id)}
-                            className="p-2 rounded-xl text-slate-400 hover:text-rose-500 min-h-[44px] min-w-[44px] flex items-center justify-center cursor-pointer"
-                            title="Eliminar"
-                          >
+                          <button onClick={() => handleDelete(item.id)} className="p-2 rounded-xl text-slate-400 hover:text-rose-500 min-h-[44px] min-w-[44px] flex items-center justify-center cursor-pointer" title="Eliminar">
                             <Trash2 className="w-4 h-4" />
                           </button>
                         </div>
@@ -224,13 +205,8 @@ export default function LinksManager({
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs">
           <div className="w-full max-w-md bg-white rounded-3xl p-6 shadow-2xl border border-slate-100 space-y-4">
             <div className="flex justify-between items-center pb-2 border-b border-slate-100">
-              <h3 className="text-base font-bold text-slate-900">
-                {editingId ? "Editar Enlace" : "Nuevo Enlace de Entrenamiento"}
-              </h3>
-              <button
-                onClick={() => setIsOpen(false)}
-                className="text-slate-400 hover:text-slate-600 min-h-[44px] min-w-[44px] flex items-center justify-center"
-              >
+              <h3 className="text-base font-bold text-slate-900">{editingId ? "Editar Enlace" : "Nuevo Enlace de Entrenamiento"}</h3>
+              <button onClick={() => setIsOpen(false)} className="text-slate-400 hover:text-slate-600 min-h-[44px] min-w-[44px] flex items-center justify-center">
                 <X className="w-5 h-5" />
               </button>
             </div>
@@ -238,65 +214,27 @@ export default function LinksManager({
             <form onSubmit={handleSubmit} className="space-y-3">
               <div className="space-y-1">
                 <label className="text-xs font-bold text-slate-600">Nombre del Enlace *</label>
-                <input
-                  required
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  placeholder="Ej. Rutina de Core y Flexibilidad"
-                  className="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 outline-none font-medium min-h-[44px]"
-                />
+                <input required value={name} onChange={(e) => setName(e.target.value)} placeholder="Ej. Rutina de Core" className="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 outline-none font-medium min-h-[44px]" />
               </div>
-
               <div className="space-y-1">
                 <label className="text-xs font-bold text-slate-600">URL Destino *</label>
-                <input
-                  type="url"
-                  required
-                  value={url}
-                  onChange={(e) => setUrl(e.target.value)}
-                  placeholder="https://youtube.com/..."
-                  className="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 outline-none font-medium min-h-[44px]"
-                />
+                <input type="url" required value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://..." className="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 outline-none font-medium min-h-[44px]" />
               </div>
-
               <div className="space-y-1">
                 <label className="text-xs font-bold text-slate-600">Categoría</label>
-                <select
-                  value={category}
-                  onChange={(e) => setCategory(e.target.value as LinkCategory)}
-                  className="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 outline-none bg-white font-medium min-h-[44px]"
-                >
+                <select value={category} onChange={(e) => setCategory(e.target.value as LinkCategory)} className="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 outline-none bg-white font-medium min-h-[44px]">
                   <option value="PATIN">Patinaje Artístico</option>
                   <option value="PF">Preparación Física</option>
                   <option value="OTRO">Otros Recursos</option>
                 </select>
               </div>
-
               <div className="space-y-1">
                 <label className="text-xs font-bold text-slate-600">Descripción (opcional)</label>
-                <textarea
-                  rows={2}
-                  value={description}
-                  onChange={(e) => setDescription(e.target.value)}
-                  placeholder="Rutina semanal de 20 minutos recomendada..."
-                  className="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 outline-none font-medium"
-                />
+                <textarea rows={2} value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Rutina..." className="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 outline-none font-medium" />
               </div>
-
               <div className="pt-2 flex justify-end gap-2">
-                <button
-                  type="button"
-                  onClick={() => setIsOpen(false)}
-                  className="px-4 py-2 rounded-xl text-xs font-bold text-slate-500 bg-slate-100 hover:bg-slate-200 min-h-[44px]"
-                >
-                  Cancelar
-                </button>
-                <button
-                  type="submit"
-                  disabled={isPending}
-                  className="px-5 py-2 rounded-xl text-white text-xs font-bold shadow-md hover:opacity-90 disabled:opacity-50 min-h-[44px]"
-                  style={{ backgroundColor: "var(--brand-primary)" }}
-                >
+                <button type="button" onClick={() => setIsOpen(false)} className="px-4 py-2 rounded-xl text-xs font-bold text-slate-500 bg-slate-100 hover:bg-slate-200 min-h-[44px]">Cancelar</button>
+                <button type="submit" disabled={isPending} className="px-5 py-2 rounded-xl text-white text-xs font-bold shadow-md hover:opacity-90 disabled:opacity-50 min-h-[44px]" style={{ backgroundColor: "var(--brand-primary)" }}>
                   {isPending ? "Guardando..." : "Guardar"}
                 </button>
               </div>
