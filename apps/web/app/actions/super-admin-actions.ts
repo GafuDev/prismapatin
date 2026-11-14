@@ -7,9 +7,11 @@ import { getServerSession } from "next-auth";
 import type { Session } from "next-auth";
 import { authOptions } from "@repo/auth";
 import { prisma } from "@repo/db";
+import type { PlanTier, Prisma } from "@repo/db";
 import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { withActionLogging } from "../../lib/action-logger";
+import { logger } from "@repo/logger";
 
 const brandingSchema = z.object({
   primaryColor: z.string().regex(/^#[0-9A-Fa-f]{6}$/, "Formato hex inválido (#RRGGBB)"),
@@ -25,6 +27,18 @@ const newTenantSchema = z.object({
   adminPassword: z.string().min(8).max(128, "Contraseña debe tener entre 8 y 128 caracteres"),
 });
 
+const updatePlanSchema = z.object({
+  tenantId: z.string().cuid(),
+  plan: z.enum(["BASIC", "PREMIUM", "ULTRA", "FEDERATED"]),
+  planExpiresAt: z.string().datetime().optional(),
+  limitsOverride: z.record(z.string(), z.unknown()).optional(),
+});
+
+async function verifySuperAdmin(): Promise<boolean> {
+  const session = (await getServerSession(authOptions)) as Session | null;
+  return Boolean(session?.user?.isSuperAdmin);
+}
+
 // Actualiza los colores institucionales y logo de un tenant
 export const updateTenantBranding = withActionLogging(
   "updateTenantBranding",
@@ -32,8 +46,7 @@ export const updateTenantBranding = withActionLogging(
     tenantId: string,
     data: { primaryColor: string; secondaryColor: string; accentColor: string; logoUrl?: string }
   ) => {
-    const session = (await getServerSession(authOptions)) as Session | null;
-    if (!session?.user?.isSuperAdmin) {
+    if (!(await verifySuperAdmin())) {
       return { success: false, error: "FORBIDDEN" };
     }
 
@@ -62,8 +75,7 @@ export const updateTenantBranding = withActionLogging(
 export const createTenantWithOwner = withActionLogging(
   "createTenantWithOwner",
   async (data: { name: string; slug: string; adminEmail: string; adminPassword: string }) => {
-    const session = (await getServerSession(authOptions)) as Session | null;
-    if (!session?.user?.isSuperAdmin) {
+    if (!(await verifySuperAdmin())) {
       return { success: false, error: "FORBIDDEN" };
     }
 
@@ -99,3 +111,39 @@ export const createTenantWithOwner = withActionLogging(
   }
 );
 
+async function applyTenantPlanUpdate(data: z.infer<typeof updatePlanSchema>) {
+  await prisma.tenant.update({
+    where: { id: data.tenantId },
+    data: {
+      plan: data.plan as PlanTier,
+      planExpiresAt: data.planExpiresAt ? new Date(data.planExpiresAt) : null,
+      limitsOverride: (data.limitsOverride as Prisma.InputJsonValue) ?? undefined,
+    },
+  });
+  logger.info("Plan del tenant actualizado", { tenantId: data.tenantId, plan: data.plan });
+}
+
+function revalidatePlanPaths(tenantId: string) {
+  revalidatePath("/super-admin");
+  revalidatePath(`/super-admin/tenants/${tenantId}`);
+  revalidatePath("/dashboard");
+}
+
+// Actualiza el plan y límites de un tenant desde super admin
+export const updateTenantPlan = withActionLogging(
+  "updateTenantPlan",
+  async (input: z.infer<typeof updatePlanSchema>) => {
+    try {
+      if (!(await verifySuperAdmin())) return { success: false, error: "FORBIDDEN" };
+      const parsed = updatePlanSchema.safeParse(input);
+      if (!parsed.success) return { success: false, error: "BAD_REQUEST" };
+
+      await applyTenantPlanUpdate(parsed.data);
+      revalidatePlanPaths(parsed.data.tenantId);
+      return { success: true };
+    } catch (error) {
+      logger.error("[updateTenantPlan] Error", { error });
+      return { success: false, error: "INTERNAL_SERVER_ERROR" };
+    }
+  }
+);

@@ -1207,3 +1207,120 @@ npm run test -w @repo/web
 ### Tests
 
 se agregó seed para super admin en packages\db\scripts\create-super-admin.ts, (esto no está subido a GH.)
+
+---
+
+## SPRINT v2.0 — V2.8C: Mobile First + Theme Compliance + Polish — 2026-11-13
+
+### Mobile First
+
+- **Sidebar responsive** (`apps/web/components/dashboard/Sidebar.tsx`): drawer mobile con hamburguesa + overlay, fijo en desktop (`md:`).
+- **BottomNav** (`apps/web/components/dashboard/BottomNav.tsx`, nuevo): 5 items según rol (MEMBER/STAFF), fijo abajo en `< md`.
+- **Layout dashboard** (`apps/web/app/dashboard/layout.tsx`): `pb-24 md:pb-4` para bottom nav y `pt-16 md:pt-0` para hamburguesa.
+- **Grids responsive** en todas las páginas del dashboard (`grid-cols-1 md:grid-cols-2 lg:grid-cols-3`).
+- **Touch targets** ≥44px en botones primarios (Apple HIG).
+
+### Theme Compliance
+
+- **32 archivos migrados** de colores hardcodeados (`#F472B6`, `#A78BFA`, `#FBBF24`) a CSS vars del tenant (`var(--brand-primary)`, `var(--brand-secondary)`, `var(--brand-accent)`).
+- **Fallbacks intactos** en `apps/web/app/layout.tsx`:
+  ```ts
+  --brand-primary: ${tenant?.primaryColor ?? "#F472B6"};
+  --brand-secondary: ${tenant?.secondaryColor ?? "#A78BFA"};
+  --brand-accent: ${tenant?.accentColor ?? "#FBBF24"};
+  ```
+
+Landing pública sin tocar (apps/web/app/(public)/*, components/home/GlideHeroPro.tsx): mantiene branding rosa Prisma fijo.
+
+Error boundaries sin tocar (error.tsx, global-error.tsx, manifest.ts): colores fijos porque corren fuera de contexto tenant.
+
+Status Badges
+Componente <StatusBadge active onClick size /> (apps/web/components/ui/StatusBadge.tsx, nuevo): verde para activo, rojo para inactivo.
+
+Integrado en 3 CRUDs: MissionManager.tsx, SeasonManager.tsx, LinksManager.tsx.
+
+Copy Neutral
+"patinadora" → "deportista" en strings visibles de UI (JSX <p>, label, placeholder, title).
+
+Comentarios técnicos sin tocar (JSDoc /** */, //) — solo para desarrolladores.
+
+displayName visible en /dashboard/profile (apodo entre comillas).
+
+Super Admin Fixes
+Fondo crema consistente en /super-admin/* (#FAF7F2).
+
+Logo del club readonly desde /dashboard/settings/profile (solo super admin puede cambiarlo).
+
+Favicon servido (apps/web/app/favicon.ico).
+
+autoComplete en login (email, current-password).
+
+Fix crítico post-V2.8C
+MemberFichaView.tsx: Gemini reintrodujo import ProfileBadges (Server Component con Prisma) durante el theme compliance → build Docker fallaba con Module not found: fs, dns, net, tls.
+
+Solución aplicada: BadgesGrid inline en el mismo archivo. Cero imports de Server Components.
+
+Tests
+167 passing / 3 skipped (+7 nuevos: mobile-and-status.test.ts).
+
+mobile-and-status.test.ts: cubre BottomNav por rol, StatusBadge, Sidebar drawer.
+
+Regla para futuros prompts (blindaje)
+MemberFichaView.tsx es Client Component. PROHIBIDO importar:
+
+ProfileBadges, ProfileProgress, ProfileActivity
+
+Cualquier archivo que importe @repo/db o prisma
+
+Verificación obligatoria al final:
+
+bash
+grep "ProfileBadges\|ProfileProgress\|ProfileActivity" apps/web/app/dashboard/members/[id]/MemberFichaView.tsx
+
+# Debe retornar VACÍO
+
+Verificación
+bash
+npm run typecheck # 0 errores
+npm run lint # 0 errores
+npm run test -w @repo/web # 167 passing / 3 skipped
+docker compose down && docker compose build web && docker compose up -d
+curl -s -o /dev/null -w '%{http_code}\n' http://localhost:3000/api/health # 200
+Deuda técnica conocida (para V2.11)
+157 warnings Tailwind v4 canonical classes (rounded-[2rem] → rounded-4xl, bg-[var(--brand-primary)] → bg-(--brand-primary)). Cosmético, limpieza mecánica con sed.
+
+Archivos >200 líneas (MemberFichaView.tsx, SkillProgressEditor.tsx, AssignPointsButton.tsx): dividir en Component + Logic + Data para acelerar iteraciones de IA (V3.0).
+
+---
+
+
+## SPRINT v2.0 — V2.8D.1: Plans & Limits (setup) — 14-11-2026
+
+### Schema
+- Enum `PlanTier`: BASIC, PREMIUM, ULTRA, FEDERATED.
+- `Tenant.plan` (default BASIC), `Tenant.planStartedAt`, `Tenant.planExpiresAt`, `Tenant.limitsOverride` (Json).
+- Migración `add_plan_tier` aplicada.
+
+### Config centralizada
+- `apps/web/lib/plans.ts`: `PLAN_LIMITS` const + `getPlanLimits()` + `formatLimit()`.
+- Límites: members, misiones diarias/semanales, temporadas, links externos, branding, federación, métricas avanzadas.
+
+### Helpers de enforcement
+- `apps/web/lib/plan-guard.ts`: `canCreateMember`, `canCreateMission`, `canCreateSeason`, `canCreateExternalLink`, `getPlanUsage`.
+- Retornan `{ allowed, reason?, used?, limit? }` para UI.
+
+### Server Action
+- `updateTenantPlan` (super admin): cambia plan + expiresAt + limitsOverride por tenant.
+
+### CLI
+- `scripts/set-tenant-plan.ts`: asignar plan sin UI (para testing).
+
+### Tests
+- `apps/web/__tests__/plans.test.ts` (8 casos) → 175 passing total.
+
+### Verificación
+```bash
+npx prisma migrate dev --name add_plan_tier
+npm run typecheck && npm run lint
+npm run test -w @repo/web -- __tests__/plans.test.ts
+```

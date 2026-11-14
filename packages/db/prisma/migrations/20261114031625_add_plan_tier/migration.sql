@@ -1,0 +1,8 @@
+-- CreateEnum
+CREATE TYPE "PlanTier" AS ENUM ('BASIC', 'PREMIUM', 'ULTRA', 'FEDERATED');
+
+-- AlterTable
+ALTER TABLE "Tenant" ADD COLUMN     "limitsOverride" JSONB,
+ADD COLUMN     "plan" "PlanTier" NOT NULL DEFAULT 'BASIC',
+ADD COLUMN     "planExpiresAt" TIMESTAMP(3),
+ADD COLUMN     "planStartedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP;

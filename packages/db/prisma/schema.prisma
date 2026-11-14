@@ -25,10 +25,21 @@ enum SeasonRewardType {
   TITLE
 }
 
+enum PlanTier {
+  BASIC
+  PREMIUM
+  ULTRA
+  FEDERATED
+}
+
 model Tenant {
   id        String     @id @default(cuid())
   name           String
   slug           String     @unique
+  plan           PlanTier   @default(BASIC)
+  planStartedAt  DateTime   @default(now())
+  planExpiresAt  DateTime?  // null = sin vencimiento (FEDERATED)
+  limitsOverride Json?      // overrides manuales desde super admin
   primaryColor   String     @default("#F472B6") // rosa Glide por defecto
   secondaryColor String     @default("#A78BFA")
   accentColor    String     @default("#FBBF24")
