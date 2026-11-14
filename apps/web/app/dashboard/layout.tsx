@@ -14,6 +14,7 @@ import Sidebar from "../../components/dashboard/Sidebar";
 import BottomNav from "../../components/dashboard/BottomNav";
 import CurrentDate from "../../components/dashboard/CurrentDate";
 import DashboardFooter from "../../components/dashboard/DashboardFooter";
+import InstallPWAButton from "../../components/pwa/InstallPWAButton";
 import { runWithCorrelationId } from "../../lib/correlation";
 import type { Role } from "@repo/types";
 
@@ -90,6 +91,7 @@ function DashboardShell(props: DashboardShellProps) {
       </main>
 
       <BottomNav role={props.role} />
+      <InstallPWAButton />
     </div>
   );
 }

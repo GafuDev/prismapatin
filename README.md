@@ -1497,6 +1497,28 @@ npm run test -w @repo/web -- __tests__/plans.test.ts
 ### Tests
 - `v28h-fixes.test.ts` (1) → 203 passing.
 
+---
+
+## SPRINT v2.0 — V2.9.1: PWA base — 14-11-2026
+
+### Manifest
+- `start_url: "/dashboard"` (instala directo al dashboard).
+- Iconos 192/512/maskable-512 + apple-touch.
+- `display: standalone`, `orientation: portrait`, `theme-color: #F472B6`.
+- 3 shortcuts (Perfil, Misiones, Ranking).
+
+### Meta tags
+- `apple-mobile-web-app-*` + `viewport-fit=cover`.
+
+### Install prompt
+- `usePWAInstall` detecta `beforeinstallprompt` (Android) e `isIOS`.
+- `<InstallPWAButton>` flotante con dismiss persistente (localStorage).
+- Instrucciones SweetAlert2 si el browser no soporta `beforeinstallprompt`.
+
+### Tests
+- `pwa-install.test.ts` (2) → 205 passing.
+
+
 
 
 
