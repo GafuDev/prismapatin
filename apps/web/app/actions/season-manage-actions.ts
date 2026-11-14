@@ -1,11 +1,13 @@
 "use server";
 
-import { getServerSession, type Session } from "next-auth";
+import { getServerSession } from "next-auth";
+import type { Session } from "next-auth";
 import { authOptions } from "@repo/auth";
 import { prisma } from "@repo/db";
 import { logger } from "@repo/logger";
 import { revalidatePath } from "next/cache";
 import { withActionLogging } from "../../lib/action-logger";
+import { canCreateSeason } from "../../lib/plan-guard";
 
 export interface SeasonInput {
   name: string;
@@ -14,15 +16,22 @@ export interface SeasonInput {
   endsAt: string | Date;
 }
 
-// Helper para validar permisos de administración de temporadas
 function checkSeasonPermissions(session: Session | null): boolean {
   if (!session?.user?.tenantId) return false;
   return ["ADMIN", "OWNER"].includes(session.user.role ?? "");
 }
 
-/**
- * createSeasonAction
- */
+function revalidateSeasonPaths() {
+  revalidatePath("/dashboard/seasons");
+  revalidatePath("/dashboard/seasons/manage");
+}
+
+function validateSeasonDates(startsAt: Date, endsAt: Date): string | null {
+  if (isNaN(startsAt.getTime()) || isNaN(endsAt.getTime())) return "Fechas inválidas";
+  if (endsAt <= startsAt) return "La fecha de término debe ser posterior al inicio";
+  return null;
+}
+
 export const createSeasonAction = withActionLogging(
   "createSeasonAction",
   async (data: SeasonInput) => {
@@ -32,16 +41,22 @@ export const createSeasonAction = withActionLogging(
         return { success: false, error: "UNAUTHORIZED", data: null };
       }
 
+      const planCheck = await canCreateSeason(session!.user.tenantId);
+      if (!planCheck.allowed) {
+        return {
+          success: false,
+          error: "PLAN_LIMIT_REACHED",
+          message: planCheck.reason,
+          used: planCheck.used,
+          limit: planCheck.limit,
+          data: null,
+        };
+      }
+
       const startsAt = new Date(data.startsAt);
       const endsAt = new Date(data.endsAt);
-
-      if (isNaN(startsAt.getTime()) || isNaN(endsAt.getTime())) {
-        return { success: false, error: "Fechas inválidas", data: null };
-      }
-
-      if (endsAt <= startsAt) {
-        return { success: false, error: "La fecha de término debe ser posterior al inicio", data: null };
-      }
+      const dateErr = validateSeasonDates(startsAt, endsAt);
+      if (dateErr) return { success: false, error: dateErr, data: null };
 
       const season = await prisma.season.create({
         data: {
@@ -53,8 +68,7 @@ export const createSeasonAction = withActionLogging(
         }
       });
 
-      revalidatePath("/dashboard/seasons");
-      revalidatePath("/dashboard/seasons/manage");
+      revalidateSeasonPaths();
       return { success: true, error: null, data: season };
     } catch (error) {
       logger.error("[createSeasonAction] Error", { error: String(error) });
@@ -63,9 +77,6 @@ export const createSeasonAction = withActionLogging(
   }
 );
 
-/**
- * updateSeasonAction
- */
 export const updateSeasonAction = withActionLogging(
   "updateSeasonAction",
   async (id: string, data: Partial<SeasonInput>) => {
@@ -93,8 +104,7 @@ export const updateSeasonAction = withActionLogging(
         }
       });
 
-      revalidatePath("/dashboard/seasons");
-      revalidatePath("/dashboard/seasons/manage");
+      revalidateSeasonPaths();
       return { success: true, error: null, data: updated };
     } catch (error) {
       logger.error("[updateSeasonAction] Error", { error: String(error) });
@@ -103,9 +113,6 @@ export const updateSeasonAction = withActionLogging(
   }
 );
 
-/**
- * deleteSeasonAction
- */
 export const deleteSeasonAction = withActionLogging(
   "deleteSeasonAction",
   async (id: string) => {
@@ -119,8 +126,7 @@ export const deleteSeasonAction = withActionLogging(
         where: { id, tenantId: session!.user.tenantId }
       });
 
-      revalidatePath("/dashboard/seasons");
-      revalidatePath("/dashboard/seasons/manage");
+      revalidateSeasonPaths();
       return { success: true, error: null, data: null };
     } catch {
       return { success: false, error: "INTERNAL_SERVER_ERROR", data: null };

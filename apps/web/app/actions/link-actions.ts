@@ -7,6 +7,7 @@ import { prisma } from "@repo/db";
 import { logger } from "@repo/logger";
 import { revalidatePath } from "next/cache";
 import { withActionLogging } from "../../lib/action-logger";
+import { canCreateExternalLink } from "../../lib/plan-guard";
 
 export type LinkCategory = "PF" | "PATIN" | "OTRO";
 
@@ -66,6 +67,16 @@ export const createLinkAction = withActionLogging("createLinkAction", async (dat
     const session = (await getServerSession(authOptions)) as Session | null;
     if (!checkLinkManagePermissions(session)) {
       return { success: false, error: "UNAUTHORIZED", data: null };
+    }
+
+    const planCheck = await canCreateExternalLink(session!.user.tenantId);
+    if (!planCheck.allowed) {
+      return {
+        success: false,
+        error: "PLAN_LIMIT_REACHED",
+        message: planCheck.reason,
+        data: null,
+      };
     }
 
     const parsed = LinkSchema.safeParse(data);

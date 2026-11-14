@@ -16,6 +16,10 @@ vi.mock("next/cache", () => ({
   revalidatePath: vi.fn()
 }));
 
+vi.mock("../lib/plan-guard", () => ({
+  canCreateSeason: vi.fn().mockResolvedValue({ allowed: true }),
+}));
+
 vi.mock("@repo/db", () => ({
   prisma: {
     season: {

@@ -20,6 +20,10 @@ vi.mock("next/cache", () => ({
   revalidatePath: vi.fn()
 }));
 
+vi.mock("../lib/plan-guard", () => ({
+  canCreateMission: vi.fn().mockResolvedValue({ allowed: true }),
+}));
+
 vi.mock("@repo/db", () => ({
   prisma: {
     mission: {

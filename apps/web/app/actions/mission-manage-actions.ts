@@ -1,11 +1,13 @@
 "use server";
 
-import { getServerSession, type Session } from "next-auth";
+import { getServerSession } from "next-auth";
+import type { Session } from "next-auth";
 import { authOptions } from "@repo/auth";
 import { prisma } from "@repo/db";
 import { logger } from "@repo/logger";
 import { revalidatePath } from "next/cache";
 import { withActionLogging } from "../../lib/action-logger";
+import { canCreateMission } from "../../lib/plan-guard";
 
 export type MissionType = "DAILY" | "WEEKLY" | "SPECIAL";
 
@@ -17,15 +19,16 @@ export interface MissionInput {
   isActive?: boolean;
 }
 
-// Helper para validar permisos de gestión de misiones
 function checkMissionPermissions(session: Session | null): boolean {
   if (!session?.user?.tenantId) return false;
   return ["COACH", "ADMIN", "OWNER"].includes(session.user.role ?? "");
 }
 
-/**
- * createMissionAction
- */
+function revalidateMissionPaths() {
+  revalidatePath("/dashboard/missions");
+  revalidatePath("/dashboard/missions/manage");
+}
+
 export const createMissionAction = withActionLogging(
   "createMissionAction",
   async (data: MissionInput) => {
@@ -33,6 +36,18 @@ export const createMissionAction = withActionLogging(
       const session = (await getServerSession(authOptions)) as Session | null;
       if (!checkMissionPermissions(session)) {
         return { success: false, error: "UNAUTHORIZED", data: null };
+      }
+
+      const planCheck = await canCreateMission(session!.user.tenantId, data.type);
+      if (!planCheck.allowed) {
+        return {
+          success: false,
+          error: "PLAN_LIMIT_REACHED",
+          message: planCheck.reason,
+          used: planCheck.used,
+          limit: planCheck.limit,
+          data: null,
+        };
       }
 
       const mission = await prisma.mission.create({
@@ -46,8 +61,7 @@ export const createMissionAction = withActionLogging(
         }
       });
 
-      revalidatePath("/dashboard/missions");
-      revalidatePath("/dashboard/missions/manage");
+      revalidateMissionPaths();
       return { success: true, error: null, data: mission };
     } catch (error) {
       logger.error("[createMissionAction] Error", { error: String(error) });
@@ -56,9 +70,6 @@ export const createMissionAction = withActionLogging(
   }
 );
 
-/**
- * updateMissionAction
- */
 export const updateMissionAction = withActionLogging(
   "updateMissionAction",
   async (id: string, data: Partial<MissionInput>) => {
@@ -71,9 +82,7 @@ export const updateMissionAction = withActionLogging(
       const mission = await prisma.mission.findFirst({
         where: { id, tenantId: session!.user.tenantId }
       });
-      if (!mission) {
-        return { success: false, error: "NOT_FOUND", data: null };
-      }
+      if (!mission) return { success: false, error: "NOT_FOUND", data: null };
 
       const updated = await prisma.mission.update({
         where: { id: mission.id },
@@ -86,8 +95,7 @@ export const updateMissionAction = withActionLogging(
         }
       });
 
-      revalidatePath("/dashboard/missions");
-      revalidatePath("/dashboard/missions/manage");
+      revalidateMissionPaths();
       return { success: true, error: null, data: updated };
     } catch (error) {
       logger.error("[updateMissionAction] Error", { error: String(error) });
@@ -96,9 +104,6 @@ export const updateMissionAction = withActionLogging(
   }
 );
 
-/**
- * toggleMissionAction
- */
 export const toggleMissionAction = withActionLogging(
   "toggleMissionAction",
   async (id: string) => {
@@ -118,8 +123,7 @@ export const toggleMissionAction = withActionLogging(
         data: { isActive: !mission.isActive }
       });
 
-      revalidatePath("/dashboard/missions");
-      revalidatePath("/dashboard/missions/manage");
+      revalidateMissionPaths();
       return { success: true, error: null, data: updated };
     } catch {
       return { success: false, error: "INTERNAL_SERVER_ERROR", data: null };
@@ -127,9 +131,6 @@ export const toggleMissionAction = withActionLogging(
   }
 );
 
-/**
- * deleteMissionAction
- */
 export const deleteMissionAction = withActionLogging(
   "deleteMissionAction",
   async (id: string) => {
@@ -143,8 +144,7 @@ export const deleteMissionAction = withActionLogging(
         where: { id, tenantId: session!.user.tenantId }
       });
 
-      revalidatePath("/dashboard/missions");
-      revalidatePath("/dashboard/missions/manage");
+      revalidateMissionPaths();
       return { success: true, error: null, data: null };
     } catch {
       return { success: false, error: "INTERNAL_SERVER_ERROR", data: null };

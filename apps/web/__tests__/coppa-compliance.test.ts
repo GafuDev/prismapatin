@@ -47,6 +47,10 @@ vi.mock("next/cache", () => ({
   revalidatePath: vi.fn()
 }));
 
+vi.mock("../lib/plan-guard", () => ({
+  canCreateMember: vi.fn().mockResolvedValue({ allowed: true }),
+}));
+
 vi.mock("@repo/logger", () => ({
   logger: {
     info: vi.fn(),

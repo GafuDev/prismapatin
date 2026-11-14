@@ -1324,3 +1324,21 @@ npx prisma migrate dev --name add_plan_tier
 npm run typecheck && npm run lint
 npm run test -w @repo/web -- __tests__/plans.test.ts
 ```
+
+---
+
+## SPRINT v2.0 — V2.8D.2: Plans Enforcement — 14-11-2026
+
+### Server Actions con límites
+- `createMemberAction`: bloquea si `members >= plan.limits.maxMembers`.
+- `createMissionAction`: bloquea DAILY/WEEKLY según límites. SPECIAL ilimitado.
+- `createSeasonAction`: bloquea si `seasons >= plan.limits.maxSeasons`.
+- `createLinkAction`: bloquea si plan no permite links (BASIC).
+
+### Contrato de error
+- Retorna `{ success: false, error: "PLAN_LIMIT_REACHED", message, used?, limit? }`.
+- UI en V2.8D.3 mostrará toast específico.
+
+### Tests
+- `apps/web/__tests__/plan-enforcement.test.ts` (6 casos) → 181 passing total.
+
