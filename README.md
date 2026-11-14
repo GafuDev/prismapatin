@@ -1391,5 +1391,27 @@ npm run test -w @repo/web -- __tests__/plans.test.ts
 ### Tests
 - `apps/web/__tests__/layout-and-hydration.test.ts` (4 casos) → 189 passing total.
 
+---
+
+## SPRINT v2.0 — V2.8E.2: Dashboard datos reales — 14-11-2026
+
+### PlanCounters (5 cards con semáforo)
+- Deportistas, misiones diarias/semanales, temporadas, enlaces.
+- Color: verde <70%, ámbar 70-90%, rojo >90%.
+- Formato `X/Y` con `∞` para ilimitados.
+
+### Próximos hitos reales
+- Temporada activa (días restantes calculados).
+- Top 3 misiones por XP.
+- Empty state si no hay nada.
+
+### DashboardFooter
+- Minimal multi-tenant: nombre club, ubicación, links legales, Prisma Patín © 2026.
+- `pb-20 md:pb-8` para no chocar con BottomNav mobile.
+
+### Tests
+- `dashboard-counters.test.ts` (2) + `dashboard-footer.test.ts` (1) → 192 passing.
+
+
 
 
