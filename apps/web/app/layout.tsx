@@ -4,7 +4,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@repo/auth";
 import { prisma } from "@repo/db";
 import "./globals.css";
-
+import ServiceWorkerRegister from "../components/pwa/ServiceWorkerRegister"
 import SessionProvider from "../components/providers/SessionProvider";
 
 export const metadata: Metadata = {
@@ -72,6 +72,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
       </head>
       <body className="bg-[#F8FAFC] text-[#0F172A]">
+         <ServiceWorkerRegister />
         <SessionProvider>{children}</SessionProvider>
       </body>
     </html>

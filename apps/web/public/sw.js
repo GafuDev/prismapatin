@@ -1,0 +1,99 @@
+/* eslint-disable no-undef */
+/**
+/**
+ * Service Worker — Prisma Patín
+ *
+ * Estrategia:
+ * - Assets estáticos (_next/static, /icons): Cache-first con revalidación.
+ * - Páginas HTML: Network-first con fallback a cache.
+ * - API: Network-only (nunca cache, son datos privados).
+ * - Manifest: Cache-first.
+ *
+ * Versión: cambiar CACHE_VERSION al modificar assets importantes.
+ */
+
+const CACHE_VERSION = "v1";
+const STATIC_CACHE = `static-${CACHE_VERSION}`;
+const PAGES_CACHE = `pages-${CACHE_VERSION}`;
+
+const STATIC_ASSETS = [
+    "/icons/icon-192.png",
+    "/icons/icon-512.png",
+    "/icons/icon-maskable-512.png",
+    "/icons/apple-touch-icon.png",
+    "/manifest.webmanifest",
+];
+
+// Install: pre-cachear assets críticos
+self.addEventListener("install", (event) => {
+    event.waitUntil(
+        caches.open(STATIC_CACHE).then((cache) => cache.addAll(STATIC_ASSETS))
+    );
+    self.skipWaiting();
+});
+
+// Activate: limpiar caches viejos
+self.addEventListener("activate", (event) => {
+    event.waitUntil(
+        caches.keys().then((keys) =>
+            Promise.all(
+                keys
+                    .filter((key) => key !== STATIC_CACHE && key !== PAGES_CACHE)
+                    .map((key) => caches.delete(key))
+            )
+        )
+    );
+    self.clients.claim();
+});
+
+// Fetch: estrategia por tipo de request
+self.addEventListener("fetch", (event) => {
+    const { request } = event;
+    const url = new URL(request.url);
+
+    // Solo GET
+    if (request.method !== "GET") return;
+
+    // Solo mismo origen
+    if (url.origin !== location.origin) return;
+
+    // API: network-only (nunca cachear datos privados)
+    if (url.pathname.startsWith("/api/")) return;
+
+    // Assets estáticos: cache-first
+    if (
+        url.pathname.startsWith("/_next/static/") ||
+        url.pathname.startsWith("/icons/") ||
+        url.pathname === "/manifest.webmanifest"
+    ) {
+        event.respondWith(
+            caches.match(request).then((cached) => {
+                if (cached) return cached;
+                return fetch(request).then((response) => {
+                    if (response.status === 200) {
+                        const clone = response.clone();
+                        caches.open(STATIC_CACHE).then((cache) => cache.put(request, clone));
+                    }
+                    return response;
+                });
+            })
+        );
+        return;
+    }
+
+    // Páginas HTML: network-first con fallback a cache
+    if (request.headers.get("accept")?.includes("text/html")) {
+        event.respondWith(
+            fetch(request)
+                .then((response) => {
+                    if (response.status === 200) {
+                        const clone = response.clone();
+                        caches.open(PAGES_CACHE).then((cache) => cache.put(request, clone));
+                    }
+                    return response;
+                })
+                .catch(() => caches.match(request))
+        );
+        return;
+    }
+});
