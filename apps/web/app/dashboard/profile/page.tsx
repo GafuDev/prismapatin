@@ -5,6 +5,7 @@
  */
 import * as React from "react";
 import { Suspense } from "react";
+import Link from "next/link";
 import { UserCircle2 } from "lucide-react";
 import { redirect } from "next/navigation";
 import { getServerSession } from "next-auth";
@@ -18,7 +19,6 @@ import ProfileBadges, { BadgesSkeleton } from "../../../components/profile/Profi
 import ProgressTimeline, { TimelineSkeleton } from "./ProgressTimeline";
 import AvatarUploader from "../../../components/profile/AvatarUploader";
 import CoachProfileView from "./CoachProfileView";
-import ChangePasswordForm from "./ChangePasswordForm";
 
 export const dynamic = "force-dynamic";
 
@@ -129,8 +129,15 @@ export default async function ProfilePage() {
         </div>
       </div>
 
-      {/* ── SEGURIDAD DE LA CUENTA ──────────────────────────────────────── */}
-      <ChangePasswordForm />
+      <div className="text-right">
+        <Link
+          href="/dashboard/settings/security"
+          className="text-xs font-bold underline"
+          style={{ color: "var(--brand-primary)" }}
+        >
+          Cambiar contraseña →
+        </Link>
+      </div>
     </div>
   );
 }

@@ -61,6 +61,18 @@ function FooterNav({
   );
 }
 
+function FooterTopFade() {
+  return (
+    <div
+      className="absolute top-0 left-0 right-0 h-16 pointer-events-none z-10"
+      style={{
+        background: "linear-gradient(to bottom, rgba(248,250,252,0.35) 0%, transparent 100%)",
+      }}
+      aria-hidden
+    />
+  );
+}
+
 function FooterBackground() {
   return (
     <>
@@ -80,6 +92,7 @@ function FooterBackground() {
         }}
         aria-hidden
       />
+      <FooterTopFade />
     </>
   );
 }
@@ -98,7 +111,7 @@ export default function DashboardFooter({
 
   return (
     <footer
-      className="mt-12 pb-20 md:pb-8 relative overflow-hidden"
+      className="mt-12 pb-20 md:pb-8 relative overflow-hidden rounded-t-3xl"
       style={{
         backgroundColor: "#F472B6",
         backgroundImage: "linear-gradient(135deg, #F472B6 0%, #A78BFA 100%)",

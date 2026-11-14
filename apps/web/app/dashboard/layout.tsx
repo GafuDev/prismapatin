@@ -51,7 +51,7 @@ interface DashboardShellProps {
 function MainBackground() {
   return (
     <div
-      className="absolute inset-0 pointer-events-none opacity-[0.025]"
+      className="absolute inset-0 pointer-events-none opacity-[0.04]"
       style={{
         backgroundImage: "radial-gradient(circle, #0F172A 1px, transparent 1px)",
         backgroundSize: "32px 32px",
@@ -84,7 +84,7 @@ function DashboardShell(props: DashboardShellProps) {
     <div className="min-h-screen flex flex-col md:flex-row bg-[#F8FAFC]">
       <Sidebar role={props.role} />
 
-      <main className="flex-1 relative pb-24 md:pb-4 px-4 md:px-6 pt-16 md:pt-0 overflow-hidden bg-linear-to-b from-white via-[var(--brand-primary)]/[0.02] to-[var(--brand-secondary)]/[0.03]">
+      <main className="flex-1 relative pb-24 md:pb-4 px-4 md:px-6 pt-16 md:pt-0 overflow-hidden bg-gradient-to-br from-white via-[var(--brand-primary)]/[0.05] to-[var(--brand-secondary)]/[0.07]">
         <MainBackground />
         <DashboardContent {...props} />
       </main>

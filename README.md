@@ -1477,6 +1477,27 @@ npm run test -w @repo/web -- __tests__/plans.test.ts
 - Halo animate extra para rachas >= 7.
 - Drop-shadow progresivo (5px → 8px → 12px).
 
+---
+
+## SPRINT v2.0 — V2.8H: Fixes visuales rápidos — 14-11-2026
+
+### Footer
+- `rounded-t-3xl` + fade-in superior (gradiente `rgba(248,250,252,0.35) → transparent`).
+- El footer "flota" sobre el fondo, no está pegado.
+
+### Gradiente del fondo
+- Opacidad `[0.02]/[0.03]` → `[0.05]/[0.07]` (visible).
+- `bg-gradient-to-b` → `bg-gradient-to-br` (diagonal más moderno).
+- Patrón de puntos `opacity-[0.025]` → `opacity-[0.04]`.
+
+### Cambio de password
+- Eliminado de `/dashboard/profile` (ya está en `/dashboard/settings/security`).
+- Link opcional al perfil para acceder rápido.
+
+### Tests
+- `v28h-fixes.test.ts` (1) → 203 passing.
+
+
 
 
 
