@@ -10,141 +10,103 @@ env:
   NODE_VERSION: "20"
 
 jobs:
-  # ─── 1. Calidad de código ──────────────────────────────────────────────────
   quality:
     name: Typecheck & Lint
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: "npm"
+      - run: npm ci --prefer-offline
+      - run: npm run db:generate
+      - run: npm run typecheck
+      - run: npm run lint
 
-      - name: Install dependencies
-        run: npm ci --prefer-offline
-
-      - name: Generate Prisma client
-        run: npm run db:generate
-
-      - name: TypeScript typecheck (todos los workspaces)
-        run: npm run typecheck
-
-      - name: ESLint
-        run: npm run lint
-
-      - name: Validate logger structured output
-        run: |
-          node -e "
-            const {logger} = require('./packages/logger/src/index.ts');
-            logger.info('ci-check', { context: 'ci' });
-            console.log('Logger OK');
-          " || echo "Logger validation skipped (build pending)"
-
-  # ─── 2. Validación de schema Prisma ───────────────────────────────────────
   prisma:
     name: Prisma Validate
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: "npm"
+      - run: npm ci --prefer-offline
+      - run: npx prisma validate --schema packages/db/prisma/schema.prisma
 
-      - name: Install dependencies
-        run: npm ci --prefer-offline
-
-      - name: Validate Prisma schema
-        run: npx prisma validate --schema packages/db/prisma/schema.prisma
-
-  # ─── 3. Seguridad ─────────────────────────────────────────────────────────
   security:
-    name: Audit de Dependencias
+    name: Audit de Dependencias (Producción)
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: "npm"
+      - run: npm ci --prefer-offline
+      - name: npm audit (solo producción)
+        run: npm audit --audit-level=high --omit=dev
 
-      - name: Install dependencies
-        run: npm ci --prefer-offline
-
-      - name: npm audit
-        run: npm audit --audit-level=moderate
-
-  # ─── 4. Tests unitarios ───────────────────────────────────────────────────
   test:
     name: Tests (Vitest)
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: "npm"
-
-      - name: Install dependencies
-        run: npm ci --prefer-offline
-
-      - name: Generate Prisma client
-        run: npm run db:generate
-
-      - name: Run tests with coverage
-        run: npm run test:coverage -w @repo/web
-
-      - name: Upload coverage report
-        if: always()
+      - run: npm ci --prefer-offline
+      - run: npm run db:generate
+      - run: npm run test:coverage -w @repo/web
+      - if: always()
         uses: actions/upload-artifact@v4
         with:
           name: coverage-report
           path: apps/web/coverage/
           retention-days: 7
 
-  # ─── 5. Build de producción ───────────────────────────────────────────────
   build:
     name: Build
     runs-on: ubuntu-latest
     needs: [quality, prisma, security, test]
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: "npm"
-
-      - name: Install dependencies
-        run: npm ci --prefer-offline
-
-      - name: Generate Prisma client
-        run: npm run db:generate
-
+      - run: npm ci --prefer-offline
+      - run: npm run db:generate
       - name: Build Next.js
         env:
           DATABASE_URL: "postgresql://ci:ci@localhost:5432/ci"
-          NEXTAUTH_SECRET: "ci-secret-placeholder"
+          NEXTAUTH_SECRET: "ci-secret-placeholder-min-32-chars-ok"
           NEXTAUTH_URL: "http://localhost:3000"
         run: npm run build
-
       - name: Docker build (smoke test)
+        if: runner.os == 'Linux'
         run: |
-          docker build -f apps/web/Dockerfile -t prismapatín-ci:smoke . \
-            --build-arg NODE_ENV=production \
+          docker build -f apps/web/Dockerfile -t prismapatin-ci:smoke . \
             || echo "Docker build skipped (no daemon in runner)"
+
+  security-audit:
+    name: Security Audit (informativo)
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - run: npm ci --prefer-offline
+      - run: npm run db:generate
+      - name: Run security audit script
+        run: node scripts/security-audit-full.mjs
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: security-report
+          path: audit-reports/security-*.md

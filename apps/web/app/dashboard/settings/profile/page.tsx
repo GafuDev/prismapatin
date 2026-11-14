@@ -17,7 +17,7 @@ export default async function ClubSettingsProfilePage() {
     redirect("/auth/login?callbackUrl=/dashboard/settings/profile");
   }
 
-  requireRole(session, ["OWNER"], "/dashboard");
+  requireRole(session, ["OWNER", "ADMIN"], "/dashboard/settings/account");
 
   const tenant = await prisma.tenant.findUnique({
     where: { id: session.user.tenantId },

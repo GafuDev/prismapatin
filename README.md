@@ -1579,3 +1579,28 @@ npm run test -w @repo/web -- __tests__/plans.test.ts
 - ✅ Install prompt
 - ✅ Service Worker + offline
 - ✅ Web Push notifications
+
+---
+
+## SPRINT v2.0 — V2.9.4: Settings para MEMBER — 14-11-2026
+
+### Tabs dinámicos por rol
+- MEMBER/COACH: Account + Security.
+- ADMIN/OWNER: Account + Profile + Security + Subscription.
+- Redirect `/dashboard/settings` → `/account` (staff) o `/profile` (owner/admin).
+
+### Página `/dashboard/settings/account`
+- Form editable: apodo, bio, email, teléfono, avatar.
+- Campos readonly: firstName, lastName (controlados por coach).
+- Server Action `updateMyAccountAction` con Zod.
+- Cualquier miembro del tenant puede editar SU propio perfil.
+
+### Sidebar
+- "Configuración" visible para TODOS los roles, apunta a `/settings/account`.
+
+### Guards
+- `/settings/profile` → solo OWNER/ADMIN. MEMBER → `/settings/account`.
+- `/settings/subscription` → solo OWNER/ADMIN.
+
+### Tests
+- `settings-member.test.ts` (3) → 210 passing.

@@ -136,7 +136,7 @@ export default async function SubscriptionPage() {
   const session = await getServerSession(authOptions);
   if (!session?.user?.tenantId) redirect("/auth/login");
   if (!["OWNER", "ADMIN"].includes(session.user.role ?? "")) {
-    redirect("/dashboard/profile");
+    redirect("/dashboard/settings/account");
   }
 
   const stats = await getPlanUsage(session.user.tenantId);

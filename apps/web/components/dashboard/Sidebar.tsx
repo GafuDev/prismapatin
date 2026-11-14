@@ -45,7 +45,7 @@ export const menuItems: readonly MenuItem[] = [
   { name: "Temporadas", href: "/dashboard/seasons", icon: CalendarRange, permission: "viewSeasons" },
   { name: "Entrenamientos", href: "/dashboard/links", icon: Link2, permission: "viewLinks" },
   { name: "Blog", href: "/dashboard/blog", icon: BookOpen, permission: "manageBlog" },
-  { name: "Configuración", href: "/dashboard/settings", icon: Settings, permission: "manageSettings" },
+  { name: "Configuración", href: "/dashboard/settings/account", icon: Settings, permission: "viewProfile" },
 ];
 
 export function getVisibleMenuItems(role?: Role): MenuItem[] {
@@ -103,7 +103,10 @@ function SidebarNav({ items, pathname }: { items: MenuItem[]; pathname: string }
   return (
     <nav className="grow flex flex-col gap-2 overflow-y-auto pr-1">
       {items.map((item) => {
-        const isActive = pathname === item.href || (item.href !== "/dashboard" && pathname.startsWith(item.href));
+        const isActive =
+          pathname === item.href ||
+          (item.href === "/dashboard/settings/account" && pathname.startsWith("/dashboard/settings")) ||
+          (item.href !== "/dashboard" && pathname.startsWith(item.href));
         return (
           <Link
             key={item.href}

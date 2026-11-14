@@ -1,0 +1,83 @@
+{
+  "timestamp": "2026-11-14T23-03-39-341Z",
+  "baseUrl": "http://localhost:3000",
+  "summary": {
+    "CRITICAL": 5,
+    "HIGH": 1,
+    "MEDIUM": 3,
+    "LOW": 0,
+    "INFO": 1
+  },
+  "findings": [
+    {
+      "severity": "CRITICAL",
+      "category": "secrets",
+      "title": "Postgres URL con password en apps\\web\\env.ts",
+      "detail": "1 coincidencias",
+      "fix": "Mover a .env + rotar secret"
+    },
+    {
+      "severity": "CRITICAL",
+      "category": "secrets",
+      "title": "Postgres URL con password en apps\\web\\vitest.setup.ts",
+      "detail": "1 coincidencias",
+      "fix": "Mover a .env + rotar secret"
+    },
+    {
+      "severity": "CRITICAL",
+      "category": "secrets",
+      "title": "Postgres URL con password en apps\\web\\__tests__\\backup-restore.test.ts",
+      "detail": "1 coincidencias",
+      "fix": "Mover a .env + rotar secret"
+    },
+    {
+      "severity": "CRITICAL",
+      "category": "secrets",
+      "title": "Postgres URL con password en apps\\web\\__tests__\\env-validation.test.ts",
+      "detail": "1 coincidencias",
+      "fix": "Mover a .env + rotar secret"
+    },
+    {
+      "severity": "CRITICAL",
+      "category": "secrets",
+      "title": "Postgres URL con password en apps\\web\\__tests__\\staging-config.test.ts",
+      "detail": "2 coincidencias",
+      "fix": "Mover a .env + rotar secret"
+    },
+    {
+      "severity": "HIGH",
+      "category": "xss",
+      "title": "dangerouslySetInnerHTML sin sanitizar en apps\\web\\app\\layout.tsx",
+      "detail": "Riesgo XSS",
+      "fix": "Usar DOMPurify o evitar"
+    },
+    {
+      "severity": "MEDIUM",
+      "category": "secrets",
+      "title": "Password fallback en apps\\web\\__tests__\\backup-restore.test.ts",
+      "detail": "Fallback inseguro",
+      "fix": "Eliminar fallback, fail-fast"
+    },
+    {
+      "severity": "INFO",
+      "category": "deps",
+      "title": "npm audit falló",
+      "detail": "No se pudo verificar",
+      "fix": "Ejecutar npm audit manualmente"
+    },
+    {
+      "severity": "MEDIUM",
+      "category": "headers",
+      "title": "CSP permite unsafe-eval",
+      "detail": "Riesgo XSS",
+      "fix": "Eliminar unsafe-eval del CSP"
+    },
+    {
+      "severity": "MEDIUM",
+      "category": "headers",
+      "title": "CSP script-src unsafe-inline",
+      "detail": "Riesgo XSS",
+      "fix": "Usar nonces o hashes"
+    }
+  ]
+}

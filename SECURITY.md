@@ -57,15 +57,22 @@ npm audit
 
 ## Histórico
 
-| Fecha             | Criticals (prod) | Highs (prod)              | Acción                                                               |
-| ----------------- | ---------------- | ------------------------- | -------------------------------------------------------------------- |
-| 2026-11-09 (V2.4) | 5 → **0**        | 14 → **1** (postcss/Next) | Overrides `zod@^4.6.7`, `deepmerge-ts@^8.0.0` + MITIGATE documentado |
+| Fecha             | Criticals (prod) | Highs (prod)              | Acción                                                                          |
+| ----------------- | ---------------- | ------------------------- | ------------------------------------------------------------------------------- |
+| 2026-11-09 (V2.4) | 5 → **0**        | 14 → **1** (postcss/Next) | Overrides `zod@^4.6.7`, `deepmerge-ts@^8.0.0` + MITIGATE documentado            |
 | 2026-11-10 (V2.5) | **0**            | **1** (postcss/Next)      | Migración `react-email` unificado: eliminación completa de moderate `deepmerge` |
-| 2026-11-10 (V2.6) | **0**            | **1** (postcss/Next)      | Backups cifrados a S3 verificados mensualmente y drill en CI efímero |
-| 2026-11-10 (V2.5) | 0 | 1 (postcss/Next) | 1 → 0 (deepmerge eliminado) | `react-email@^6.11.11` unificado |
+| 2026-11-10 (V2.6) | **0**            | **1** (postcss/Next)      | Backups cifrados a S3 verificados mensualmente y drill en CI efímero            |
+| 2026-11-10 (V2.5) | 0                | 1 (postcss/Next)          | 1 → 0 (deepmerge eliminado)                                                     | `react-email@^6.11.11` unificado |
 
 ## Referencias
 
 - **Advisories consultados:** GHSA-gcqx-w48m-w2h4 (deepmerge), GHSA-6g55-p6wh-862q (postcss), GHSA-qx2v-qp2m-jg93 (postcss XSS), GHSA-5gmw-xhrv-c9v3 (tinypool), GHSA-mrhx-c7xc-m3w5 (zod).
 - **Roadmap activo:** `ROADMAP_v2.md` → Sprint V2.5 = migración `react-email` unificado.
 - **CI workflow:** `.github/workflows/ci.yml` job `security` corre `npm audit --audit-level=high --omit=dev`.
+
+### CSP unsafe-eval / unsafe-inline (V2.10)
+
+- **Severidad:** Media.
+- **Riesgo:** XSS si un atacante logra inyectar HTML con script inline.
+- **Mitigación actual:** sanitización de inputs (Zod), CSP restrictivo en todo lo demás, no render de HTML de usuarios.
+- **Revisión:** V2.10 — migrar a CSP con nonces via middleware.

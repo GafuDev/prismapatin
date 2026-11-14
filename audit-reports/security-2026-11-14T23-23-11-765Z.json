@@ -1,0 +1,34 @@
+{
+  "timestamp": "2026-11-14T23-23-11-765Z",
+  "baseUrl": "http://localhost:3000",
+  "summary": {
+    "CRITICAL": 0,
+    "HIGH": 0,
+    "MEDIUM": 2,
+    "LOW": 0,
+    "INFO": 1
+  },
+  "findings": [
+    {
+      "severity": "INFO",
+      "category": "deps",
+      "title": "npm audit falló",
+      "detail": "No se pudo verificar",
+      "fix": "Ejecutar npm audit manualmente"
+    },
+    {
+      "severity": "MEDIUM",
+      "category": "headers",
+      "title": "CSP permite unsafe-eval",
+      "detail": "Riesgo XSS",
+      "fix": "Eliminar unsafe-eval del CSP"
+    },
+    {
+      "severity": "MEDIUM",
+      "category": "headers",
+      "title": "CSP script-src unsafe-inline",
+      "detail": "Riesgo XSS",
+      "fix": "Usar nonces o hashes"
+    }
+  ]
+}
