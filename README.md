@@ -1293,32 +1293,38 @@ Archivos >200 líneas (MemberFichaView.tsx, SkillProgressEditor.tsx, AssignPoint
 
 ---
 
-
 ## SPRINT v2.0 — V2.8D.1: Plans & Limits (setup) — 14-11-2026
 
 ### Schema
+
 - Enum `PlanTier`: BASIC, PREMIUM, ULTRA, FEDERATED.
 - `Tenant.plan` (default BASIC), `Tenant.planStartedAt`, `Tenant.planExpiresAt`, `Tenant.limitsOverride` (Json).
 - Migración `add_plan_tier` aplicada.
 
 ### Config centralizada
+
 - `apps/web/lib/plans.ts`: `PLAN_LIMITS` const + `getPlanLimits()` + `formatLimit()`.
 - Límites: members, misiones diarias/semanales, temporadas, links externos, branding, federación, métricas avanzadas.
 
 ### Helpers de enforcement
+
 - `apps/web/lib/plan-guard.ts`: `canCreateMember`, `canCreateMission`, `canCreateSeason`, `canCreateExternalLink`, `getPlanUsage`.
 - Retornan `{ allowed, reason?, used?, limit? }` para UI.
 
 ### Server Action
+
 - `updateTenantPlan` (super admin): cambia plan + expiresAt + limitsOverride por tenant.
 
 ### CLI
+
 - `scripts/set-tenant-plan.ts`: asignar plan sin UI (para testing).
 
 ### Tests
+
 - `apps/web/__tests__/plans.test.ts` (8 casos) → 175 passing total.
 
 ### Verificación
+
 ```bash
 npx prisma migrate dev --name add_plan_tier
 npm run typecheck && npm run lint
@@ -1330,16 +1336,19 @@ npm run test -w @repo/web -- __tests__/plans.test.ts
 ## SPRINT v2.0 — V2.8D.2: Plans Enforcement — 14-11-2026
 
 ### Server Actions con límites
+
 - `createMemberAction`: bloquea si `members >= plan.limits.maxMembers`.
 - `createMissionAction`: bloquea DAILY/WEEKLY según límites. SPECIAL ilimitado.
 - `createSeasonAction`: bloquea si `seasons >= plan.limits.maxSeasons`.
 - `createLinkAction`: bloquea si plan no permite links (BASIC).
 
 ### Contrato de error
+
 - Retorna `{ success: false, error: "PLAN_LIMIT_REACHED", message, used?, limit? }`.
 - UI en V2.8D.3 mostrará toast específico.
 
 ### Tests
+
 - `apps/web/__tests__/plan-enforcement.test.ts` (6 casos) → 181 passing total.
 
 ---
@@ -1347,24 +1356,29 @@ npm run test -w @repo/web -- __tests__/plans.test.ts
 ## SPRINT v2.0 — V2.8D.3: Plans UI — 14-11-2026
 
 ### Componentes
+
 - `PlanUsageCard`: card con plan actual + barras de uso + precio. Para OWNER en `/dashboard/settings/profile`.
 - Banner en `/dashboard` con resumen (plan + deportistas + misiones diarias) + CTA "Ver mi plan" si en límite.
 
 ### Toast de límite alcanzado
+
 - `showPlanLimitReached()` en `confirm.ts` (SweetAlert2).
 - Integrado en MemberForm, MissionManager, SeasonManager, LinksManager.
 - Detecta `result.error === "PLAN_LIMIT_REACHED"` y muestra mensaje claro + CTA "contactar para upgrade".
 
 ### Super Admin Plan Selector
+
 - Sección "Plan de Suscripción" en `/super-admin/tenants/[id]`.
 - Selector: BASIC/PREMIUM/ULTRA/FEDERATED con precio en label.
 - Campo `planExpiresAt` opcional (vacío = sin vencimiento).
 - Server action `updateTenantPlan` ya existente.
 
 ### Tests
+
 - `apps/web/__tests__/plans-ui.test.ts` (4 casos) → 185 passing total.
 
 ### V2.8D cerrada
+
 - D.1 Schema + helpers ✓
 - D.2 Enforcement ✓
 - D.3 UI ✓
@@ -1375,10 +1389,12 @@ npm run test -w @repo/web -- __tests__/plans.test.ts
 ## SPRINT v2.0 — V2.8E.1: Fix hydration + layout separation — 14-11-2026
 
 ### Fix hydration #418
+
 - `CurrentDate.tsx` Client Component con `useEffect` para evitar mismatch UTC vs local.
 - `suppressHydrationWarning` en todas las fechas renderizadas.
 
 ### Layout separation
+
 - `app/layout.tsx` sin Navbar/Footer públicos.
 - `app/(public)/layout.tsx` nuevo (landing con Navbar + Footer completos).
 - `app/dashboard/layout.tsx` solo Sidebar + BottomNav.
@@ -1386,9 +1402,11 @@ npm run test -w @repo/web -- __tests__/plans.test.ts
 - Fix: doble hamburguesa mobile eliminada.
 
 ### Super admin mobile
+
 - Nav horizontal colapsable con menú apilado en mobile.
 
 ### Tests
+
 - `apps/web/__tests__/layout-and-hydration.test.ts` (4 casos) → 189 passing total.
 
 ---
@@ -1396,20 +1414,24 @@ npm run test -w @repo/web -- __tests__/plans.test.ts
 ## SPRINT v2.0 — V2.8E.2: Dashboard datos reales — 14-11-2026
 
 ### PlanCounters (5 cards con semáforo)
+
 - Deportistas, misiones diarias/semanales, temporadas, enlaces.
 - Color: verde <70%, ámbar 70-90%, rojo >90%.
 - Formato `X/Y` con `∞` para ilimitados.
 
 ### Próximos hitos reales
+
 - Temporada activa (días restantes calculados).
 - Top 3 misiones por XP.
 - Empty state si no hay nada.
 
 ### DashboardFooter
+
 - Minimal multi-tenant: nombre club, ubicación, links legales, Prisma Patín © 2026.
 - `pb-20 md:pb-8` para no chocar con BottomNav mobile.
 
 ### Tests
+
 - `dashboard-counters.test.ts` (2) + `dashboard-footer.test.ts` (1) → 192 passing.
 
 ---
@@ -1417,6 +1439,7 @@ npm run test -w @repo/web -- __tests__/plans.test.ts
 ## SPRINT v2.0 — V2.8E.3: Settings tabs + sidebar + super admin form — 14-11-2026
 
 ### Settings tabs
+
 - `/dashboard/settings/profile` — Club + Plan
 - `/dashboard/settings/security` — Password + 2FA placeholder + Sesiones activas
 - `/dashboard/settings/subscription` — PlanUsageCard + tabla comparativa + mailto upgrade
@@ -1424,15 +1447,18 @@ npm run test -w @repo/web -- __tests__/plans.test.ts
 - `ChangePasswordForm` movido a `components/settings/`.
 
 ### Sidebar
+
 - "Mi Perfil" oculto para OWNER.
 - Logout movido arriba (fijo, visible sin scroll).
 
 ### Super Admin form completo
+
 - Nueva sección "Datos del Club": description, city, country, website, instagram, phone, contactEmail, foundedYear.
 - `updateTenantBranding` ampliado con 8 campos nuevos.
 - Plan selector ya existía (V2.8D.3).
 
 ### Tests
+
 - `settings-tabs.test.ts` (3) + `super-admin-form.test.ts` (2) → 197 passing.
 
 ---
@@ -1440,6 +1466,7 @@ npm run test -w @repo/web -- __tests__/plans.test.ts
 ## SPRINT v2.0 — V2.8F: Footer gradiente + visuales — 14-11-2026
 
 ### Footer gradiente
+
 - Gradiente `primary → secondary` del tenant con `linear-gradient(135deg, ...)`.
 - Capa sutil de puntos (opacity 10%).
 - Textos centrados: nombre, ubicación, links legales, copyright.
@@ -1447,18 +1474,22 @@ npm run test -w @repo/web -- __tests__/plans.test.ts
 - Ampliado con instagram, website, contactEmail.
 
 ### Confetti
+
 - `MissionsClient` dispara `celebrateLevelUp()` o `celebrateBadge()` según resultado.
 - `completeMissionAction` retorna `{ levelUp, badgesAwarded }` calculados con `calculateLevelProgress`.
 
 ### Llama animada
+
 - `ProfileStreakCard` con `<StreakFire>` usando `motion.span` + drop-shadow según días.
 
 ### PlanBanner
+
 - Gradiente `color-mix` con brand vars.
 - Corona + barra de progreso + botón "Ver plan".
 - Versión especial para FEDERATED.
 
 ### Tests
+
 - `v28f-fixes.test.ts` (3) → 200 passing.
 
 ---
@@ -1466,12 +1497,14 @@ npm run test -w @repo/web -- __tests__/plans.test.ts
 ## SPRINT v2.0 — V2.8G: Fix footer + llama — 14-11-2026
 
 ### Footer gradiente (robusto)
+
 - Fallback hex `#F472B6` + gradiente `linear-gradient(#F472B6, #A78BFA)`.
 - Override con `var(--brand-*)` si existen.
 - Logo del club (si `logoUrl`) o inicial en círculo blanco.
 - **Funciona siempre**, incluso si las CSS vars no cargan.
 
 ### Llama animada
+
 - `<motion.span>` con scale + rotate + y (Framer Motion).
 - Duración 1.8s loop suave.
 - Halo animate extra para rachas >= 7.
@@ -1482,19 +1515,23 @@ npm run test -w @repo/web -- __tests__/plans.test.ts
 ## SPRINT v2.0 — V2.8H: Fixes visuales rápidos — 14-11-2026
 
 ### Footer
+
 - `rounded-t-3xl` + fade-in superior (gradiente `rgba(248,250,252,0.35) → transparent`).
 - El footer "flota" sobre el fondo, no está pegado.
 
 ### Gradiente del fondo
+
 - Opacidad `[0.02]/[0.03]` → `[0.05]/[0.07]` (visible).
 - `bg-gradient-to-b` → `bg-gradient-to-br` (diagonal más moderno).
 - Patrón de puntos `opacity-[0.025]` → `opacity-[0.04]`.
 
 ### Cambio de password
+
 - Eliminado de `/dashboard/profile` (ya está en `/dashboard/settings/security`).
 - Link opcional al perfil para acceder rápido.
 
 ### Tests
+
 - `v28h-fixes.test.ts` (1) → 203 passing.
 
 ---
@@ -1502,20 +1539,24 @@ npm run test -w @repo/web -- __tests__/plans.test.ts
 ## SPRINT v2.0 — V2.9.1: PWA base — 14-11-2026
 
 ### Manifest
+
 - `start_url: "/dashboard"` (instala directo al dashboard).
 - Iconos 192/512/maskable-512 + apple-touch.
 - `display: standalone`, `orientation: portrait`, `theme-color: #F472B6`.
 - 3 shortcuts (Perfil, Misiones, Ranking).
 
 ### Meta tags
+
 - `apple-mobile-web-app-*` + `viewport-fit=cover`.
 
 ### Install prompt
+
 - `usePWAInstall` detecta `beforeinstallprompt` (Android) e `isIOS`.
 - `<InstallPWAButton>` flotante con dismiss persistente (localStorage).
 - Instrucciones SweetAlert2 si el browser no soporta `beforeinstallprompt`.
 
 ### Tests
+
 - `pwa-install.test.ts` (2) → 205 passing.
 
 ---
@@ -1523,10 +1564,12 @@ npm run test -w @repo/web -- __tests__/plans.test.ts
 ## SPRINT v2.0 — V2.9.3: Web Push notifications — 14-11-2026
 
 ### Modelo
+
 - `PushSubscription`: endpoint + p256dh + auth + userAgent, único por endpoint.
 - Relaciones con `Member` y `Tenant`.
 
 ### Backend
+
 - `lib/push.ts`: `sendPushToMember` + `sendPushToTenant` con VAPID.
 - Auto-limpieza de subs expiradas (410/404).
 - `/api/push/subscribe` (upsert, 401 sin sesión, 400 payload inválido).
@@ -1534,16 +1577,20 @@ npm run test -w @repo/web -- __tests__/plans.test.ts
 - `awardSystemPoints` dispara push al desbloquear badge/título.
 
 ### Frontend
+
 - `usePushNotifications` hook (permission, subscribed, supported).
 - `PushNotificationsCard` en `/dashboard/settings/security`.
 
 ### SW
+
 - Handlers `push` (recibe) y `notificationclick` (abre URL al click).
 
 ### Tests
+
 - `push.test.ts` (2) → 207 passing.
 
 ### PWA COMPLETA
+
 - ✅ Manifest + icons
 - ✅ Install prompt
 - ✅ Service Worker + offline
@@ -1554,10 +1601,12 @@ npm run test -w @repo/web -- __tests__/plans.test.ts
 ## SPRINT v2.0 — V2.9.3: Web Push notifications — 14-11-2026
 
 ### Modelo
+
 - `PushSubscription`: endpoint + p256dh + auth + userAgent, único por endpoint.
 - Relaciones con `Member` y `Tenant`.
 
 ### Backend
+
 - `lib/push.ts`: `sendPushToMember` + `sendPushToTenant` con VAPID.
 - Auto-limpieza de subs expiradas (410/404).
 - `/api/push/subscribe` (upsert, 401 sin sesión, 400 payload inválido).
@@ -1565,16 +1614,20 @@ npm run test -w @repo/web -- __tests__/plans.test.ts
 - `awardSystemPoints` dispara push al desbloquear badge/título.
 
 ### Frontend
+
 - `usePushNotifications` hook (permission, subscribed, supported).
 - `PushNotificationsCard` en `/dashboard/settings/security`.
 
 ### SW
+
 - Handlers `push` (recibe) y `notificationclick` (abre URL al click).
 
 ### Tests
+
 - `push.test.ts` (2) → 207 passing.
 
 ### PWA COMPLETA
+
 - ✅ Manifest + icons
 - ✅ Install prompt
 - ✅ Service Worker + offline
@@ -1585,24 +1638,29 @@ npm run test -w @repo/web -- __tests__/plans.test.ts
 ## SPRINT v2.0 — V2.9.4: Settings para MEMBER — 14-11-2026
 
 ### Tabs dinámicos por rol
+
 - MEMBER/COACH: Account + Security.
 - ADMIN/OWNER: Account + Profile + Security + Subscription.
 - Redirect `/dashboard/settings` → `/account` (staff) o `/profile` (owner/admin).
 
 ### Página `/dashboard/settings/account`
+
 - Form editable: apodo, bio, email, teléfono, avatar.
 - Campos readonly: firstName, lastName (controlados por coach).
 - Server Action `updateMyAccountAction` con Zod.
 - Cualquier miembro del tenant puede editar SU propio perfil.
 
 ### Sidebar
+
 - "Configuración" visible para TODOS los roles, apunta a `/settings/account`.
 
 ### Guards
+
 - `/settings/profile` → solo OWNER/ADMIN. MEMBER → `/settings/account`.
 - `/settings/subscription` → solo OWNER/ADMIN.
 
 ### Tests
+
 - `settings-member.test.ts` (3) → 210 passing.
 
 ---
@@ -1610,6 +1668,7 @@ npm run test -w @repo/web -- __tests__/plans.test.ts
 ## SPRINT v2.0 — V2.10: Blog CRUD + Banner carrusel — 14-11-2026
 
 ### Blog
+
 - Modelo `Post` extendido: `slug`, `excerpt`, `coverColor`, `publishedAt`.
 - `/dashboard/blog` con lista de posts (grid 3 cols, estados publish/draft).
 - Editor `/dashboard/blog/new` y `/dashboard/blog/[id]` con título, resumen, color portada, contenido.
@@ -1618,6 +1677,7 @@ npm run test -w @repo/web -- __tests__/plans.test.ts
 - Permisos: solo OWNER/ADMIN.
 
 ### Banner carrusel
+
 - Modelo `NewsBanner` con title, description, CTA, color, icon, fechas.
 - `<NewsCarousel>` con autoplay 6s, dots, flechas, swipe-ready.
 - Integrado en `/dashboard` arriba del PlanBanner.
@@ -1625,20 +1685,22 @@ npm run test -w @repo/web -- __tests__/plans.test.ts
 - Tab "Banners" en settings.
 
 ### Tests
-- `blog.test.ts` (3) + `news-banner.test.ts` (2) → 215 passing.
 
+- `blog.test.ts` (3) + `news-banner.test.ts` (2) → 215 passing.
 
 ---
 
 ## SPRINT v2.0 — V2.12A: Exercise Library (packages/exercise/) — 15-11-2026
 
 ### Nueva estructura
+
 - **Package nuevo:** `packages/exercise/` con exports: `.`, `./actions`, `./components`, `./services`, `./types`, `./schemas`, `./seed`.
 - **apps/web solo tiene shim:** `app/dashboard/exercises/page.tsx` (~20 líneas).
 - **Config actualizada:** `next.config.mjs` transpilePackages + `globals.css` @source.
 - **`withActionLogging` disponible en `@repo/logger`** para packages independientes.
 
 ### Package content
+
 - `types.ts`: MuscleGroup, EquipmentType, ExerciseData, labels.
 - `schemas.ts`: Zod validation.
 - `queries/`: Prisma access (thin).
@@ -1649,63 +1711,99 @@ npm run test -w @repo/web -- __tests__/plans.test.ts
 - **33 ejercicios globales** (fuerza, cardio, HIIT, flexibilidad, PF).
 
 ### Tests
-- `exercise-library.test.ts` (3) → 218 passing.
 
+- `exercise-library.test.ts` (3) → 218 passing.
 
 ---
 
 ## SPRINT v2.0 — V2.12B: Mission + Exercises + Coach Builder — 15-11-2026
 
 ### Schema
+
 - `Mission.durationMinutes: Int?` (null = sin timer, backward compat).
 - `Mission.templateName: String?` (identifica si vino de template).
 - `MissionExercise` (junction): exerciseId, customName, sets, reps, durationSec, restSec, order, notes.
 - Backward compat: misiones existentes sin exercises siguen funcionando con "Completar".
 
 ### Templates
+
 - 4 templates: HIIT Básico (10min), Fuerza Piernas (20min), Core Fuerte (8min), Movilidad (10min).
 - `createMissionFromTemplateAction` resuelve ejercicios por nombre y crea misión inactiva para que coach revise.
 
 ### Server Actions
+
 - `addExerciseToMissionAction`, `updateMissionExerciseAction`, `deleteMissionExerciseAction`, `reorderMissionExercisesAction`, `updateMissionDurationAction`.
 - `withActionLogging` desde `@repo/logger/server`.
 
 ### UI Coach
+
 - `/dashboard/missions/manage/new` con botones de template + form básico.
 - `/dashboard/missions/manage/[id]` con MissionBuilder (picker + lista reorderable + edición inline de sets/reps/rest).
 - Badge "⏱ X min · Y ejercicios" en listado.
 
 ### UI Member (safety)
+
 - Si misión tiene exercises → badge "⏱ Con timer (próximamente)" sobre "Completar".
 - El botón "Completar" sigue funcionando igual hasta V2.12C.
 
 ### Tests
-- `mission-builder.test.ts` (4) → 222 passing.
 
+- `mission-builder.test.ts` (4) → 222 passing.
 
 ---
 
 ## SPRINT v2.0 — V2.12B.5a: Training Hub + CRUD — 15-11-2026
 
 ### CRUD Ejercicios
+
 - `updateCustomExerciseAction`: solo ejercicios custom del tenant.
 - `deleteCustomExerciseAction`: solo custom. Globales protegidos.
 - `ExercisePicker`: props `onEdit`, `onDelete` → botones solo en custom.
 - `ExerciseManager`: modal edit + confirmDanger delete.
 
 ### Templates custom
+
 - Modelo `MissionTemplate` con exercises como JSON.
 - `createCustomTemplateAction`, `deleteCustomTemplateAction`, `applyCustomTemplateAction`.
 - `/dashboard/training/templates` con cards: 4 sistema (badge) + custom (edit/delete).
 
 ### Hub unificado
+
 - `/dashboard/training` con tabs: Ejercicios, Plantillas, Misiones, Links.
 - URLs viejas redirigen (`/dashboard/exercises` → `/training/exercises`).
 - Sidebar: 1 solo item "Entrenamiento" para coach.
 
 ### Compatibilidad
+
 - `/dashboard/missions` (member) sigue separado.
 - Todos los paths viejos siguen funcionando.
 
 ### Tests
+
 - `training-hub.test.ts` (4) → 226 passing.
+
+---
+
+## SPRINT v2.0 — V2.12C: Mission Runner Timer — 15-11-2026
+
+### Schema
+
+- `MemberMission`: + `startedAt`, `finishedAt`, `totalSeconds`, `seriesCompleted` (Json), `completedAt` nullable.
+
+### Server Actions
+
+- `startMissionAction`: crea/inicia MemberMission. Retorna resume si ya estaba en curso.
+- `finishMissionAction`: marca completo + otorga XP vía `awardSystemPoints` + retorna levelUp/badges.
+
+### Componente
+
+- `MissionRunner.tsx`: timer persistente, countdown 3-2-1, tickets por serie, auto-finish al completar, auto-save localStorage cada 5s. Timer overtime → rojo.
+
+### Integración
+
+- `MissionsClient`: misiones con exercises → "Iniciar misión" → abre runner.
+- Misiones sin exercises → "Completar" intacto (backward compat).
+
+### Tests
+
+- `mission-runner.test.ts` (4) → 230 passing.

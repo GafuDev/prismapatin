@@ -47,11 +47,17 @@ export const getMyMissions = withActionLogging("getMyMissions", async () => {
   const missions = await prisma.mission.findMany({
     where: { tenantId: member.tenantId, isActive: true },
     orderBy: [{ type: "asc" }, { xpReward: "asc" }],
-    include: { _count: { select: { exercises: true } } },
+    include: {
+      _count: { select: { exercises: true } },
+      exercises: {
+        orderBy: { order: "asc" },
+        include: { exercise: { select: { name: true } } },
+      },
+    },
   });
 
   const completions = await prisma.memberMission.findMany({
-    where: { memberId: member.id },
+    where: { memberId: member.id, completedAt: { not: null } },
     select: { missionId: true, periodKey: true },
   });
   const completedKeys = new Set(
@@ -63,6 +69,14 @@ export const getMyMissions = withActionLogging("getMyMissions", async () => {
     data: missions.map((mission) => ({
       ...mission,
       exerciseCount: mission._count.exercises,
+      exercisesFormatted: mission.exercises.map((e) => ({
+        id: e.id,
+        exerciseName: e.exercise?.name ?? e.customName ?? "Ejercicio",
+        sets: e.sets,
+        reps: e.reps,
+        durationSec: e.durationSec,
+        restSec: e.restSec,
+      })),
       completed: completedKeys.has(`${mission.id}:${getMissionPeriodKey(mission.type)}`),
     })),
   };

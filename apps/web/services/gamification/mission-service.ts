@@ -76,7 +76,9 @@ export async function completeMemberMission(memberId: string, tenantId: string, 
   if (existing) return { success: false as const, error: "ALREADY_COMPLETED" };
 
   await prisma.$transaction([
-    prisma.memberMission.create({ data: { memberId, missionId, periodKey } }),
+    prisma.memberMission.create({
+      data: { memberId, missionId, periodKey, completedAt: new Date() }
+    }),
     prisma.pointLog.create({
       data: {
         memberId,
