@@ -69,7 +69,7 @@ function MissionCard({ m, onToggle, onDelete }: MissionCardProps) {
         <StatusBadge active={m.isActive} onClick={() => onToggle(m.id)} size="sm" />
         <div className="flex items-center gap-1">
           <Link
-            href={`/dashboard/missions/manage/${m.id}`}
+            href={`/dashboard/training/missions/${m.id}`}
             className="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-50 min-h-[44px] min-w-[44px] flex items-center justify-center cursor-pointer"
             title="Configurar y editar ejercicios"
           >
@@ -131,7 +131,7 @@ export default function MissionManager({ initialMissions }: { initialMissions: M
           <p className="text-xs text-slate-500">Crea y administra misiones y ejercicios para las deportistas</p>
         </div>
         <Link
-          href="/dashboard/missions/manage/new"
+          href="/dashboard/training/missions/new"
           className="px-4 py-2.5 rounded-xl text-white text-xs font-bold shadow-md hover:opacity-90 flex items-center gap-1.5 cursor-pointer min-h-[44px]"
           style={{ backgroundColor: "var(--brand-primary)" }}
         >

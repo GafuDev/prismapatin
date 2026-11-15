@@ -1,1 +1,6 @@
-export { getExercisesAction, createCustomExerciseAction } from "./exercise-actions";
+export {
+  getExercisesAction,
+  createCustomExerciseAction,
+  updateCustomExerciseAction,
+  deleteCustomExerciseAction,
+} from "./exercise-actions";

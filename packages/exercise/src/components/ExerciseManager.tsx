@@ -1,11 +1,14 @@
 "use client";
 
 import * as React from "react";
-import { useState } from "react";
+import { useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
 import { Plus } from "lucide-react";
 import type { ExerciseData } from "../types";
 import ExercisePicker from "./ExercisePicker";
 import ExerciseForm from "./ExerciseForm";
+import { deleteCustomExerciseAction } from "../actions/exercise-actions";
+import Swal from "sweetalert2";
 
 interface ExerciseManagerProps {
   exercises: ExerciseData[];
@@ -47,24 +50,66 @@ function ManagerHeader({
 }
 
 export default function ExerciseManager({ exercises, canCreate }: ExerciseManagerProps) {
+  const router = useRouter();
+  const [, startTransition] = useTransition();
   const [isCreating, setIsCreating] = useState(false);
+  const [editing, setEditing] = useState<ExerciseData | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+
+  function handleEdit(ex: ExerciseData) {
+    setEditing(ex);
+  }
+
+  async function handleDelete(ex: ExerciseData) {
+    const res = await Swal.fire({
+      title: "¿Eliminar ejercicio?",
+      text: `"${ex.name}" se eliminará permanentemente.`,
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonText: "Sí, eliminar",
+      cancelButtonText: "Cancelar",
+      confirmButtonColor: "#ef4444",
+    });
+    if (!res.isConfirmed) return;
+
+    startTransition(async () => {
+      const result = await deleteCustomExerciseAction(ex.id);
+      if (result.success) {
+        void Swal.fire({ title: "Eliminado", icon: "success", timer: 1500, showConfirmButton: false });
+        router.refresh();
+      } else {
+        void Swal.fire({ title: "Error al eliminar", text: result.error, icon: "error" });
+      }
+    });
+  }
+
+  const showForm = isCreating || Boolean(editing);
 
   return (
     <div className="space-y-6">
       <ManagerHeader
         canCreate={canCreate}
-        isCreating={isCreating}
+        isCreating={showForm}
         setIsCreating={setIsCreating}
       />
 
-      {isCreating && <ExerciseForm onClose={() => setIsCreating(false)} />}
+      {showForm && (
+        <ExerciseForm
+          initialData={editing}
+          onClose={() => {
+            setIsCreating(false);
+            setEditing(null);
+          }}
+        />
+      )}
 
       <section className="bg-white rounded-3xl border border-slate-100 shadow-sm p-6">
         <ExercisePicker
           exercises={exercises}
           selectedExerciseId={selectedId}
           onSelect={(ex) => setSelectedId(ex.id)}
+          onEdit={canCreate ? handleEdit : undefined}
+          onDelete={canCreate ? handleDelete : undefined}
         />
       </section>
     </div>

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* eslint-disable no-undef, no-console, @typescript-eslint/no-var-requires */
+/* eslint-disable no-undef */
 /**
  * scripts/security-audit-full.mjs — Auditoría de seguridad estricta Prisma Patín.
  *

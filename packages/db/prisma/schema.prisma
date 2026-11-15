@@ -73,6 +73,7 @@ model Tenant {
   pushSubscriptions PushSubscription[]
   newsBanners      NewsBanner[]
   exercises        Exercise[]
+  missionTemplates MissionTemplate[]
 }
 
 model User {
@@ -528,4 +529,23 @@ model MissionExercise {
   exercise    Exercise? @relation(fields: [exerciseId], references: [id], onDelete: SetNull)
 
   @@index([missionId, order])
+}
+
+model MissionTemplate {
+  id              String        @id @default(cuid())
+  tenantId        String
+  name            String
+  description     String?
+  type            MissionType
+  xpReward        Int
+  durationMinutes Int?
+  icon            String?
+  exercises       Json          // MissionTemplateExercise[] serializado
+  isActive        Boolean       @default(true)
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+  tenant          Tenant        @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, name])
+  @@index([tenantId, isActive])
 }

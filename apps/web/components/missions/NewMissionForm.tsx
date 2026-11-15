@@ -39,7 +39,7 @@ export default function NewMissionForm({ availableExercises }: NewMissionFormPro
         isActive: false,
       });
       if (res.success && res.data) {
-        router.push(`/dashboard/missions/manage/${res.data.id}`);
+        router.push(`/dashboard/training/missions/${res.data.id}`);
       } else {
         void toastError(res.error ?? "Error al crear misión");
       }
@@ -50,7 +50,7 @@ export default function NewMissionForm({ availableExercises }: NewMissionFormPro
     startTransition(async () => {
       const res = await createMissionFromTemplateAction(templateKey);
       if (res.success && res.missionId) {
-        router.push(`/dashboard/missions/manage/${res.missionId}`);
+        router.push(`/dashboard/training/missions/${res.missionId}`);
       } else {
         void toastError(res.error ?? "Error al crear template");
       }
@@ -60,7 +60,7 @@ export default function NewMissionForm({ availableExercises }: NewMissionFormPro
   return (
     <div className="max-w-4xl mx-auto space-y-6">
       <div className="flex items-center gap-3">
-        <Link href="/dashboard/missions/manage" className="p-2 rounded-xl hover:bg-slate-100">
+        <Link href="/dashboard/training/missions" className="p-2 rounded-xl hover:bg-slate-100">
           <ArrowLeft className="w-5 h-5" />
         </Link>
         <div>

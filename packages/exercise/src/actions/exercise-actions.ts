@@ -2,9 +2,25 @@
 
 import { getServerSession } from "next-auth";
 import { authOptions } from "@repo/auth";
+import { prisma } from "@repo/db";
 import { revalidatePath } from "next/cache";
 import { listExercises, addCustomExercise } from "../services/exercise-service";
+import { exerciseInputSchema } from "../schemas";
 import { withActionLogging } from "@repo/logger/server";
+
+async function getAuthorizedSession() {
+  const session = await getServerSession(authOptions);
+  if (!session?.user?.tenantId) return { session: null, error: "UNAUTHORIZED" as const };
+  if (!["COACH", "ADMIN", "OWNER"].includes(session.user.role ?? "")) {
+    return { session: null, error: "FORBIDDEN" as const };
+  }
+  return { session, error: null };
+}
+
+function revalidateExercisePaths() {
+  revalidatePath("/dashboard/training");
+  revalidatePath("/dashboard/exercises");
+}
 
 export async function getExercisesAction() {
   return withActionLogging("getExercisesAction", async () => {
@@ -12,7 +28,6 @@ export async function getExercisesAction() {
     if (!session?.user?.tenantId) {
       return { success: false as const, error: "UNAUTHORIZED", data: null };
     }
-
     const exercises = await listExercises(session.user.tenantId);
     return { success: true as const, error: null, data: exercises };
   })();
@@ -20,16 +35,62 @@ export async function getExercisesAction() {
 
 export async function createCustomExerciseAction(input: unknown) {
   return withActionLogging("createCustomExerciseAction", async () => {
-    const session = await getServerSession(authOptions);
-    if (!session?.user?.tenantId) return { success: false as const, error: "UNAUTHORIZED" };
-    if (!["COACH", "ADMIN", "OWNER"].includes(session.user.role ?? "")) {
-      return { success: false as const, error: "FORBIDDEN" };
-    }
+    const { session, error } = await getAuthorizedSession();
+    if (error || !session) return { success: false as const, error: error ?? "UNAUTHORIZED" };
 
     const result = await addCustomExercise(session.user.tenantId, input);
     if (!result.ok) return { success: false as const, error: result.error };
 
-    revalidatePath("/dashboard/exercises");
+    revalidateExercisePaths();
     return { success: true as const, exerciseId: result.exerciseId };
+  })();
+}
+
+export async function updateCustomExerciseAction(exerciseId: string, input: unknown) {
+  return withActionLogging("updateCustomExerciseAction", async () => {
+    const { session, error } = await getAuthorizedSession();
+    if (error || !session) return { success: false as const, error: error ?? "UNAUTHORIZED" };
+
+    const existing = await prisma.exercise.findFirst({
+      where: { id: exerciseId, tenantId: session.user.tenantId },
+    });
+    if (!existing) return { success: false as const, error: "NOT_FOUND" };
+
+    const parsed = exerciseInputSchema.safeParse(input);
+    if (!parsed.success) return { success: false as const, error: "BAD_REQUEST" };
+
+    await prisma.exercise.update({
+      where: { id: exerciseId },
+      data: {
+        name: parsed.data.name,
+        category: parsed.data.category,
+        muscleGroup: parsed.data.muscleGroup,
+        equipment: parsed.data.equipment,
+        defaultSets: parsed.data.defaultSets,
+        defaultReps: parsed.data.defaultReps ?? null,
+        defaultDurationSec: parsed.data.defaultDurationSec ?? null,
+        defaultRestSec: parsed.data.defaultRestSec,
+        description: parsed.data.description ?? null,
+      },
+    });
+
+    revalidateExercisePaths();
+    return { success: true as const };
+  })();
+}
+
+export async function deleteCustomExerciseAction(exerciseId: string) {
+  return withActionLogging("deleteCustomExerciseAction", async () => {
+    const { session, error } = await getAuthorizedSession();
+    if (error || !session) return { success: false as const, error: error ?? "UNAUTHORIZED" };
+
+    const existing = await prisma.exercise.findFirst({
+      where: { id: exerciseId, tenantId: session.user.tenantId },
+    });
+    if (!existing) return { success: false as const, error: "NOT_FOUND" };
+
+    await prisma.exercise.delete({ where: { id: exerciseId } });
+    revalidateExercisePaths();
+    return { success: true as const };
   })();
 }

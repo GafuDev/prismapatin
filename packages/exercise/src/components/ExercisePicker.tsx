@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useState, useMemo } from "react";
-import { Search, Dumbbell, Clock, RotateCcw } from "lucide-react";
+import { Search, Dumbbell, Clock, RotateCcw, Pencil, Trash2 } from "lucide-react";
 import type { ExerciseData, MuscleGroup } from "../types";
 import { MUSCLE_LABELS, EQUIPMENT_LABELS } from "../types";
 
@@ -13,6 +13,8 @@ interface ExercisePickerProps {
   selectedExerciseId?: string | null;
   onSelect: (exercise: ExerciseData) => void;
   compact?: boolean;
+  onEdit?: (exercise: ExerciseData) => void;
+  onDelete?: (exercise: ExerciseData) => void;
 }
 
 function SearchAndCategoryFilters({
@@ -63,10 +65,14 @@ function ExercisePickerCard({
   exercise,
   isSelected,
   onSelect,
+  onEdit,
+  onDelete,
 }: {
   exercise: ExerciseData;
   isSelected: boolean;
   onSelect: (ex: ExerciseData) => void;
+  onEdit?: (ex: ExerciseData) => void;
+  onDelete?: (ex: ExerciseData) => void;
 }) {
   return (
     <div
@@ -84,9 +90,35 @@ function ExercisePickerCard({
           </span>
           <h4 className="text-sm font-bold text-slate-900">{exercise.name}</h4>
         </div>
-        <span className="text-[10px] px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 font-semibold shrink-0">
-          {EQUIPMENT_LABELS[exercise.equipment] ?? exercise.equipment}
-        </span>
+        <div className="flex items-center gap-1.5 shrink-0">
+          <span className="text-[10px] px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 font-semibold shrink-0">
+            {EQUIPMENT_LABELS[exercise.equipment] ?? exercise.equipment}
+          </span>
+          {exercise.tenantId && (onEdit || onDelete) && (
+            <div className="flex items-center gap-0.5">
+              {onEdit && (
+                <button
+                  type="button"
+                  onClick={(e) => { e.stopPropagation(); onEdit(exercise); }}
+                  className="p-1 text-slate-400 hover:text-blue-600 rounded-md hover:bg-slate-50 cursor-pointer"
+                  aria-label="Editar"
+                >
+                  <Pencil className="w-3.5 h-3.5" />
+                </button>
+              )}
+              {onDelete && (
+                <button
+                  type="button"
+                  onClick={(e) => { e.stopPropagation(); onDelete(exercise); }}
+                  className="p-1 text-slate-400 hover:text-rose-600 rounded-md hover:bg-slate-50 cursor-pointer"
+                  aria-label="Eliminar"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                </button>
+              )}
+            </div>
+          )}
+        </div>
       </div>
       <div className="flex items-center gap-3 text-xs text-slate-500 mt-auto pt-1 border-t border-slate-50">
         <span className="flex items-center gap-1 font-medium">
@@ -114,6 +146,8 @@ export default function ExercisePicker({
   selectedExerciseId,
   onSelect,
   compact = false,
+  onEdit,
+  onDelete,
 }: ExercisePickerProps) {
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("TODOS");
@@ -149,6 +183,8 @@ export default function ExercisePicker({
               exercise={ex}
               isSelected={selectedExerciseId === ex.id}
               onSelect={onSelect}
+              onEdit={onEdit}
+              onDelete={onDelete}
             />
           ))
         )}

@@ -1681,3 +1681,31 @@ npm run test -w @repo/web -- __tests__/plans.test.ts
 
 ### Tests
 - `mission-builder.test.ts` (4) → 222 passing.
+
+
+---
+
+## SPRINT v2.0 — V2.12B.5a: Training Hub + CRUD — 15-11-2026
+
+### CRUD Ejercicios
+- `updateCustomExerciseAction`: solo ejercicios custom del tenant.
+- `deleteCustomExerciseAction`: solo custom. Globales protegidos.
+- `ExercisePicker`: props `onEdit`, `onDelete` → botones solo en custom.
+- `ExerciseManager`: modal edit + confirmDanger delete.
+
+### Templates custom
+- Modelo `MissionTemplate` con exercises como JSON.
+- `createCustomTemplateAction`, `deleteCustomTemplateAction`, `applyCustomTemplateAction`.
+- `/dashboard/training/templates` con cards: 4 sistema (badge) + custom (edit/delete).
+
+### Hub unificado
+- `/dashboard/training` con tabs: Ejercicios, Plantillas, Misiones, Links.
+- URLs viejas redirigen (`/dashboard/exercises` → `/training/exercises`).
+- Sidebar: 1 solo item "Entrenamiento" para coach.
+
+### Compatibilidad
+- `/dashboard/missions` (member) sigue separado.
+- Todos los paths viejos siguen funcionando.
+
+### Tests
+- `training-hub.test.ts` (4) → 226 passing.

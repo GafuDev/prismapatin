@@ -4,11 +4,13 @@ import * as React from "react";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Save, X } from "lucide-react";
-import { createCustomExerciseAction } from "../actions/exercise-actions";
+import { createCustomExerciseAction, updateCustomExerciseAction } from "../actions/exercise-actions";
+import type { ExerciseData } from "../types";
 import Swal from "sweetalert2";
 
 interface ExerciseFormProps {
   onClose: () => void;
+  initialData?: ExerciseData | null;
 }
 
 interface FormFields {
@@ -38,9 +40,15 @@ function buildPayload(f: FormFields) {
   };
 }
 
-async function notifyAndClose(res: { success: boolean; error?: string }, onClose: () => void, refresh: () => void) {
+async function notifyAndClose(
+  res: { success: boolean; error?: string },
+  isEdit: boolean,
+  onClose: () => void,
+  refresh: () => void
+) {
   if (res.success) {
-    void Swal.fire({ title: "Ejercicio creado", icon: "success", timer: 1500, showConfirmButton: false });
+    const msg = isEdit ? "Ejercicio actualizado" : "Ejercicio creado";
+    void Swal.fire({ title: msg, icon: "success", timer: 1500, showConfirmButton: false });
     onClose();
     refresh();
   } else {
@@ -48,19 +56,25 @@ async function notifyAndClose(res: { success: boolean; error?: string }, onClose
   }
 }
 
-export default function ExerciseForm({ onClose }: ExerciseFormProps) {
+export default function ExerciseForm({ onClose, initialData }: ExerciseFormProps) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
-  const [name, setName] = useState("");
-  const [category, setCategory] = useState<FormFields["category"]>("FUERZA");
-  const [muscleGroup, setMuscleGroup] = useState<FormFields["muscleGroup"]>("LOWER_BODY");
-  const [equipment, setEquipment] = useState<FormFields["equipment"]>("NONE");
-  const [isDuration, setIsDuration] = useState(false);
-  const [sets, setSets] = useState(3);
-  const [reps, setReps] = useState(12);
-  const [durationSec, setDurationSec] = useState(30);
-  const [restSec, setRestSec] = useState(60);
-  const [description, setDescription ] = useState(""); //setDescription
+  const [name, setName] = useState(initialData?.name ?? "");
+  const [category, setCategory] = useState<FormFields["category"]>(
+    (initialData?.category as FormFields["category"]) ?? "FUERZA"
+  );
+  const [muscleGroup, setMuscleGroup] = useState<FormFields["muscleGroup"]>(
+    (initialData?.muscleGroup as FormFields["muscleGroup"]) ?? "LOWER_BODY"
+  );
+  const [equipment, setEquipment] = useState<FormFields["equipment"]>(
+    (initialData?.equipment as FormFields["equipment"]) ?? "NONE"
+  );
+  const [isDuration, setIsDuration] = useState(Boolean(initialData?.defaultDurationSec));
+  const [sets, setSets] = useState(initialData?.defaultSets ?? 3);
+  const [reps, setReps] = useState(initialData?.defaultReps ?? 12);
+  const [durationSec, setDurationSec] = useState(initialData?.defaultDurationSec ?? 30);
+  const [restSec, setRestSec] = useState(initialData?.defaultRestSec ?? 60);
+  const [description, setDescription] = useState(initialData?.description ?? "");
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -70,15 +84,19 @@ export default function ExerciseForm({ onClose }: ExerciseFormProps) {
       sets, reps, durationSec, restSec, description,
     });
     startTransition(async () => {
-      const res = await createCustomExerciseAction(payload);
-      await notifyAndClose(res, onClose, () => router.refresh());
+      const res = initialData
+        ? await updateCustomExerciseAction(initialData.id, payload)
+        : await createCustomExerciseAction(payload);
+      await notifyAndClose(res, Boolean(initialData), onClose, () => router.refresh());
     });
   };
 
   return (
     <form onSubmit={handleSubmit} className="bg-white rounded-3xl border border-slate-100 shadow-md p-6 space-y-4">
       <div className="flex items-center justify-between">
-        <h3 className="text-base font-black text-slate-900">Crear Ejercicio Personalizado</h3>
+        <h3 className="text-base font-black text-slate-900">
+          {initialData ? "Editar Ejercicio" : "Crear Ejercicio Personalizado"}
+        </h3>
         <button type="button" onClick={onClose} className="p-1 rounded-lg text-slate-400 hover:text-slate-600">
           <X className="w-5 h-5" />
         </button>
@@ -200,21 +218,20 @@ export default function ExerciseForm({ onClose }: ExerciseFormProps) {
         </div>
       </div>
 
-            <div>
-        <label className="text-xs font-bold text-slate-600 block mb-1">
-          Descripción (opcional)
-        </label>
-        <textarea
-          value={description}
-          onChange={(e) => setDescription(e.target.value)}
-          maxLength={300}
-          rows={2}
-          placeholder="Ej: Cuerda elástica a la altura de las rodillas"
-          className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm"
-        />
-        <p className="text-[10px] text-slate-400 mt-1">{description.length}/300</p>
-      </div>
-
+<div>
+  <label className="text-xs font-bold text-slate-600 block mb-1">
+    Descripción técnica (opcional)
+  </label>
+  <textarea
+    value={description}
+    onChange={(e) => setDescription(e.target.value)}
+    maxLength={300}
+    rows={3}
+    placeholder="Ej: Pies al ancho de hombros, bajar hasta 90°, subir controlado"
+    className="w-full px-4 py-2 rounded-xl border border-slate-200 text-sm resize-none"
+  />
+  <p className="text-[10px] text-slate-400 mt-1">{description.length}/300</p>
+</div>
 
       <div className="flex justify-end gap-2 pt-2">
         <button type="button" onClick={onClose} className="px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-50 rounded-xl">
@@ -227,7 +244,7 @@ export default function ExerciseForm({ onClose }: ExerciseFormProps) {
           style={{ backgroundColor: "var(--brand-primary)" }}
         >
           <Save className="w-4 h-4" />
-          {isPending ? "Guardando…" : "Guardar Ejercicio"}
+          {isPending ? "Guardando…" : initialData ? "Actualizar Ejercicio" : "Guardar Ejercicio"}
         </button>
       </div>
     </form>
