@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { UserCircle, Building2, Shield, CreditCard } from "lucide-react";
+import { UserCircle, Building2, Shield, CreditCard, Megaphone } from "lucide-react";
 import type { SettingsTab } from "./tabs";
 
 export { ALL_TABS, getTabsForRole } from "./tabs";
@@ -12,6 +12,7 @@ export type { SettingsTab };
 const ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
   "/dashboard/settings/account": UserCircle,
   "/dashboard/settings/profile": Building2,
+  "/dashboard/settings/banners": Megaphone,
   "/dashboard/settings/security": Shield,
   "/dashboard/settings/subscription": CreditCard,
 };

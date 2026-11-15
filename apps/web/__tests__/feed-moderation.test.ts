@@ -34,7 +34,8 @@ vi.mock("next-auth", () => ({
 vi.mock("@repo/auth", () => ({ authOptions: {} }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("@repo/logger", () => ({
-  logger: { info: vi.fn(), error: vi.fn(), warn: vi.fn(), debug: vi.fn() }
+  logger: { info: vi.fn(), error: vi.fn(), warn: vi.fn(), debug: vi.fn() },
+  withActionLogging: (_name: string, fn: (...args: unknown[]) => unknown) => fn,
 }));
 
 describe("Fase 7.5 — Moderación de Feed", () => {

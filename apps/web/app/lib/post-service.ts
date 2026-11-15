@@ -42,8 +42,11 @@ export async function getPost(id: string, session: SessionClaims) {
 
 export async function createPost(payload: unknown, session: SessionClaims) {
   try {
+    const parsed = createPostSchema.parse(payload);
+    const slug = `${parsed.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "")}-${Date.now()}`;
     const data = {
-      ...createPostSchema.parse(payload),
+      ...parsed,
+      slug,
       ...getTenantFilter(session),
       authorId: session.userId
     };

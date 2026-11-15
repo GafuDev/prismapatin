@@ -3,7 +3,7 @@
  * VAPID + web-push para enviar notificaciones a suscripciones guardadas.
  * Si VAPID no configurado → no-op silencioso (degradación controlada).
  */
-import webpush from "web-push";
+import * as webpushNs from "web-push";
 import { prisma } from "@repo/db";
 import { logger } from "@repo/logger";
 
@@ -15,7 +15,7 @@ function ensureVapid(): boolean {
   const privateKey = process.env.VAPID_PRIVATE_KEY;
   const subject = process.env.VAPID_SUBJECT ?? "mailto:soporte@prismapatin.cl";
   if (!publicKey || !privateKey) return false;
-  webpush.setVapidDetails(subject, publicKey, privateKey);
+  webpushNs.setVapidDetails(subject, publicKey, privateKey);
   vapidConfigured = true;
   return true;
 }
@@ -43,7 +43,7 @@ async function sendToSub(
   memberId?: string
 ): Promise<boolean> {
   try {
-    await webpush.sendNotification(
+    await webpushNs.sendNotification(
       { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } },
       payloadStr
     );

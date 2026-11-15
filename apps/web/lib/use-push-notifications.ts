@@ -8,7 +8,8 @@ function urlBase64ToUint8Array(base64String: string): Uint8Array {
   const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
   const base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
   const rawData = atob(base64);
-  const arr = new Uint8Array(rawData.length);
+  const buffer = new ArrayBuffer(rawData.length);   // ← ArrayBuffer explícito
+  const arr = new Uint8Array(buffer);
   for (let i = 0; i < rawData.length; ++i) arr[i] = rawData.charCodeAt(i);
   return arr;
 }
@@ -62,7 +63,7 @@ export function usePushNotifications() {
 
       const sub = await reg.pushManager.subscribe({
         userVisibleOnly: true,
-        applicationServerKey: urlBase64ToUint8Array(publicKey),
+        applicationServerKey: urlBase64ToUint8Array(publicKey) as BufferSource,   // ← cast
       });
 
       const ok = await postSubscription(sub);

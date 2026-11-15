@@ -24,7 +24,7 @@ const nextConfig = {
   typescript: {
     ignoreBuildErrors: false
   },
-  transpilePackages: ["@repo/auth", "@repo/db", "@repo/logger", "@repo/types"],
+  transpilePackages: ["@repo/auth", "@repo/db", "@repo/logger", "@repo/types", "@repo/exercise"],
   images: {
     unoptimized: false,
     formats: ["image/avif", "image/webp"],

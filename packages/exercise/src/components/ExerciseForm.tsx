@@ -1,0 +1,235 @@
+"use client";
+
+import * as React from "react";
+import { useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import { Save, X } from "lucide-react";
+import { createCustomExerciseAction } from "../actions/exercise-actions";
+import Swal from "sweetalert2";
+
+interface ExerciseFormProps {
+  onClose: () => void;
+}
+
+interface FormFields {
+  name: string;
+  category: "FUERZA" | "CARDIO" | "HIIT" | "FLEXIBILIDAD" | "PF";
+  muscleGroup: "UPPER_BODY" | "LOWER_BODY" | "CORE" | "FULL_BODY" | "CARDIO" | "FLEXIBILITY";
+  equipment: "NONE" | "ELASTIC_BAND" | "KETTLEBELL" | "DUMBBELL" | "MAT" | "CHAIR";
+  isDuration: boolean;
+  sets: number;
+  reps: number;
+  durationSec: number;
+  restSec: number;
+  description: string;
+}
+
+function buildPayload(f: FormFields) {
+  return {
+    name: f.name.trim(),
+    category: f.category,
+    muscleGroup: f.muscleGroup,
+    equipment: f.equipment,
+    defaultSets: f.sets,
+    defaultReps: f.isDuration ? undefined : f.reps,
+    defaultDurationSec: f.isDuration ? f.durationSec : undefined,
+    defaultRestSec: f.restSec,
+    description: f.description.trim() || undefined,
+  };
+}
+
+async function notifyAndClose(res: { success: boolean; error?: string }, onClose: () => void, refresh: () => void) {
+  if (res.success) {
+    void Swal.fire({ title: "Ejercicio creado", icon: "success", timer: 1500, showConfirmButton: false });
+    onClose();
+    refresh();
+  } else {
+    void Swal.fire({ title: "Error al guardar", text: res.error, icon: "error" });
+  }
+}
+
+export default function ExerciseForm({ onClose }: ExerciseFormProps) {
+  const router = useRouter();
+  const [isPending, startTransition] = useTransition();
+  const [name, setName] = useState("");
+  const [category, setCategory] = useState<FormFields["category"]>("FUERZA");
+  const [muscleGroup, setMuscleGroup] = useState<FormFields["muscleGroup"]>("LOWER_BODY");
+  const [equipment, setEquipment] = useState<FormFields["equipment"]>("NONE");
+  const [isDuration, setIsDuration] = useState(false);
+  const [sets, setSets] = useState(3);
+  const [reps, setReps] = useState(12);
+  const [durationSec, setDurationSec] = useState(30);
+  const [restSec, setRestSec] = useState(60);
+  const [description, setDescription ] = useState(""); //setDescription
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (name.trim().length < 2) return;
+    const payload = buildPayload({
+      name, category, muscleGroup, equipment, isDuration,
+      sets, reps, durationSec, restSec, description,
+    });
+    startTransition(async () => {
+      const res = await createCustomExerciseAction(payload);
+      await notifyAndClose(res, onClose, () => router.refresh());
+    });
+  };
+
+  return (
+    <form onSubmit={handleSubmit} className="bg-white rounded-3xl border border-slate-100 shadow-md p-6 space-y-4">
+      <div className="flex items-center justify-between">
+        <h3 className="text-base font-black text-slate-900">Crear Ejercicio Personalizado</h3>
+        <button type="button" onClick={onClose} className="p-1 rounded-lg text-slate-400 hover:text-slate-600">
+          <X className="w-5 h-5" />
+        </button>
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label className="text-xs font-bold text-slate-600 block mb-1">Nombre</label>
+          <input
+            type="text"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder="Ej: Salto con sentadilla"
+            className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm font-semibold"
+            required
+          />
+        </div>
+        <div>
+          <label className="text-xs font-bold text-slate-600 block mb-1">Categoría</label>
+          <select
+            value={category}
+            onChange={(e) => setCategory(e.target.value as typeof category)}
+            className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm font-semibold bg-white"
+          >
+            <option value="FUERZA">Fuerza</option>
+            <option value="CARDIO">Cardio</option>
+            <option value="HIIT">HIIT</option>
+            <option value="FLEXIBILIDAD">Flexibilidad</option>
+            <option value="PF">Preparación Física (PF)</option>
+          </select>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label className="text-xs font-bold text-slate-600 block mb-1">Grupo Muscular</label>
+          <select
+            value={muscleGroup}
+            onChange={(e) => setMuscleGroup(e.target.value as typeof muscleGroup)}
+            className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm font-semibold bg-white"
+          >
+            <option value="LOWER_BODY">Tren inferior</option>
+            <option value="UPPER_BODY">Tren superior</option>
+            <option value="CORE">Core</option>
+            <option value="FULL_BODY">Cuerpo completo</option>
+            <option value="CARDIO">Cardio</option>
+            <option value="FLEXIBILITY">Flexibilidad</option>
+          </select>
+        </div>
+        <div>
+          <label className="text-xs font-bold text-slate-600 block mb-1">Equipamiento</label>
+          <select
+            value={equipment}
+            onChange={(e) => setEquipment(e.target.value as typeof equipment)}
+            className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm font-semibold bg-white"
+          >
+            <option value="NONE">Sin equipo</option>
+            <option value="ELASTIC_BAND">Banda elástica</option>
+            <option value="KETTLEBELL">Kettlebell</option>
+            <option value="DUMBBELL">Mancuerna</option>
+            <option value="MAT">Mat / colchoneta</option>
+            <option value="CHAIR">Silla</option>
+          </select>
+        </div>
+      </div>
+
+      <div className="flex items-center gap-4 py-1">
+        <label className="text-xs font-bold text-slate-700">Tipo de medida:</label>
+        <button
+          type="button"
+          onClick={() => setIsDuration(false)}
+          className={`px-3 py-1 rounded-lg text-xs font-bold ${!isDuration ? "bg-[var(--brand-primary)] text-white" : "bg-slate-100 text-slate-600"}`}
+        >
+          Repeticiones
+        </button>
+        <button
+          type="button"
+          onClick={() => setIsDuration(true)}
+          className={`px-3 py-1 rounded-lg text-xs font-bold ${isDuration ? "bg-[var(--brand-primary)] text-white" : "bg-slate-100 text-slate-600"}`}
+        >
+          Tiempo / Segundos
+        </button>
+      </div>
+
+      <div className="grid grid-cols-3 gap-3">
+        <div>
+          <label className="text-xs font-bold text-slate-600 block mb-1">Series</label>
+          <input
+            type="number"
+            min={1}
+            max={20}
+            value={sets}
+            onChange={(e) => setSets(Number(e.target.value))}
+            className="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm"
+          />
+        </div>
+        <div>
+          <label className="text-xs font-bold text-slate-600 block mb-1">
+            {isDuration ? "Segundos" : "Reps"}
+          </label>
+          <input
+            type="number"
+            min={1}
+            value={isDuration ? durationSec : reps}
+            onChange={(e) => (isDuration ? setDurationSec(Number(e.target.value)) : setReps(Number(e.target.value)))}
+            className="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm"
+          />
+        </div>
+        <div>
+          <label className="text-xs font-bold text-slate-600 block mb-1">Descanso (s)</label>
+          <input
+            type="number"
+            min={0}
+            max={600}
+            value={restSec}
+            onChange={(e) => setRestSec(Number(e.target.value))}
+            className="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm"
+          />
+        </div>
+      </div>
+
+            <div>
+        <label className="text-xs font-bold text-slate-600 block mb-1">
+          Descripción (opcional)
+        </label>
+        <textarea
+          value={description}
+          onChange={(e) => setDescription(e.target.value)}
+          maxLength={300}
+          rows={2}
+          placeholder="Ej: Cuerda elástica a la altura de las rodillas"
+          className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm"
+        />
+        <p className="text-[10px] text-slate-400 mt-1">{description.length}/300</p>
+      </div>
+
+
+      <div className="flex justify-end gap-2 pt-2">
+        <button type="button" onClick={onClose} className="px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-50 rounded-xl">
+          Cancelar
+        </button>
+        <button
+          type="submit"
+          disabled={isPending}
+          className="flex items-center gap-1.5 px-5 py-2 text-xs font-bold text-white rounded-xl disabled:opacity-50"
+          style={{ backgroundColor: "var(--brand-primary)" }}
+        >
+          <Save className="w-4 h-4" />
+          {isPending ? "Guardando…" : "Guardar Ejercicio"}
+        </button>
+      </div>
+    </form>
+  );
+}

@@ -1,8 +1,43 @@
-import React from "react";
+import * as React from "react";
+import { prisma } from "@repo/db";
 import PageHero from "../../../components/layout/PageHero";
 import CardBlog from "../../../components/ui/CardBlog";
 
-export default function BlogPage() {
+export const dynamic = "force-dynamic";
+
+export default async function BlogPage() {
+  const prismaTenant = await prisma.tenant.findUnique({ where: { slug: "prisma" } });
+  const posts = prismaTenant
+    ? await prisma.post.findMany({
+        where: { tenantId: prismaTenant.id, published: true },
+        orderBy: { publishedAt: "desc" },
+        select: {
+          id: true,
+          title: true,
+          slug: true,
+          excerpt: true,
+          coverColor: true,
+          publishedAt: true,
+          createdAt: true,
+          author: { select: { name: true } },
+        },
+      })
+    : await prisma.post.findMany({
+        where: { published: true },
+        orderBy: { publishedAt: "desc" },
+        take: 6,
+        select: {
+          id: true,
+          title: true,
+          slug: true,
+          excerpt: true,
+          coverColor: true,
+          publishedAt: true,
+          createdAt: true,
+          author: { select: { name: true } },
+        },
+      });
+
   return (
     <div className="pb-24">
       <PageHero
@@ -12,37 +47,31 @@ export default function BlogPage() {
       />
 
       <section className="max-w-7xl mx-auto px-6 md:px-12 py-16">
-        <div className="grid md:grid-cols-3 gap-8">
-          <CardBlog
-            date="12 May 2025"
-            title="Cómo elegir tus primeros patines"
-            description="Consejos para comenzar con el pie derecho y el equipo ideal."
-            image="from-blue-400 to-indigo-500"
-          />
-          <CardBlog
-            date="05 May 2025"
-            title="La importancia del calentamiento"
-            description="Prepara tu cuerpo y mente para brillar en la pista con seguridad."
-            image="from-pink-400 to-rose-500"
-          />
-          <CardBlog
-            date="28 Abr 2025"
-            title="Historias que inspiran"
-            description="Conoce a nuestras patinadoras estrella y su camino al éxito."
-            image="from-purple-400 to-fuchsia-500"
-          />
-        </div>
-
-        <div className="mt-16 bg-hero-pink/20 rounded-4xl p-12 text-center border border-primary/5">
-          <h3 className="text-xl font-bold text-main-black mb-4">¿Quieres leer más?</h3>
-          <p className="text-main-gray max-w-lg mx-auto text-sm">
-            Estamos preparando nuevos artículos técnicos y entrevistas exclusivas para nuestra
-            comunidad.
-          </p>
-          <div className="mt-6 inline-block px-4 py-2 bg-white rounded-full text-primary font-bold text-[10px] uppercase tracking-widest shadow-sm">
-            Fase 3: Contenido Dinámico
+        {posts.length === 0 ? (
+          <div className="bg-white rounded-4xl p-12 text-center border border-gray-100 space-y-3">
+            <h3 className="text-xl font-bold text-main-black">Pronto publicaremos noticias</h3>
+            <p className="text-main-gray max-w-lg mx-auto text-sm">
+              Estamos preparando artículos técnicos y entrevistas exclusivas para nuestra comunidad.
+            </p>
           </div>
-        </div>
+        ) : (
+          <div className="grid md:grid-cols-3 gap-8">
+            {posts.map((post) => (
+              <CardBlog
+                key={post.id}
+                slug={post.slug}
+                date={new Date(post.publishedAt ?? post.createdAt).toLocaleDateString("es-CL", {
+                  day: "2-digit",
+                  month: "short",
+                  year: "numeric",
+                })}
+                title={post.title}
+                description={post.excerpt ?? "Noticias del club de patinaje."}
+                image="from-pink-400 to-rose-500"
+              />
+            ))}
+          </div>
+        )}
       </section>
     </div>
   );

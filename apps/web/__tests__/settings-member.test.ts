@@ -40,15 +40,16 @@ describe("V2.9.4 Settings para MEMBER", () => {
     expect(tabs).toHaveLength(2);
   });
 
-  it("2. getTabsForRole('OWNER') retorna los 4 tabs", () => {
+  it("2. getTabsForRole('OWNER') retorna los 5 tabs", () => {
     const tabs = getTabsForRole("OWNER");
     expect(tabs).toEqual([
       ALL_TABS.account,
       ALL_TABS.profile,
+      ALL_TABS.banners,
       ALL_TABS.security,
       ALL_TABS.subscription,
     ]);
-    expect(tabs).toHaveLength(4);
+    expect(tabs).toHaveLength(5);
   });
 
   it("3. updateMyAccountAction bloquea si el member no pertenece al tenant", async () => {

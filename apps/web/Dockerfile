@@ -19,6 +19,7 @@ COPY packages/db/package.json       ./packages/db/package.json
 COPY packages/auth/package.json     ./packages/auth/package.json
 COPY packages/logger/package.json   ./packages/logger/package.json
 COPY packages/types/package.json    ./packages/types/package.json
+COPY packages/exercise/package.json ./packages/exercise/package.json
 
 # npm ci respeta package-lock.json exactamente; falla si hay drift
 RUN apk add --no-cache libc6-compat

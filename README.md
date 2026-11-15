@@ -1604,3 +1604,80 @@ npm run test -w @repo/web -- __tests__/plans.test.ts
 
 ### Tests
 - `settings-member.test.ts` (3) → 210 passing.
+
+---
+
+## SPRINT v2.0 — V2.10: Blog CRUD + Banner carrusel — 14-11-2026
+
+### Blog
+- Modelo `Post` extendido: `slug`, `excerpt`, `coverColor`, `publishedAt`.
+- `/dashboard/blog` con lista de posts (grid 3 cols, estados publish/draft).
+- Editor `/dashboard/blog/new` y `/dashboard/blog/[id]` con título, resumen, color portada, contenido.
+- Server Actions: create, update, togglePublish, delete.
+- Landing `/blog` lee published del tenant `prisma` (demo público).
+- Permisos: solo OWNER/ADMIN.
+
+### Banner carrusel
+- Modelo `NewsBanner` con title, description, CTA, color, icon, fechas.
+- `<NewsCarousel>` con autoplay 6s, dots, flechas, swipe-ready.
+- Integrado en `/dashboard` arriba del PlanBanner.
+- CRUD en `/dashboard/settings/banners` (OWNER/ADMIN).
+- Tab "Banners" en settings.
+
+### Tests
+- `blog.test.ts` (3) + `news-banner.test.ts` (2) → 215 passing.
+
+
+---
+
+## SPRINT v2.0 — V2.12A: Exercise Library (packages/exercise/) — 15-11-2026
+
+### Nueva estructura
+- **Package nuevo:** `packages/exercise/` con exports: `.`, `./actions`, `./components`, `./services`, `./types`, `./schemas`, `./seed`.
+- **apps/web solo tiene shim:** `app/dashboard/exercises/page.tsx` (~20 líneas).
+- **Config actualizada:** `next.config.mjs` transpilePackages + `globals.css` @source.
+- **`withActionLogging` disponible en `@repo/logger`** para packages independientes.
+
+### Package content
+- `types.ts`: MuscleGroup, EquipmentType, ExerciseData, labels.
+- `schemas.ts`: Zod validation.
+- `queries/`: Prisma access (thin).
+- `services/`: business logic (pure, reusable for future API).
+- `actions/`: Server Actions ("use server").
+- `components/`: ExercisePicker, ExerciseManager (client).
+- `seed/`: data + executable script.
+- **33 ejercicios globales** (fuerza, cardio, HIIT, flexibilidad, PF).
+
+### Tests
+- `exercise-library.test.ts` (3) → 218 passing.
+
+
+---
+
+## SPRINT v2.0 — V2.12B: Mission + Exercises + Coach Builder — 15-11-2026
+
+### Schema
+- `Mission.durationMinutes: Int?` (null = sin timer, backward compat).
+- `Mission.templateName: String?` (identifica si vino de template).
+- `MissionExercise` (junction): exerciseId, customName, sets, reps, durationSec, restSec, order, notes.
+- Backward compat: misiones existentes sin exercises siguen funcionando con "Completar".
+
+### Templates
+- 4 templates: HIIT Básico (10min), Fuerza Piernas (20min), Core Fuerte (8min), Movilidad (10min).
+- `createMissionFromTemplateAction` resuelve ejercicios por nombre y crea misión inactiva para que coach revise.
+
+### Server Actions
+- `addExerciseToMissionAction`, `updateMissionExerciseAction`, `deleteMissionExerciseAction`, `reorderMissionExercisesAction`, `updateMissionDurationAction`.
+- `withActionLogging` desde `@repo/logger/server`.
+
+### UI Coach
+- `/dashboard/missions/manage/new` con botones de template + form básico.
+- `/dashboard/missions/manage/[id]` con MissionBuilder (picker + lista reorderable + edición inline de sets/reps/rest).
+- Badge "⏱ X min · Y ejercicios" en listado.
+
+### UI Member (safety)
+- Si misión tiene exercises → badge "⏱ Con timer (próximamente)" sobre "Completar".
+- El botón "Completar" sigue funcionando igual hasta V2.12C.
+
+### Tests
+- `mission-builder.test.ts` (4) → 222 passing.

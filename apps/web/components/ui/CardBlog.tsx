@@ -8,16 +8,17 @@ interface CardBlogProps {
   description: string;
   image: string;
   title: string;
+  slug?: string;
 }
 
-export default function CardBlog({ date, description, image, title }: CardBlogProps) {
+export default function CardBlog({ date, description, image, title, slug }: CardBlogProps) {
   return (
     <div className="group bg-white rounded-4xl overflow-hidden border border-gray-100 hover:shadow-2xl hover:shadow-black/5 transition-all duration-500 hover:-translate-y-2">
       <div className="relative h-56 w-full overflow-hidden">
         <div className="absolute inset-0 bg-gray-200 animate-pulse" />
         {/* Usamos un placeholder con gradiente si no hay imagen */}
         <div
-          className={`absolute inset-0 bg-gradient-to-br ${image} opacity-80 group-hover:scale-110 transition-transform duration-700`}
+          className={`absolute inset-0 bg-linear-to-br ${image} opacity-80 group-hover:scale-110 transition-transform duration-700`}
         />
       </div>
       <div className="p-6 space-y-3">
@@ -29,7 +30,7 @@ export default function CardBlog({ date, description, image, title }: CardBlogPr
         </h3>
         <p className="text-main-gray text-sm leading-relaxed">{description}</p>
         <Link
-          href="/blog/slug"
+          href={slug ? `/blog/${slug}` : "/blog"}
           className="inline-flex items-center gap-2 text-primary font-bold text-sm mt-4 hover:gap-3 transition-all"
         >
           Ver más

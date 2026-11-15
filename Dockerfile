@@ -8,6 +8,7 @@ COPY packages/auth/package.json packages/auth/
 COPY packages/db/package.json packages/db/
 COPY packages/logger/package.json packages/logger/
 COPY packages/types/package.json packages/types/
+COPY packages/exercise/package.json packages/exercise/
 
 # Prisma necesita el esquema durante el postinstall de npm ci
 COPY packages/db/prisma/ packages/db/prisma/

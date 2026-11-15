@@ -21,6 +21,7 @@ interface Mission {
   type: keyof typeof TYPE_LABELS;
   xpReward: number;
   completed: boolean;
+  exerciseCount?: number;
 }
 
 interface Props {
@@ -110,15 +111,24 @@ export default function MissionsClient({ missions }: Props) {
                         <CheckCircle2 className="w-4 h-4 text-primary" /> Completada
                       </p>
                     ) : (
-                      <button
-                        type="button"
-                        disabled={isPending}
-                        onClick={() => handleComplete(mission.id)}
-                        className="button primary min-h-10 px-5 text-sm disabled:opacity-60 disabled:cursor-not-allowed"
-                      >
-                        <Clock3 className="w-4 h-4 mr-2" />
-                        {isPending ? "Procesando…" : "Completar"}
-                      </button>
+                      <div className="space-y-1.5">
+                        {Boolean(mission.exerciseCount && mission.exerciseCount > 0) && (
+                          <span className="inline-block text-[11px] font-bold text-[var(--brand-primary)] bg-pink-50 px-2.5 py-0.5 rounded-full">
+                            ⏱ Con timer (próximamente)
+                          </span>
+                        )}
+                        <div>
+                          <button
+                            type="button"
+                            disabled={isPending}
+                            onClick={() => handleComplete(mission.id)}
+                            className="button primary min-h-10 px-5 text-sm disabled:opacity-60 disabled:cursor-not-allowed"
+                          >
+                            <Clock3 className="w-4 h-4 mr-2" />
+                            {isPending ? "Procesando…" : "Completar"}
+                          </button>
+                        </div>
+                      </div>
                     )}
                   </div>
                 </div>

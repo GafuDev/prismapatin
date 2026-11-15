@@ -1,15 +1,7 @@
 /**
  * lib/action-logger.ts
- *
- * Higher-order wrapper que envuelve un Server Action con logging estructurado.
- * - Registra inicio/fin de la accion con nombre, duracion y correlationId.
- * - Captura errores SIN exponer trazas de Prisma al cliente.
- * - El error relanzado es generico; el detalle queda solo en los logs del servidor.
- *
- * USO:
- *   export const myAction = withActionLogging("myAction", async (input) => { ... });
+ * Wrapper de server actions para telemetria, correlacion y manejo de errores.
  */
-
 import { logger } from "@repo/logger";
 import { getCorrelationId } from "./correlation";
 
@@ -23,7 +15,7 @@ export function withActionLogging<TArgs extends unknown[], TResult>(
 
     logger.info(`[action:start] ${name}`, {
       context: "server-action",
-      correlationId
+      correlationId,
     });
 
     try {
@@ -32,7 +24,7 @@ export function withActionLogging<TArgs extends unknown[], TResult>(
       logger.info(`[action:end] ${name}`, {
         context: "server-action",
         correlationId,
-        data: { durationMs: Date.now() - startedAt }
+        data: { durationMs: Date.now() - startedAt },
       });
 
       return result;
@@ -42,14 +34,11 @@ export function withActionLogging<TArgs extends unknown[], TResult>(
         correlationId,
         data: {
           durationMs: Date.now() - startedAt,
-          // Solo el mensaje, nunca el stack en prod
-          error: error instanceof Error ? error.message : String(error)
-        }
+          error: error instanceof Error ? error.message : String(error),
+        },
       });
 
-      // Relanzar un error generico sin detalles de BD
       throw new Error("Internal server error");
     }
   };
 }
-

@@ -19,6 +19,7 @@ import {
   MessageSquare,
   BookOpen,
   Link2,
+  Dumbbell,
   Menu,
   X
 } from "lucide-react";
@@ -44,6 +45,7 @@ export const menuItems: readonly MenuItem[] = [
   { name: "Feed", href: "/dashboard/feed", icon: MessageSquare, permission: "reactFeed" },
   { name: "Temporadas", href: "/dashboard/seasons", icon: CalendarRange, permission: "viewSeasons" },
   { name: "Entrenamientos", href: "/dashboard/links", icon: Link2, permission: "viewLinks" },
+  { name: "Ejercicios", href: "/dashboard/exercises", icon: Dumbbell, permission: "viewMembers" },
   { name: "Blog", href: "/dashboard/blog", icon: BookOpen, permission: "manageBlog" },
   { name: "Configuración", href: "/dashboard/settings/account", icon: Settings, permission: "viewProfile" },
 ];

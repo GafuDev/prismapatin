@@ -1,36 +1,81 @@
 import * as React from "react";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@repo/auth";
-import { BookOpen, ArrowLeft } from "lucide-react";
-import { requireRole } from "../../../lib/permissions";
+import { prisma } from "@repo/db";
+import { FileText, Plus } from "lucide-react";
+import BlogList from "../../../components/blog/BlogList";
 
 export const dynamic = "force-dynamic";
 
-export default async function BlogPage() {
-  const session = await getServerSession(authOptions);
-  requireRole(session, ["OWNER", "ADMIN"], "/dashboard/profile");
-
+function BlogHeader() {
   return (
-    <div className="flex flex-col items-center justify-center min-h-[500px] text-center p-8">
-      <div className="w-20 h-20 rounded-3xl bg-brand-primary/10 border border-brand-primary/20 flex items-center justify-center text-brand-primary mb-6 shadow-sm">
-        <BookOpen className="w-10 h-10" />
+    <header className="flex items-center justify-between gap-3">
+      <div>
+        <h1 className="text-2xl md:text-3xl font-black text-slate-900 tracking-tight">Blog</h1>
+        <p className="text-sm text-slate-500 mt-1">Noticias y novedades del club.</p>
       </div>
-      <h2 className="text-2xl md:text-3xl font-black text-[#0F172A] mb-2 tracking-tight">
-        Gestor de Blog del Club
-      </h2>
-      <p className="text-slate-500 max-w-md text-sm md:text-base font-medium mb-8">
-        Próximamente (Sprint v2.8). Redacción y publicación de noticias oficiales,
-        comunicados y avisos institucionales del club.
+      <Link
+        href="/dashboard/blog/new"
+        className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold text-white shrink-0"
+        style={{ backgroundColor: "var(--brand-primary)" }}
+      >
+        <Plus className="w-4 h-4" />
+        Nuevo post
+      </Link>
+    </header>
+  );
+}
+
+function EmptyBlogState() {
+  return (
+    <div className="bg-white rounded-3xl border border-slate-100 shadow-sm p-12 text-center space-y-3">
+      <FileText className="w-12 h-12 text-slate-300 mx-auto" />
+      <p className="text-sm font-bold text-slate-500">Aún no hay publicaciones</p>
+      <p className="text-xs text-slate-400 max-w-sm mx-auto">
+        Crea el primer post para mantener a las familias informadas sobre novedades del club.
       </p>
       <Link
-        href="/dashboard/profile"
-        className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition-colors"
+        href="/dashboard/blog/new"
+        className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold text-white mt-2"
+        style={{ backgroundColor: "var(--brand-primary)" }}
       >
-        <ArrowLeft className="w-4 h-4" />
-        Volver a Mi Perfil
+        <Plus className="w-4 h-4" />
+        Crear primer post
       </Link>
     </div>
   );
 }
 
+export default async function BlogDashboardPage() {
+  const session = await getServerSession(authOptions);
+  if (!session?.user?.tenantId) redirect("/auth/login");
+  const role = session.user.role ?? "";
+  if (!["OWNER", "ADMIN"].includes(role) && !session.user.isSuperAdmin) {
+    redirect("/dashboard/profile");
+  }
+
+  const posts = await prisma.post.findMany({
+    where: { tenantId: session.user.tenantId },
+    orderBy: { createdAt: "desc" },
+    select: {
+      id: true,
+      title: true,
+      slug: true,
+      excerpt: true,
+      published: true,
+      publishedAt: true,
+      createdAt: true,
+      coverColor: true,
+      author: { select: { name: true } },
+    },
+  });
+
+  return (
+    <div className="space-y-6">
+      <BlogHeader />
+      {posts.length === 0 ? <EmptyBlogState /> : <BlogList posts={JSON.parse(JSON.stringify(posts))} />}
+    </div>
+  );
+}

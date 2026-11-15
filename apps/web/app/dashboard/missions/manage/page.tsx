@@ -19,12 +19,15 @@ export default async function ManageMissionsPage() {
 
   const missions = await prisma.mission.findMany({
     where: { tenantId: session.user.tenantId },
-    orderBy: { createdAt: "desc" }
+    include: {
+      exercises: { select: { id: true } },
+    },
+    orderBy: { createdAt: "desc" },
   });
 
   return (
     <div className="space-y-6 max-w-5xl mx-auto">
-      <MissionManager initialMissions={missions} />
+      <MissionManager initialMissions={JSON.parse(JSON.stringify(missions))} />
     </div>
   );
 }

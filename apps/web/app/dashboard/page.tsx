@@ -7,6 +7,7 @@ import { requireRole } from "../../lib/permissions";
 import { getPlanUsage } from "../../lib/plan-guard";
 import PlanCounters from "../../components/dashboard/PlanCounters";
 import PlanBanner from "../../components/dashboard/PlanBanner";
+import NewsCarousel from "../../components/dashboard/NewsCarousel";
 import MotionWrapper from "../../components/ui/MotionWrapper";
 import { UserPlus, Calendar } from "lucide-react";
 
@@ -190,6 +191,24 @@ async function fetchDashboardData(tenantId: string) {
       take: 3,
       select: { id: true, name: true, type: true, xpReward: true },
     }),
+    prisma.newsBanner.findMany({
+      where: {
+        tenantId,
+        isActive: true,
+        OR: [{ startsAt: null }, { startsAt: { lte: new Date() } }],
+        AND: [{ OR: [{ endsAt: null }, { endsAt: { gte: new Date() } }] }],
+      },
+      orderBy: { order: "asc" },
+      select: {
+        id: true,
+        title: true,
+        description: true,
+        ctaLabel: true,
+        ctaUrl: true,
+        color: true,
+        icon: true,
+      },
+    }),
   ]);
 }
 
@@ -199,12 +218,13 @@ export default async function DashboardPage() {
   const session = await getServerSession(authOptions);
   requireRole(session, ["OWNER", "ADMIN", "COACH"], "/dashboard/profile");
 
-  const [recentActivity, planStats, nextSeason, topMissions] = await fetchDashboardData(
+  const [recentActivity, planStats, nextSeason, topMissions, banners] = await fetchDashboardData(
     session!.user.tenantId
   );
 
   return (
     <div className="flex flex-col gap-8">
+      {banners.length > 0 && <NewsCarousel banners={banners} />}
       <PlanBanner stats={planStats} />
       <PlanCounters stats={planStats} />
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">

@@ -57,7 +57,8 @@ vi.mock("@repo/logger", () => ({
     error: vi.fn(),
     warn: vi.fn(),
     debug: vi.fn()
-  }
+  },
+  withActionLogging: (_name: string, fn: (...args: unknown[]) => unknown) => fn,
 }));
 
 vi.mock("../../lib/email", () => ({

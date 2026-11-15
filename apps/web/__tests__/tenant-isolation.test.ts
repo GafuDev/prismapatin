@@ -40,7 +40,8 @@ vi.mock("@repo/auth", () => ({ authOptions: {} }));
 
 // ─── 3. Mock de @repo/logger ─────────────────────────────────────────────────
 vi.mock("@repo/logger", () => ({
-  logger: { info: vi.fn(), error: vi.fn(), warn: vi.fn() }
+  logger: { info: vi.fn(), error: vi.fn(), warn: vi.fn(), debug: vi.fn() },
+  withActionLogging: (_name: string, fn: (...args: unknown[]) => unknown) => fn,
 }));
 
 // ─── 4. Mock de next/cache ───────────────────────────────────────────────────

@@ -1,5 +1,7 @@
 @import "tailwindcss";
 
+@source "../../packages/exercise/src";
+
 @theme {
   --color-primary: #f472b6;
   --color-secondary: #a78bfa;
