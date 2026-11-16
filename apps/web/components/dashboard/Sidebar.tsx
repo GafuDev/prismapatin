@@ -18,9 +18,10 @@ import {
   CalendarRange,
   MessageSquare,
   BookOpen,
-  Dumbbell,
   Menu,
-  X
+  X,
+  Activity,
+  ChevronDown
 } from "lucide-react";
 import type { Role } from "@repo/types";
 import type { Permission } from "../../lib/permissions";
@@ -35,11 +36,23 @@ interface MenuItem {
   permission: Permission;
 }
 
+export interface SubMenuItem {
+  name: string;
+  href: string;
+}
+
+export const ACTIVITY_SUBITEMS: readonly SubMenuItem[] = [
+  { name: "Misiones", href: "/dashboard/training/missions" },
+  { name: "Ejercicios", href: "/dashboard/training/exercises" },
+  { name: "Plantillas", href: "/dashboard/training/templates" },
+  { name: "Links", href: "/dashboard/training/links" },
+  { name: "Revisar", href: "/dashboard/training/review" },
+];
+
 export const menuItems: readonly MenuItem[] = [
   { name: "Resumen", href: "/dashboard", icon: LayoutDashboard, permission: "viewDashboardSummary" },
   { name: "Mi Perfil", href: "/dashboard/profile", icon: User, permission: "viewProfile" },
   { name: "Deportistas", href: "/dashboard/members", icon: Users, permission: "viewMembers" },
-  { name: "Entrenamiento", href: "/dashboard/training", icon: Dumbbell, permission: "viewMembers" },
   { name: "Misiones", href: "/dashboard/missions", icon: Target, permission: "viewMissions" },
   { name: "Ranking", href: "/dashboard/ranking", icon: Medal, permission: "viewRanking" },
   { name: "Feed", href: "/dashboard/feed", icon: MessageSquare, permission: "reactFeed" },
@@ -49,8 +62,10 @@ export const menuItems: readonly MenuItem[] = [
 ];
 
 export function getVisibleMenuItems(role?: Role): MenuItem[] {
+  const isCoachOrAbove = can(role, "manageMissions");
   return menuItems.filter((item) => {
     if (item.href === "/dashboard/profile" && role === "OWNER") return false;
+    if (item.href === "/dashboard/missions" && isCoachOrAbove) return false;
     return can(role, item.permission);
   });
 }
@@ -59,25 +74,15 @@ function SidebarHeader({ onClose }: { onClose: () => void }) {
   return (
     <div className="flex items-center justify-between mb-4 px-2">
       <div className="flex items-center gap-3">
-        <div
-          className="w-11 h-11 rounded-2xl flex items-center justify-center text-white font-black text-xl shadow-xs"
-          style={{ background: "linear-gradient(135deg, var(--brand-primary), var(--brand-secondary))" }}
-        >
+        <div className="w-11 h-11 rounded-2xl flex items-center justify-center text-white font-black text-xl shadow-xs" style={{ background: "linear-gradient(135deg, var(--brand-primary), var(--brand-secondary))" }}>
           P
         </div>
         <div>
           <h2 className="font-black text-[#0F172A] tracking-tight leading-none text-base">Prisma Patín</h2>
-          <span className="text-[10px] font-bold uppercase tracking-widest mt-1 block" style={{ color: "var(--brand-primary)" }}>
-            Panel de Control
-          </span>
+          <span className="text-[10px] font-bold uppercase tracking-widest mt-1 block" style={{ color: "var(--brand-primary)" }}>Panel de Control</span>
         </div>
       </div>
-      <button
-        type="button"
-        onClick={onClose}
-        aria-label="Cerrar menú"
-        className="md:hidden p-2 rounded-xl text-slate-400 hover:text-slate-700 min-h-11 min-w-11 flex items-center justify-center cursor-pointer"
-      >
+      <button type="button" onClick={onClose} aria-label="Cerrar menú" className="md:hidden p-2 rounded-xl text-slate-400 hover:text-slate-700 min-h-11 min-w-11 flex items-center justify-center cursor-pointer">
         <X className="w-5 h-5" />
       </button>
     </div>
@@ -99,7 +104,117 @@ function SidebarLogout({ onLogout }: { onLogout: () => void }) {
   );
 }
 
-function SidebarNav({ items, pathname }: { items: MenuItem[]; pathname: string }) {
+function useActivitiesExpanded(pathname: string) {
+  const isTraining = pathname.startsWith("/dashboard/training");
+  const [expanded, setExpanded] = useState<boolean>(false);
+
+  useEffect(() => {
+    try {
+      const stored = localStorage.getItem("sidebar-activities-expanded");
+      setExpanded(stored !== null ? stored === "true" || isTraining : isTraining);
+    } catch {
+      if (isTraining) setExpanded(true);
+    }
+  }, [isTraining]);
+
+  const toggle = () => {
+    setExpanded((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem("sidebar-activities-expanded", String(next));
+      } catch {
+        // Ignora errores si localStorage está deshabilitado
+      }
+      return next;
+    });
+  };
+
+  return { expanded, toggle, isTraining };
+}
+
+function ActivitySubmenuList({ pathname }: { pathname: string }) {
+  return (
+    <div className="pl-9 pr-1 py-1 space-y-1">
+      {ACTIVITY_SUBITEMS.map((sub) => {
+        const isSubActive = pathname === sub.href || pathname.startsWith(sub.href + "/");
+        return (
+          <Link
+            key={sub.href}
+            href={sub.href}
+            className={cn(
+              "block px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors",
+              isSubActive ? "bg-pink-50 text-[var(--brand-primary)] font-bold" : "text-slate-500 hover:text-slate-900 hover:bg-slate-50"
+            )}
+          >
+            {sub.name}
+          </Link>
+        );
+      })}
+    </div>
+  );
+}
+
+function SidebarActivities({ pathname }: { pathname: string }) {
+  const { expanded, toggle, isTraining } = useActivitiesExpanded(pathname);
+
+  return (
+    <div className="flex flex-col">
+      <button
+        type="button"
+        onClick={toggle}
+        className={cn(
+          "group relative flex items-center justify-between px-3.5 py-2.5 rounded-2xl transition-all duration-300 min-h-11 w-full text-left cursor-pointer",
+          isTraining ? "font-bold bg-slate-50 text-[var(--brand-primary)]" : "text-[#64748B] hover:text-[#0F172A] hover:bg-slate-50"
+        )}
+      >
+        <div className="flex items-center gap-3">
+          <Activity
+            className={cn("w-5 h-5 transition-transform duration-300 group-hover:scale-110", isTraining ? "text-[var(--brand-primary)]" : "text-[#64748B]")}
+          />
+          <span className="text-sm font-bold">Actividades</span>
+        </div>
+        {expanded ? <ChevronDown className="w-4 h-4 opacity-70" /> : <ChevronRight className="w-4 h-4 opacity-70" />}
+      </button>
+
+      {expanded && <ActivitySubmenuList pathname={pathname} />}
+    </div>
+  );
+}
+
+function SidebarNavItem({ item, isActive }: { item: MenuItem; isActive: boolean }) {
+  return (
+    <Link
+      href={item.href}
+      className={cn(
+        "group relative flex items-center gap-3 px-3.5 py-2.5 rounded-2xl transition-all duration-300 min-h-11",
+        isActive ? "font-bold bg-slate-50" : "text-[#64748B] hover:text-[#0F172A] hover:bg-slate-50"
+      )}
+      style={{ color: isActive ? "var(--brand-primary)" : undefined }}
+    >
+      {isActive && (
+        <motion.div
+          layoutId="sidebar-active"
+          className="absolute inset-0 bg-slate-50/80 border border-slate-100 rounded-2xl"
+          transition={{ type: "spring", bounce: 0.2, duration: 0.5 }}
+        />
+      )}
+      <item.icon
+        className={cn("w-5 h-5 relative z-10 transition-transform duration-300 group-hover:scale-110", isActive ? "" : "text-[#64748B]")}
+        style={{ color: isActive ? "var(--brand-primary)" : undefined }}
+      />
+      <span className="relative z-10 text-sm font-bold">{item.name}</span>
+      {isActive && (
+        <motion.div initial={false} animate={{ opacity: 1, x: 0 }} className="ml-auto relative z-10">
+          <ChevronRight className="w-4 h-4 opacity-70" style={{ color: "var(--brand-primary)" }} />
+        </motion.div>
+      )}
+    </Link>
+  );
+}
+
+function SidebarNav({ items, pathname, role }: { items: MenuItem[]; pathname: string; role?: Role }) {
+  const isCoachOrAbove = can(role, "manageMissions");
+
   return (
     <nav className="grow flex flex-col gap-2 overflow-y-auto pr-1">
       {items.map((item) => {
@@ -107,34 +222,14 @@ function SidebarNav({ items, pathname }: { items: MenuItem[]; pathname: string }
           pathname === item.href ||
           (item.href === "/dashboard/settings/account" && pathname.startsWith("/dashboard/settings")) ||
           (item.href !== "/dashboard" && pathname.startsWith(item.href));
+
+        const isMembers = item.href === "/dashboard/members";
+
         return (
-          <Link
-            key={item.href}
-            href={item.href}
-            className={cn(
-              "group relative flex items-center gap-3 px-3.5 py-2.5 rounded-2xl transition-all duration-300 min-h-11",
-              isActive ? "font-bold bg-slate-50" : "text-[#64748B] hover:text-[#0F172A] hover:bg-slate-50"
-            )}
-            style={{ color: isActive ? "var(--brand-primary)" : undefined }}
-          >
-            {isActive && (
-              <motion.div
-                layoutId="sidebar-active"
-                className="absolute inset-0 bg-slate-50/80 border border-slate-100 rounded-2xl"
-                transition={{ type: "spring", bounce: 0.2, duration: 0.5 }}
-              />
-            )}
-            <item.icon
-              className={cn("w-5 h-5 relative z-10 transition-transform duration-300 group-hover:scale-110", isActive ? "" : "text-[#64748B]")}
-              style={{ color: isActive ? "var(--brand-primary)" : undefined }}
-            />
-            <span className="relative z-10 text-sm font-bold">{item.name}</span>
-            {isActive && (
-              <motion.div initial={false} animate={{ opacity: 1, x: 0 }} className="ml-auto relative z-10">
-                <ChevronRight className="w-4 h-4 opacity-70" style={{ color: "var(--brand-primary)" }} />
-              </motion.div>
-            )}
-          </Link>
+          <React.Fragment key={item.href}>
+            <SidebarNavItem item={item} isActive={isActive} />
+            {isMembers && isCoachOrAbove && <SidebarActivities pathname={pathname} />}
+          </React.Fragment>
         );
       })}
     </nav>
@@ -188,7 +283,7 @@ export default function Sidebar({ role }: { role?: Role }) {
       >
         <SidebarHeader onClose={() => setIsOpen(false)} />
         <SidebarLogout onLogout={handleSignOut} />
-        <SidebarNav items={allowedItems} pathname={pathname} />
+        <SidebarNav items={allowedItems} pathname={pathname} role={role} />
       </aside>
     </>
   );

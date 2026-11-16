@@ -7,6 +7,7 @@ import { prisma } from "@repo/db";
 import { revalidatePath } from "next/cache";
 import { withActionLogging } from "@repo/logger/server";
 import { awardSystemPoints } from "./gamification-actions";
+import { emitMissionCompletedPost } from "../../services/gamification/mission-feed";
 
 export type StartMissionResult = {
   success: boolean;
@@ -20,12 +21,10 @@ export type StartMissionResult = {
   };
 };
 
-export type FinishMissionResult = {
-  success: boolean;
-  error?: string;
-  levelUp?: boolean;
-  badgesAwarded?: string[];
-};
+export type FinishMissionResult =
+  | { success: true; requiresProof: false; levelUp?: boolean; badgesAwarded?: string[] }
+  | { success: true; requiresProof: true; memberMissionId: string }
+  | { success: false; error: string };
 
 function getPeriodKey(type: string): string {
   const date = new Date();
@@ -137,51 +136,86 @@ async function getMemberMissionForFinish(memberMissionId: string) {
     include: { mission: true, member: { select: { id: true, tenantId: true } } },
   });
   if (!mm) return { error: "NOT_FOUND" as const };
-  if (mm.completedAt) return { error: "ALREADY_COMPLETED" as const };
+  if (mm.completedAt || mm.proofStatus === "APPROVED") return { error: "ALREADY_COMPLETED" as const };
   if (!mm.startedAt) return { error: "NOT_STARTED" as const };
   return { mm };
 }
 
-async function completeMissionRecord(
-  mmId: string,
+async function finishWithPoints(
+  mm: { id: string; member: { id: string; tenantId: string }; mission: { name: string; xpReward: number } },
   totalSeconds: number,
-  seriesCompleted: Array<{ exerciseId: string; setIndex: number }>
-) {
-  return prisma.memberMission.update({
-    where: { id: mmId },
+  seriesCompleted: Array<{ exerciseId: string; setIndex: number }>,
+  rpe?: number | null
+): Promise<FinishMissionResult> {
+  await prisma.memberMission.update({
+    where: { id: mm.id },
     data: {
       completedAt: new Date(),
       finishedAt: new Date(),
       totalSeconds,
       seriesCompleted: seriesCompleted as never,
+      proofStatus: null,
+      rpe: rpe ?? null,
     },
   });
+  const result = await awardSystemPoints(
+    mm.member.id,
+    mm.member.tenantId,
+    mm.mission.xpReward,
+    `Misión completada: ${mm.mission.name}`
+  );
+  await emitMissionCompletedPost({
+    memberId: mm.member.id,
+    missionName: mm.mission.name,
+    durationSeconds: totalSeconds,
+    xpReward: mm.mission.xpReward,
+    rpe: rpe ?? null,
+  }).catch(() => {});
+  revalidatePath("/dashboard/missions");
+  revalidatePath("/dashboard/profile");
+  return {
+    success: true,
+    requiresProof: false as const,
+    levelUp: (result as { levelUp?: boolean }).levelUp ?? false,
+    badgesAwarded: (result as { badges?: string[] }).badges ?? [],
+  };
+}
+
+async function finishWithProof(
+  mmId: string,
+  totalSeconds: number,
+  seriesCompleted: Array<{ exerciseId: string; setIndex: number }>,
+  rpe?: number | null
+): Promise<FinishMissionResult> {
+  await prisma.memberMission.update({
+    where: { id: mmId },
+    data: {
+      completedAt: null,
+      finishedAt: new Date(),
+      totalSeconds,
+      seriesCompleted: seriesCompleted as never,
+      proofStatus: "PENDING",
+      rpe: rpe ?? null,
+    },
+  });
+  revalidatePath("/dashboard/missions");
+  return { success: true, requiresProof: true as const, memberMissionId: mmId };
 }
 
 async function executeFinishMission(
   memberMissionId: string,
   totalSeconds: number,
-  seriesCompleted: Array<{ exerciseId: string; setIndex: number }>
+  seriesCompleted: Array<{ exerciseId: string; setIndex: number }>,
+  rpe?: number | null
 ): Promise<FinishMissionResult> {
   try {
     const { mm, error } = await getMemberMissionForFinish(memberMissionId);
     if (error || !mm) return { success: false, error: error ?? "NOT_FOUND" };
 
-    await completeMissionRecord(mm.id, totalSeconds, seriesCompleted);
-    const result = await awardSystemPoints(
-      mm.member.id,
-      mm.member.tenantId,
-      mm.mission.xpReward,
-      `Misión completada: ${mm.mission.name}`
-    );
-
-    revalidatePath("/dashboard/missions");
-    revalidatePath("/dashboard/profile");
-    return {
-      success: true,
-      levelUp: (result as { levelUp?: boolean }).levelUp ?? false,
-      badgesAwarded: (result as { badges?: string[] }).badges ?? [],
-    };
+    if (!mm.mission.requiresProof) {
+      return finishWithPoints(mm, totalSeconds, seriesCompleted, rpe);
+    }
+    return finishWithProof(mm.id, totalSeconds, seriesCompleted, rpe);
   } catch {
     return { success: false, error: "INTERNAL_ERROR" };
   }
@@ -190,9 +224,10 @@ async function executeFinishMission(
 export async function finishMissionAction(
   memberMissionId: string,
   totalSeconds: number,
-  seriesCompleted: Array<{ exerciseId: string; setIndex: number }>
+  seriesCompleted: Array<{ exerciseId: string; setIndex: number }>,
+  rpe?: number | null
 ): Promise<FinishMissionResult> {
   return withActionLogging("finishMissionAction", () =>
-    executeFinishMission(memberMissionId, totalSeconds, seriesCompleted)
+    executeFinishMission(memberMissionId, totalSeconds, seriesCompleted, rpe)
   )();
 }

@@ -113,7 +113,7 @@ describe("V2.12C Mission Runner Timer Actions", () => {
 
     const res = await finishMissionAction("mm-1", 120, []);
     expect(res.success).toBe(false);
-    expect(res.error).toBe("NOT_STARTED");
+    expect((res as { error?: string }).error).toBe("NOT_STARTED");
   });
 
   it("4. finishMissionAction bloquea si ALREADY_COMPLETED", async () => {
@@ -131,6 +131,6 @@ describe("V2.12C Mission Runner Timer Actions", () => {
 
     const res = await finishMissionAction("mm-1", 120, []);
     expect(res.success).toBe(false);
-    expect(res.error).toBe("ALREADY_COMPLETED");
+    expect((res as { error?: string }).error).toBe("ALREADY_COMPLETED");
   });
 });

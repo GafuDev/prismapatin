@@ -9,7 +9,7 @@ import {
   createCustomTemplateAction,
   updateCustomTemplateAction,
 } from "../../app/actions/template-actions";
-import { toastSuccess, toastError } from "../../lib/confirm";
+import { toastSuccess, toastError, confirmAction } from "../../lib/confirm";
 
 export interface SelectedTemplateExercise {
   exerciseId?: string;
@@ -33,6 +33,7 @@ interface TemplateFormModalProps {
     xpReward: number;
     durationMinutes: number | null;
     icon: string | null;
+    category?: "TRAINING" | "TECHNIQUE" | "OTHER";
     exercises: SelectedTemplateExercise[];
   } | null;
 }
@@ -44,6 +45,7 @@ function buildTemplatePayload(
   xpReward: number,
   durationMinutes: number,
   icon: string,
+  category: "TRAINING" | "TECHNIQUE" | "OTHER",
   exercises: SelectedTemplateExercise[]
 ) {
   return {
@@ -53,6 +55,7 @@ function buildTemplatePayload(
     xpReward,
     durationMinutes,
     icon,
+    category,
     exercises: exercises.map((ex) => ({
       exerciseId: ex.exerciseId,
       customName: ex.exerciseId ? undefined : ex.name,
@@ -79,6 +82,9 @@ export default function TemplateFormModal({
   const [xpReward, setXpReward] = useState(editingTemplate?.xpReward ?? 25);
   const [durationMinutes, setDurationMinutes] = useState(editingTemplate?.durationMinutes ?? 15);
   const [icon, setIcon] = useState(editingTemplate?.icon ?? "⭐");
+  const [category, setCategory] = useState<"TRAINING" | "TECHNIQUE" | "OTHER">(
+    editingTemplate?.category ?? "TRAINING"
+  );
   const [exercises, setExercises] = useState<SelectedTemplateExercise[]>(
     editingTemplate?.exercises ?? []
   );
@@ -101,31 +107,42 @@ export default function TemplateFormModal({
     setExercises((prev) => prev.filter((_, i) => i !== index));
   }
 
+  async function promptOverwrite(existingId: string, payload: ReturnType<typeof buildTemplatePayload>) {
+    const ok = await confirmAction({
+      title: "¿Sobrescribir plantilla?",
+      text: `Ya existe una plantilla llamada "${name.trim()}". ¿Deseas actualizarla con estos datos?`,
+      confirmButtonText: "Sí, sobrescribir",
+      cancelButtonText: "Cancelar",
+    });
+    if (!ok) return;
+    const upd = await updateCustomTemplateAction(existingId, payload);
+    if (upd.success) {
+      toastSuccess("Plantilla actualizada");
+      onSuccess();
+    } else {
+      toastError(upd.error ?? "Error al sobrescribir");
+    }
+  }
+
   function handleSave() {
-    if (name.trim().length < 3) {
-      toastError("El nombre debe tener al menos 3 caracteres");
-      return;
-    }
-    if (exercises.length === 0) {
-      toastError("Debes añadir al menos 1 ejercicio");
-      return;
-    }
+    if (name.trim().length < 3) return void toastError("El nombre debe tener al menos 3 caracteres");
+    if (exercises.length === 0) return void toastError("Debes añadir al menos 1 ejercicio");
 
     const payload = buildTemplatePayload(
-      name, description, type, xpReward, durationMinutes, icon, exercises
+      name, description, type, xpReward, durationMinutes, icon, category, exercises
     );
 
     startTransition(async () => {
-      const res = editingTemplate
-        ? await updateCustomTemplateAction(editingTemplate.id, payload)
-        : await createCustomTemplateAction(payload);
-
-      if (res.success) {
-        toastSuccess(editingTemplate ? "Plantilla actualizada" : "Plantilla creada");
-        onSuccess();
-      } else {
-        toastError(res.error ?? "Error al guardar");
+      if (editingTemplate) {
+        const res = await updateCustomTemplateAction(editingTemplate.id, payload);
+        return res.success ? (toastSuccess("Plantilla actualizada"), onSuccess()) : toastError(res.error ?? "Error");
       }
+      const res = await createCustomTemplateAction(payload);
+      if (res.success) return (toastSuccess("Plantilla creada"), onSuccess());
+      if (res.error === "DUPLICATE_NAME" && (res as { existingId?: string }).existingId) {
+        return promptOverwrite((res as { existingId: string }).existingId, payload);
+      }
+      toastError(res.error ?? "Error al guardar");
     });
   }
 
@@ -168,13 +185,25 @@ export default function TemplateFormModal({
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-3 gap-2">
+            <div>
+              <label className="text-xs font-bold text-slate-600 block mb-1">Categoría</label>
+              <select
+                value={category}
+                onChange={(e) => setCategory(e.target.value as "TRAINING" | "TECHNIQUE" | "OTHER")}
+                className="w-full px-2.5 py-2 rounded-xl border border-slate-200 text-xs bg-white font-semibold"
+              >
+                <option value="TRAINING">Entrenamiento</option>
+                <option value="TECHNIQUE">Técnica</option>
+                <option value="OTHER">Otras</option>
+              </select>
+            </div>
             <div>
               <label className="text-xs font-bold text-slate-600 block mb-1">Tipo</label>
               <select
                 value={type}
                 onChange={(e) => setType(e.target.value as "DAILY" | "WEEKLY" | "SPECIAL")}
-                className="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white"
+                className="w-full px-2.5 py-2 rounded-xl border border-slate-200 text-xs bg-white font-semibold"
               >
                 <option value="DAILY">Diaria</option>
                 <option value="WEEKLY">Semanal</option>
@@ -189,7 +218,7 @@ export default function TemplateFormModal({
                 onChange={(e) => setXpReward(Number(e.target.value))}
                 min={1}
                 max={500}
-                className="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm"
+                className="w-full px-2.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold"
               />
             </div>
           </div>

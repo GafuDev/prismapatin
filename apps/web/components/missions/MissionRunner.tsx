@@ -3,11 +3,13 @@
 import * as React from "react";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { X, Check, Clock, Flag } from "lucide-react";
+import { X, Clock, Flag } from "lucide-react";
 import { finishMissionAction } from "../../app/actions/mission-runner-actions";
 import { toastSuccess, toastError } from "../../lib/confirm";
 import { celebrateLevelUp, celebrateBadge } from "../../lib/celebrate";
-import Swal from "sweetalert2";
+import MissionProofModal from "./MissionProofModal";
+import RpeModal from "./RpeModal";
+import { askFinishConfirmation, SeriesBtn, RunnerTimer } from "./runner-helpers";
 
 export type RunnerExercise = {
   id: string;
@@ -27,45 +29,6 @@ interface Props {
   resumeSeconds: number;
   resumeCompleted: Array<{ exerciseId: string; setIndex: number }>;
   onClose: () => void;
-}
-
-function formatTime(seconds: number): string {
-  const m = Math.floor(seconds / 60);
-  const s = seconds % 60;
-  return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
-}
-
-async function askFinishConfirmation(): Promise<boolean> {
-  const res = await Swal.fire({
-    title: "¿Finalizar misión?",
-    text: "Se guardará tu progreso y recibirás la XP.",
-    icon: "question",
-    showCancelButton: true,
-    confirmButtonText: "Finalizar",
-    cancelButtonText: "Continuar",
-    customClass: {
-      confirmButton: "px-6 py-2 rounded-xl bg-[var(--brand-primary)] text-white font-bold",
-      cancelButton: "px-6 py-2 rounded-xl bg-slate-100 text-slate-600 font-bold ml-2",
-    },
-    buttonsStyling: false,
-  });
-  return Boolean(res.isConfirmed);
-}
-
-function SeriesBtn({ done, idx, onToggle }: { done: boolean; idx: number; onToggle: () => void }) {
-  const activeCls = "bg-green-500 text-white shadow-md scale-105";
-  const idleCls = "bg-white border-2 border-slate-200 text-slate-400 hover:border-slate-400";
-  return (
-    <button
-      type="button"
-      onClick={onToggle}
-      className={`w-12 h-12 rounded-xl flex items-center justify-center text-xs font-black transition-all ${
-        done ? activeCls : idleCls
-      }`}
-    >
-      {done ? <Check className="w-5 h-5" /> : idx + 1}
-    </button>
-  );
 }
 
 function ExerciseCard({
@@ -94,30 +57,6 @@ function ExerciseCard({
           />
         ))}
       </div>
-    </div>
-  );
-}
-
-function RunnerTimer({
-  elapsed,
-  totalExpected,
-  isOvertime,
-}: {
-  elapsed: number;
-  totalExpected: number | null;
-  isOvertime: boolean;
-}) {
-  const bg = isOvertime ? "bg-rose-50 border-rose-200" : "bg-slate-50 border-slate-100";
-  const txt = isOvertime ? "text-rose-600" : "text-slate-800";
-  const sub = totalExpected
-    ? isOvertime
-      ? `+${formatTime(elapsed - totalExpected)} excedido`
-      : `de ${formatTime(totalExpected)}`
-    : null;
-  return (
-    <div className={`p-6 text-center border-b ${bg}`}>
-      <p className={`text-6xl md:text-7xl font-black tabular-nums ${txt}`}>{formatTime(elapsed)}</p>
-      {sub && <p className="text-xs text-slate-500 mt-1">{sub}</p>}
     </div>
   );
 }
@@ -164,7 +103,7 @@ function RunnerFooter({
 }
 
 function notifyFinishResult(
-  res: { success: boolean; levelUp?: boolean; badgesAwarded?: string[] },
+  res: { success: true; requiresProof: false; levelUp?: boolean; badgesAwarded?: string[] },
   missionName: string
 ) {
   if (res.levelUp) celebrateLevelUp();
@@ -191,6 +130,10 @@ export default function MissionRunner({
     new Set(resumeCompleted.map((c) => `${c.exerciseId}:${c.setIndex}`))
   );
   const [isFinishing, setIsFinishing] = useState(false);
+  const [proofModalMissionId, setProofModalMissionId] = useState<string | null>(null);
+  const [rpeModalOpen, setRpeModalOpen] = useState(false);
+  const [pendingRpe, setPendingRpe] = useState<number | null>(null);
+  const [rpeDecided, setRpeDecided] = useState(false);
 
   const totalExpected = durationMinutes ? durationMinutes * 60 : null;
   const isOvertime = totalExpected !== null && elapsed > totalExpected;
@@ -224,7 +167,7 @@ export default function MissionRunner({
     if (isRunning && completed.size === totalSeries && totalSeries > 0) void handleFinish();
   }, [completed.size, totalSeries, isRunning]);
 
-  async function handleFinish() {
+  async function proceedWithFinish(chosenRpe: number | null) {
     if (isFinishing || !(await askFinishConfirmation())) return;
     setIsRunning(false);
     setIsFinishing(true);
@@ -232,16 +175,37 @@ export default function MissionRunner({
       const [exerciseId, setIndex] = k.split(":");
       return { exerciseId: exerciseId ?? "", setIndex: Number(setIndex) };
     });
-    const res = await finishMissionAction(memberMissionId, elapsed, series);
-    if (res.success) {
-      localStorage.removeItem(`mission-runner-${memberMissionId}`);
-      notifyFinishResult(res, missionName);
-      router.refresh();
-      onClose();
-    } else {
+    const res = await finishMissionAction(memberMissionId, elapsed, series, chosenRpe);
+    if (!res.success) {
       toastError("Error al guardar");
       setIsFinishing(false);
+      return;
     }
+    localStorage.removeItem(`mission-runner-${memberMissionId}`);
+    if (res.requiresProof) {
+      setProofModalMissionId(res.memberMissionId);
+      setIsFinishing(false);
+      return;
+    }
+    notifyFinishResult(res, missionName);
+    router.refresh();
+    onClose();
+  }
+
+  function handleFinish() {
+    if (isFinishing) return;
+    if (!rpeDecided) {
+      setRpeModalOpen(true);
+      return;
+    }
+    void proceedWithFinish(pendingRpe);
+  }
+
+  function handleRpeConfirm(chosenRpe: number | null) {
+    setPendingRpe(chosenRpe);
+    setRpeDecided(true);
+    setRpeModalOpen(false);
+    void proceedWithFinish(chosenRpe);
   }
 
   function toggleSeries(exerciseId: string, setIndex: number) {
@@ -291,6 +255,28 @@ export default function MissionRunner({
           onFinish={handleFinish}
         />
       </div>
+
+      {proofModalMissionId && (
+        <MissionProofModal
+          memberMissionId={proofModalMissionId}
+          missionName={missionName}
+          onClose={() => {
+            setProofModalMissionId(null);
+            onClose();
+          }}
+          onSuccess={() => {
+            setProofModalMissionId(null);
+            onClose();
+          }}
+        />
+      )}
+
+      {rpeModalOpen && (
+        <RpeModal
+          onClose={() => setRpeModalOpen(false)}
+          onConfirm={handleRpeConfirm}
+        />
+      )}
     </div>
   );
 }

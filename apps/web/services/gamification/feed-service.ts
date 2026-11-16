@@ -9,7 +9,7 @@ import { prisma } from "@repo/db";
 import { logger } from "@repo/logger";
 
 export interface MilestoneEvent {
-  type: "BADGE_UNLOCKED" | "LEVEL_UP" | "SEASON_END";
+  type: "BADGE_UNLOCKED" | "LEVEL_UP" | "SEASON_END" | "MISSION_APPROVED";
   badgeId?: string;
   title: string;
   subtitle?: string;
@@ -23,7 +23,12 @@ const ALLOWED_BADGE_IDS = new Set([
   "perseverancia",
   "prisma"
 ]);
-const ALLOWED_TRIGGERS = new Set(["BADGE_UNLOCKED", "LEVEL_UP", "SEASON_END"]);
+const ALLOWED_TRIGGERS = new Set([
+  "BADGE_UNLOCKED",
+  "LEVEL_UP",
+  "SEASON_END",
+  "MISSION_APPROVED",
+]);
 
 /**
  * Valida si un evento de hito cumple con la política de seguridad y whitelist.

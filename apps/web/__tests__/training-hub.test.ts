@@ -99,7 +99,7 @@ describe("V2.12B.5a Training Hub + CRUD", () => {
     });
 
     expect(res.success).toBe(false);
-    expect(res.error).toBe("BAD_REQUEST");
+    expect((res as { error?: string }).error).toBe("BAD_REQUEST");
     expect(prisma.missionTemplate.create).not.toHaveBeenCalled();
   });
 

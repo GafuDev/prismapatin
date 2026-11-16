@@ -31,7 +31,7 @@ vi.mock("next/cache", () => ({
 vi.mock("@repo/db", () => ({
   prisma: {
     member: { create: vi.fn(), count: vi.fn() },
-    mission: { create: vi.fn() },
+    mission: { create: vi.fn(), findFirst: vi.fn() },
     season: { create: vi.fn() },
     externalLink: { create: vi.fn() },
     user: { findFirst: vi.fn(), create: vi.fn() },

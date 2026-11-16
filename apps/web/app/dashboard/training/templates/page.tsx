@@ -29,6 +29,7 @@ export default async function TemplatesPage() {
     xpReward: t.xpReward,
     durationMinutes: t.durationMinutes,
     icon: t.icon,
+    category: t.category,
     exercisesCount: t.exercises.length,
     isSystem: true,
   }));
@@ -42,6 +43,7 @@ export default async function TemplatesPage() {
   xpReward: t.xpReward,
   durationMinutes: t.durationMinutes,
   icon: t.icon,
+  category: t.category,
   exercisesCount: (t.exercises as unknown[]).length,
   exercises: (t.exercises as Array<{
     exerciseId?: string;

@@ -19,6 +19,7 @@ export interface MissionTemplate {
   xpReward: number;
   durationMinutes: number;
   icon: string;
+  category: "TRAINING" | "TECHNIQUE" | "OTHER";
   exercises: MissionTemplateExercise[];
 }
 
@@ -31,6 +32,7 @@ export const MISSION_TEMPLATES: MissionTemplate[] = [
     xpReward: 20,
     durationMinutes: 10,
     icon: "🔥",
+    category: "TRAINING",
     exercises: [
       { exerciseName: "Jumping Jacks", sets: 3, reps: 30, restSec: 30 },
       { exerciseName: "Burpees", sets: 3, reps: 10, restSec: 45 },
@@ -46,6 +48,7 @@ export const MISSION_TEMPLATES: MissionTemplate[] = [
     xpReward: 30,
     durationMinutes: 20,
     icon: "🦵",
+    category: "TRAINING",
     exercises: [
       { exerciseName: "Sentadilla profunda", sets: 3, reps: 15, restSec: 60 },
       { exerciseName: "Estocadas alternadas", sets: 3, reps: 20, restSec: 60 },
@@ -62,6 +65,7 @@ export const MISSION_TEMPLATES: MissionTemplate[] = [
     xpReward: 15,
     durationMinutes: 8,
     icon: "💪",
+    category: "TRAINING",
     exercises: [
       { exerciseName: "Plancha frontal isométrica", sets: 3, durationSec: 30, restSec: 30 },
       { exerciseName: "Russian twists", sets: 3, reps: 20, restSec: 30 },
@@ -77,6 +81,7 @@ export const MISSION_TEMPLATES: MissionTemplate[] = [
     xpReward: 10,
     durationMinutes: 10,
     icon: "🧘",
+    category: "OTHER",
     exercises: [
       { exerciseName: "Estiramiento de isquiotibiales sentado", sets: 2, durationSec: 40, restSec: 15 },
       { exerciseName: "Postura de la paloma (glúteos / caderas)", sets: 2, durationSec: 45, restSec: 15 },

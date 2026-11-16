@@ -19,6 +19,12 @@ enum MissionType {
   SPECIAL
 }
 
+enum ActivityCategory {
+  TRAINING
+  TECHNIQUE
+  OTHER
+}
+
 enum SeasonRewardType {
   BADGE
   FRAME
@@ -224,6 +230,8 @@ model Mission {
   isActive        Boolean         @default(true)
   durationMinutes Int?            // null = sin timer (backward compat)
   templateName    String?         // "HIIT Básico", "Fuerza Piernas", etc. null si custom
+  requiresProof   Boolean         @default(false)
+  category        ActivityCategory @default(OTHER)
   createdAt       DateTime        @default(now())
   updatedAt       DateTime        @updatedAt
   tenant          Tenant          @relation(fields: [tenantId], references: [id], onDelete: Cascade)
@@ -244,6 +252,13 @@ model MemberMission {
   finishedAt      DateTime?
   totalSeconds    Int?
   seriesCompleted Json?
+  proofUrl        String?
+  proofNote       String?
+  proofStatus     String?        // "PENDING" | "SUBMITTED" | "APPROVED" | "REJECTED" (null = sin proof requerido)
+  reviewedBy      String?
+  reviewedAt      DateTime?
+  reviewNote      String?
+  rpe             Int?
   member          Member    @relation(fields: [memberId], references: [id], onDelete: Cascade)
   mission         Mission   @relation(fields: [missionId], references: [id], onDelete: Cascade)
 
@@ -545,6 +560,7 @@ model MissionTemplate {
   durationMinutes Int?
   icon            String?
   exercises       Json          // MissionTemplateExercise[] serializado
+  category        ActivityCategory @default(OTHER)
   isActive        Boolean       @default(true)
   createdAt       DateTime      @default(now())
   updatedAt       DateTime      @updatedAt

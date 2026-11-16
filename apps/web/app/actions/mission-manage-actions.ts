@@ -19,6 +19,8 @@ export interface MissionInput {
   type: MissionType;
   xpReward: number;
   isActive?: boolean;
+  category?: "TRAINING" | "TECHNIQUE" | "OTHER";
+  requiresProof?: boolean;
 }
 
 const addExerciseSchema = z
@@ -76,75 +78,112 @@ function revalidateMissionPaths() {
   revalidatePath("/dashboard/missions/manage");
 }
 
-export const createMissionAction = withActionLogging("createMissionAction", async (data: MissionInput) => {
-  try {
-    const session = (await getServerSession(authOptions)) as Session | null;
-    if (!checkMissionPermissions(session)) return { success: false, error: "UNAUTHORIZED", data: null };
+async function checkDuplicateMission(tenantId: string, name: string) {
+  return prisma.mission.findFirst({
+    where: { tenantId, name },
+    select: { id: true },
+  });
+}
 
-    const plan = await canCreateMission(session!.user.tenantId, data.type);
-    if (!plan.allowed) {
-      return { success: false, error: "PLAN_LIMIT_REACHED", message: plan.reason, used: plan.used, limit: plan.limit, data: null };
+export async function createMissionAction(data: MissionInput) {
+  return withActionLogging("createMissionAction", async () => {
+    try {
+      const session = (await getServerSession(authOptions)) as Session | null;
+      if (!checkMissionPermissions(session)) return { success: false, error: "UNAUTHORIZED", data: null };
+
+      const plan = await canCreateMission(session!.user.tenantId, data.type);
+      if (!plan.allowed) {
+        return { success: false, error: "PLAN_LIMIT_REACHED", message: plan.reason, used: plan.used, limit: plan.limit, data: null };
+      }
+
+      const existing = await checkDuplicateMission(session!.user.tenantId, data.name);
+      if (existing) {
+        return { success: false, error: "DUPLICATE_NAME", existingId: existing.id, data: null };
+      }
+
+      const mission = await prisma.mission.create({
+        data: {
+          tenantId: session!.user.tenantId,
+          name: data.name,
+          description: data.description,
+          type: data.type,
+          xpReward: data.xpReward,
+          isActive: data.isActive ?? true,
+          category: data.category ?? "OTHER",
+          requiresProof: data.requiresProof ?? false,
+        },
+      });
+      revalidateMissionPaths();
+      return { success: true, error: null, data: mission };
+    } catch (err) {
+      logger.error("[createMissionAction] Error", { error: String(err) });
+      return { success: false, error: "INTERNAL_SERVER_ERROR", data: null };
     }
+  })();
+}
 
-    const mission = await prisma.mission.create({
-      data: { tenantId: session!.user.tenantId, name: data.name, description: data.description, type: data.type, xpReward: data.xpReward, isActive: data.isActive ?? true },
-    });
-    revalidateMissionPaths();
-    return { success: true, error: null, data: mission };
-  } catch (err) {
-    logger.error("[createMissionAction] Error", { error: String(err) });
-    return { success: false, error: "INTERNAL_SERVER_ERROR", data: null };
-  }
-});
+export async function updateMissionAction(id: string, data: Partial<MissionInput>) {
+  return withActionLogging("updateMissionAction", async () => {
+    try {
+      const session = (await getServerSession(authOptions)) as Session | null;
+      if (!checkMissionPermissions(session)) return { success: false, error: "UNAUTHORIZED", data: null };
 
-export const updateMissionAction = withActionLogging("updateMissionAction", async (id: string, data: Partial<MissionInput>) => {
-  try {
-    const session = (await getServerSession(authOptions)) as Session | null;
-    if (!checkMissionPermissions(session)) return { success: false, error: "UNAUTHORIZED", data: null };
+      const mission = await prisma.mission.findFirst({ where: { id, tenantId: session!.user.tenantId } });
+      if (!mission) return { success: false, error: "NOT_FOUND", data: null };
 
-    const mission = await prisma.mission.findFirst({ where: { id, tenantId: session!.user.tenantId } });
-    if (!mission) return { success: false, error: "NOT_FOUND", data: null };
+      const updated = await prisma.mission.update({
+        where: { id: mission.id },
+        data: {
+          name: data.name,
+          description: data.description,
+          type: data.type,
+          xpReward: data.xpReward,
+          isActive: data.isActive,
+          category: data.category ?? mission.category,
+          requiresProof: data.requiresProof !== undefined ? data.requiresProof : mission.requiresProof,
+        },
+      });
+      revalidateMissionPaths();
+      return { success: true, error: null, data: updated };
+    } catch (err) {
+      logger.error("[updateMissionAction] Error", { error: String(err) });
+      return { success: false, error: "INTERNAL_SERVER_ERROR", data: null };
+    }
+  })();
+}
 
-    const updated = await prisma.mission.update({
-      where: { id: mission.id },
-      data: { name: data.name, description: data.description, type: data.type, xpReward: data.xpReward, isActive: data.isActive },
-    });
-    revalidateMissionPaths();
-    return { success: true, error: null, data: updated };
-  } catch (err) {
-    logger.error("[updateMissionAction] Error", { error: String(err) });
-    return { success: false, error: "INTERNAL_SERVER_ERROR", data: null };
-  }
-});
+export async function toggleMissionAction(id: string) {
+  return withActionLogging("toggleMissionAction", async () => {
+    try {
+      const session = (await getServerSession(authOptions)) as Session | null;
+      if (!checkMissionPermissions(session)) return { success: false, error: "UNAUTHORIZED", data: null };
 
-export const toggleMissionAction = withActionLogging("toggleMissionAction", async (id: string) => {
-  try {
-    const session = (await getServerSession(authOptions)) as Session | null;
-    if (!checkMissionPermissions(session)) return { success: false, error: "UNAUTHORIZED", data: null };
+      const mission = await prisma.mission.findFirst({ where: { id, tenantId: session!.user.tenantId } });
+      if (!mission) return { success: false, error: "NOT_FOUND", data: null };
 
-    const mission = await prisma.mission.findFirst({ where: { id, tenantId: session!.user.tenantId } });
-    if (!mission) return { success: false, error: "NOT_FOUND", data: null };
+      const updated = await prisma.mission.update({ where: { id: mission.id }, data: { isActive: !mission.isActive } });
+      revalidateMissionPaths();
+      return { success: true, error: null, data: updated };
+    } catch {
+      return { success: false, error: "INTERNAL_SERVER_ERROR", data: null };
+    }
+  })();
+}
 
-    const updated = await prisma.mission.update({ where: { id: mission.id }, data: { isActive: !mission.isActive } });
-    revalidateMissionPaths();
-    return { success: true, error: null, data: updated };
-  } catch {
-    return { success: false, error: "INTERNAL_SERVER_ERROR", data: null };
-  }
-});
+export async function deleteMissionAction(id: string) {
+  return withActionLogging("deleteMissionAction", async () => {
+    try {
+      const session = (await getServerSession(authOptions)) as Session | null;
+      if (!checkMissionPermissions(session)) return { success: false, error: "UNAUTHORIZED", data: null };
 
-export const deleteMissionAction = withActionLogging("deleteMissionAction", async (id: string) => {
-  try {
-    const session = (await getServerSession(authOptions)) as Session | null;
-    if (!checkMissionPermissions(session)) return { success: false, error: "UNAUTHORIZED", data: null };
-
-    await prisma.mission.delete({ where: { id, tenantId: session!.user.tenantId } });
-    revalidateMissionPaths();
-    return { success: true, error: null, data: null };
-  } catch {
-    return { success: false, error: "INTERNAL_SERVER_ERROR", data: null };
-  }
-});
+      await prisma.mission.delete({ where: { id, tenantId: session!.user.tenantId } });
+      revalidateMissionPaths();
+      return { success: true, error: null, data: null };
+    } catch {
+      return { success: false, error: "INTERNAL_SERVER_ERROR", data: null };
+    }
+  })();
+}
 
 export async function addExerciseToMissionAction(input: unknown) {
   return withActionLogging("addExerciseToMissionAction", async () => {
@@ -269,6 +308,7 @@ export async function createMissionFromTemplateAction(templateKey: string) {
         data: {
           tenantId: session.user.tenantId, name: template.name, description: template.description,
           type: template.type, xpReward: template.xpReward, durationMinutes: template.durationMinutes,
+          category: template.category ?? "OTHER",
           templateName: template.key, isActive: false,
           exercises: {
             create: template.exercises.map((e, index) => ({

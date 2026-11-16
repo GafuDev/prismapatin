@@ -3,13 +3,14 @@
 import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Dumbbell, LayoutTemplate, Target, Link2 } from "lucide-react";
+import { Dumbbell, LayoutTemplate, Target, Link2, ClipboardCheck } from "lucide-react";
 
 const TABS = [
   { href: "/dashboard/training/exercises", label: "Ejercicios", icon: Dumbbell },
   { href: "/dashboard/training/templates", label: "Plantillas", icon: LayoutTemplate },
   { href: "/dashboard/training/missions", label: "Misiones", icon: Target },
   { href: "/dashboard/training/links", label: "Links", icon: Link2 },
+  { href: "/dashboard/training/review", label: "Revisión", icon: ClipboardCheck },
 ];
 
 export default function TrainingTabs() {

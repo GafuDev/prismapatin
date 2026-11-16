@@ -19,9 +19,23 @@ interface MissionItem {
   type: MissionType;
   xpReward: number;
   isActive: boolean;
+  category?: "TRAINING" | "TECHNIQUE" | "OTHER";
   durationMinutes?: number | null;
   exercises?: { id: string }[];
 }
+
+const CATEGORY_LABELS: Record<string, string> = {
+  TRAINING: "Entrenamiento",
+  TECHNIQUE: "Técnica",
+  OTHER: "Otra",
+};
+
+const CATEGORY_TABS = [
+  { key: "ALL", label: "Todas" },
+  { key: "TRAINING", label: "Entrenamiento" },
+  { key: "TECHNIQUE", label: "Técnica" },
+  { key: "OTHER", label: "Otras" },
+] as const;
 
 interface MissionCardProps {
   m: MissionItem;
@@ -31,6 +45,7 @@ interface MissionCardProps {
 
 function MissionCard({ m, onToggle, onDelete }: MissionCardProps) {
   const hasExercises = (m.exercises && m.exercises.length > 0) || Boolean(m.durationMinutes);
+  const catLabel = CATEGORY_LABELS[m.category ?? "OTHER"] ?? "Otra";
 
   return (
     <div
@@ -43,6 +58,9 @@ function MissionCard({ m, onToggle, onDelete }: MissionCardProps) {
           <div className="flex items-center gap-1.5 flex-wrap">
             <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-slate-100 text-slate-600">
               {m.type}
+            </span>
+            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-purple-50 text-purple-600">
+              {catLabel}
             </span>
             {hasExercises ? (
               <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-pink-50 text-[var(--brand-primary)]">
@@ -91,6 +109,11 @@ function MissionCard({ m, onToggle, onDelete }: MissionCardProps) {
 
 export default function MissionManager({ initialMissions }: { initialMissions: MissionItem[] }) {
   const [missions, setMissions] = useState(initialMissions);
+  const [activeCategory, setActiveCategory] = useState<string>("ALL");
+
+  const filteredMissions = activeCategory === "ALL"
+    ? missions
+    : missions.filter((m) => (m.category ?? "OTHER") === activeCategory);
 
   const handleToggle = async (id: string) => {
     try {
@@ -140,8 +163,26 @@ export default function MissionManager({ initialMissions }: { initialMissions: M
         </Link>
       </div>
 
+      {/* Tabs de Categoría */}
+      <div className="flex items-center gap-2 overflow-x-auto pb-1">
+        {CATEGORY_TABS.map((tab) => (
+          <button
+            key={tab.key}
+            type="button"
+            onClick={() => setActiveCategory(tab.key)}
+            className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+              activeCategory === tab.key
+                ? "bg-slate-900 text-white shadow-xs"
+                : "bg-white text-slate-500 hover:bg-slate-50 border border-slate-100"
+            }`}
+          >
+            {tab.label}
+          </button>
+        ))}
+      </div>
+
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        {missions.map((m) => (
+        {filteredMissions.map((m) => (
           <MissionCard
             key={m.id}
             m={m}

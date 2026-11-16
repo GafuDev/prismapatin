@@ -12,6 +12,7 @@ export interface TemplateCardItem {
   xpReward: number;
   durationMinutes: number | null;
   icon: string | null;
+  category?: "TRAINING" | "TECHNIQUE" | "OTHER";
   exercisesCount: number;
   isSystem: boolean;
 }
@@ -48,6 +49,11 @@ export default function TemplateCard({
               <span className="ml-1.5 px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-slate-100 text-slate-600">
                 {template.type}
               </span>
+              {template.category && (
+                <span className="ml-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600">
+                  {template.category === "TRAINING" ? "Entrenamiento" : template.category === "TECHNIQUE" ? "Técnica" : "Otra"}
+                </span>
+              )}
             </div>
           </div>
           <span className="text-xs font-black text-[var(--brand-primary)]">

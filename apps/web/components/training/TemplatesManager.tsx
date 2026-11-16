@@ -27,6 +27,13 @@ interface TemplatesManagerProps {
   availableExercises: ExerciseItem[];
 }
 
+const CATEGORY_TABS = [
+  { key: "ALL", label: "Todas" },
+  { key: "TRAINING", label: "Entrenamiento" },
+  { key: "TECHNIQUE", label: "Técnica" },
+  { key: "OTHER", label: "Otras" },
+] as const;
+
 export default function TemplatesManager({
   systemTemplates,
   customTemplates,
@@ -35,6 +42,7 @@ export default function TemplatesManager({
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [isCreating, setIsCreating] = useState(false);
+  const [activeCategory, setActiveCategory] = useState<string>("ALL");
   const [editingTemplate, setEditingTemplate] = useState<{
     id: string;
     name: string;
@@ -43,8 +51,17 @@ export default function TemplatesManager({
     xpReward: number;
     durationMinutes: number | null;
     icon: string | null;
+    category?: "TRAINING" | "TECHNIQUE" | "OTHER";
     exercises: SelectedTemplateExercise[];
   } | null>(null);
+
+  const filteredSystem = activeCategory === "ALL"
+    ? systemTemplates
+    : systemTemplates.filter((t) => (t.category ?? "OTHER") === activeCategory);
+
+  const filteredCustom = activeCategory === "ALL"
+    ? customTemplates
+    : customTemplates.filter((t) => (t.category ?? "OTHER") === activeCategory);
 
   function handleApply(tmpl: TemplateItemWithExercises) {
     startTransition(async () => {
@@ -88,6 +105,7 @@ export default function TemplatesManager({
       xpReward: tmpl.xpReward,
       durationMinutes: tmpl.durationMinutes,
       icon: tmpl.icon,
+      category: tmpl.category,
       exercises: tmpl.exercises ?? [],
     });
   }
@@ -114,16 +132,34 @@ export default function TemplatesManager({
         </button>
       </div>
 
+      {/* Tabs de Categoría */}
+      <div className="flex items-center gap-2 overflow-x-auto pb-1">
+        {CATEGORY_TABS.map((tab) => (
+          <button
+            key={tab.key}
+            type="button"
+            onClick={() => setActiveCategory(tab.key)}
+            className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+              activeCategory === tab.key
+                ? "bg-slate-900 text-white shadow-xs"
+                : "bg-white text-slate-500 hover:bg-slate-50 border border-slate-100"
+            }`}
+          >
+            {tab.label}
+          </button>
+        ))}
+      </div>
+
       {/* Sección Plantillas del Sistema */}
       <div className="space-y-3">
         <div className="flex items-center gap-2">
           <Sparkles className="w-4 h-4 text-purple-600" />
           <h3 className="text-sm font-black uppercase tracking-wider text-slate-500">
-            Plantillas Oficiales del Sistema
+            Plantillas Oficiales del Sistema ({filteredSystem.length})
           </h3>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-          {systemTemplates.map((t) => (
+          {filteredSystem.map((t) => (
             <TemplateCard
               key={t.id}
               template={t}
@@ -137,18 +173,18 @@ export default function TemplatesManager({
       {/* Sección Plantillas del Club */}
       <div className="space-y-3 pt-4">
         <h3 className="text-sm font-black uppercase tracking-wider text-slate-500">
-          Plantillas del Club ({customTemplates.length})
+          Plantillas del Club ({filteredCustom.length})
         </h3>
-        {customTemplates.length === 0 ? (
+        {filteredCustom.length === 0 ? (
           <div className="p-8 text-center bg-white rounded-3xl border border-dashed border-slate-200">
-            <p className="text-sm font-bold text-slate-500">Aún no hay plantillas personalizadas</p>
+            <p className="text-sm font-bold text-slate-500">No hay plantillas en esta categoría</p>
             <p className="text-xs text-slate-400 mt-1">
               Crea circuitos frecuentes para reutilizarlos en tus entrenamientos semanales.
             </p>
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {customTemplates.map((t) => (
+            {filteredCustom.map((t) => (
               <TemplateCard
                 key={t.id}
                 template={t}

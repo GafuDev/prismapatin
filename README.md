@@ -1807,3 +1807,69 @@ npm run test -w @repo/web -- __tests__/plans.test.ts
 ### Tests
 
 - `mission-runner.test.ts` (4) → 230 passing.
+
+
+---
+
+## SPRINT v2.0 — V2.12D: Mission Proof + Review — 15-11-2026
+
+### Schema
+- `Mission.requiresProof Boolean @default(false)`.
+- `MemberMission`: `proofUrl`, `proofNote`, `proofStatus` (PENDING/SUBMITTED/APPROVED/REJECTED), `reviewedBy`, `reviewedAt`, `reviewNote`.
+
+### Flow
+- `requiresProof = false` → XP al instante (backward compat V2.12C).
+- `requiresProof = true` → sin XP hasta approve. Runner abre modal foto → SUBMITTED → coach aprueba → APPROVED + XP.
+
+### Server Actions
+- `submitMissionProofAction`: upload 5MB max, resize 1024x1024 WebP, guarda en /uploads/mission-proofs/{tenantId}/. Notifica a coaches.
+- `reviewMissionProofAction`: approve → XP + push al member. reject → notifica con razón.
+
+### UI
+- `MissionProofModal` post-runner (cámara/archivo + nota).
+- `/dashboard/training/review` cola coach con preview + approve/reject.
+- Sidebar "Revisar" para COACH/ADMIN/OWNER.
+
+### Tests
+- `mission-proof.test.ts` (4) → 234 passing.
+
+---
+
+## SPRINT v2.0 — V2.12E: Feed + RPE + Duplicate name + Categorías + Sidebar — 15-11-2026
+
+### Schema
+- `ActivityCategory` enum: `TRAINING`, `TECHNIQUE`, `OTHER`.
+- `Mission.category ActivityCategory @default(OTHER)`.
+- `MissionTemplate.category ActivityCategory @default(OTHER)`.
+- `MemberMission.rpe Int?`.
+
+### Post al Feed
+- `emitMissionCompletedPost`: emite post con trigger `"MISSION_APPROVED"`, formateo de tiempo (`formatTime`) y RPE (`· RPE X/10`).
+- Disparado automáticamente en `finishMissionAction` (cuando `requiresProof === false`) y en `approveProof` (cuando `requiresProof === true`).
+
+### RPE Post-Runner
+- `RpeModal.tsx`: modal con slider 1-10 y opción omitir.
+- Integrado en `MissionRunner.tsx` antes de finalizar la misión.
+
+### Detección de Nombre Duplicado ("Sobrescribir")
+- `createCustomTemplateAction`: retorna `{ success: false, error: "DUPLICATE_NAME", existingId }` si el nombre ya existe en el tenant.
+- `createMissionAction`: retorna `{ success: false, error: "DUPLICATE_NAME", existingId }` si el nombre ya existe en el tenant.
+- UI con SweetAlert2 (`confirmAction`) en `TemplateFormModal.tsx` y `NewMissionForm.tsx` para confirmar "¿Sobrescribir?" y actualizar el registro existente.
+
+### Categorización y Filtros
+- Categorías añadidas a templates del sistema y personalizadas.
+- Selectores de categoría en `TemplateFormModal.tsx` y `NewMissionForm.tsx`.
+- Filtros por pestañas (`Todas`, `Entrenamiento`, `Técnica`, `Otras`) en `/dashboard/training/missions` y `/dashboard/training/templates`.
+
+### Sidebar "Actividades" Desplegable
+- Agrupación colapsable bajo "Actividades" (icono `Activity`) con 5 subitems: Misiones, Ejercicios, Plantillas, Links, Revisar.
+- Auto-expansión al ingresar en `/dashboard/training/*`.
+- Persistencia de estado en `localStorage` (`sidebar-activities-expanded`).
+- MEMBER conserva enlace directo e independiente a "Misiones".
+
+### Tests
+- `mission-feed.test.ts` (3)
+- `duplicate-name.test.ts` (2)
+- `category-filter.test.ts` (3)
+- Total de tests: 242 passing (55 suites pasadas, 1 skipped).
+

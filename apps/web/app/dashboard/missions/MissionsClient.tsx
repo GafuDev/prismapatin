@@ -2,12 +2,13 @@
 
 import * as React from "react";
 import { useTransition, useState } from "react";
-import { CalendarCheck2, CheckCircle2, Clock3, Play, Sparkles } from "lucide-react";
+import { CalendarCheck2, CheckCircle2, Clock3, Play, Sparkles, Upload } from "lucide-react";
 import Card from "../../../components/ui/Card";
 import MotionWrapper from "../../../components/ui/MotionWrapper";
 import { completeMissionAction } from "../../actions/mission-actions";
 import { startMissionAction } from "../../actions/mission-runner-actions";
 import MissionRunner, { type RunnerExercise } from "../../../components/missions/MissionRunner";
+import MissionProofModal from "../../../components/missions/MissionProofModal";
 import { celebrateLevelUp, celebrateBadge } from "../../../lib/celebrate";
 import { toastError } from "../../../lib/confirm";
 
@@ -27,6 +28,10 @@ interface Mission {
   exerciseCount?: number;
   durationMinutes?: number | null;
   exercisesFormatted?: RunnerExercise[];
+  memberMissionId?: string | null;
+  proofStatus?: string | null;
+  proofUrl?: string | null;
+  reviewNote?: string | null;
 }
 
 interface Props {
@@ -43,11 +48,43 @@ type RunnerState = {
   resumeCompleted: Array<{ exerciseId: string; setIndex: number }>;
 };
 
-function CompletedBadge() {
+function MissionStatusBadge({ proofStatus }: { proofStatus?: string | null }) {
+  const label = proofStatus === "APPROVED" ? "Aprobada" : "Completada";
   return (
     <p className="flex items-center gap-2 text-sm font-bold text-main-gray">
-      <CheckCircle2 className="w-4 h-4 text-primary" /> Completada
+      <CheckCircle2 className="w-4 h-4 text-primary" /> {label}
     </p>
+  );
+}
+
+function ProofPendingOrRejected({
+  mission,
+  onOpenProof,
+}: {
+  mission: Mission;
+  onOpenProof: (id: string, name: string) => void;
+}) {
+  if (mission.proofStatus === "SUBMITTED") {
+    return (
+      <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-600 border border-amber-200">
+        ⏳ En revisión
+      </span>
+    );
+  }
+  const isRejected = mission.proofStatus === "REJECTED";
+  return (
+    <div className="space-y-1.5">
+      {isRejected && <p className="text-xs font-bold text-rose-600">❌ Evidencia rechazada</p>}
+      {isRejected && mission.reviewNote && <p className="text-xs text-slate-500 italic">"{mission.reviewNote}"</p>}
+      <button
+        type="button"
+        onClick={() => onOpenProof(mission.memberMissionId!, mission.name)}
+        className="button primary min-h-9 px-4 text-xs flex items-center gap-1.5"
+      >
+        <Upload className="w-3.5 h-3.5" />
+        {isRejected ? "Reenviar evidencia" : "Subir evidencia"}
+      </button>
+    </div>
   );
 }
 
@@ -104,6 +141,7 @@ export default function MissionsClient({ missions }: Props) {
   const [claimedId, setClaimedId] = useState<string | null>(null);
   const [localMissions, setLocalMissions] = useState(missions);
   const [runnerState, setRunnerState] = useState<RunnerState | null>(null);
+  const [proofModal, setProofModal] = useState<{ memberMissionId: string; missionName: string } | null>(null);
 
   function handleComplete(missionId: string) {
     startTransition(async () => {
@@ -176,7 +214,12 @@ export default function MissionsClient({ missions }: Props) {
                       <p className="text-sm text-main-gray">{mission.description}</p>
                     </div>
                     {mission.completed ? (
-                      <CompletedBadge />
+                      <MissionStatusBadge proofStatus={mission.proofStatus} />
+                    ) : mission.proofStatus ? (
+                      <ProofPendingOrRejected
+                        mission={mission}
+                        onOpenProof={(id, name) => setProofModal({ memberMissionId: id, missionName: name })}
+                      />
                     ) : (
                       <MissionButton
                         hasExercises={Boolean(mission.exerciseCount && mission.exerciseCount > 0)}
@@ -194,6 +237,14 @@ export default function MissionsClient({ missions }: Props) {
       )}
 
       {runnerState && <MissionRunner {...runnerState} onClose={() => setRunnerState(null)} />}
+      {proofModal && (
+        <MissionProofModal
+          memberMissionId={proofModal.memberMissionId}
+          missionName={proofModal.missionName}
+          onClose={() => setProofModal(null)}
+          onSuccess={() => setProofModal(null)}
+        />
+      )}
     </div>
   );
 }
