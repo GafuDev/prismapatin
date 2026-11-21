@@ -2,6 +2,7 @@ import * as React from "react";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@repo/auth";
 import { redirect } from "next/navigation";
+import { canAccessSettings } from "../../../../lib/permissions";
 import { getPlanUsage } from "../../../../lib/plan-guard";
 import { PLAN_LIMITS, formatLimit } from "../../../../lib/plans";
 import PlanUsageCard from "../../../../components/settings/PlanUsageCard";
@@ -135,7 +136,7 @@ function ComparisonSection({ currentPlan }: { currentPlan: string }) {
 export default async function SubscriptionPage() {
   const session = await getServerSession(authOptions);
   if (!session?.user?.tenantId) redirect("/auth/login");
-  if (!["OWNER", "ADMIN"].includes(session.user.role ?? "")) {
+  if (!canAccessSettings(session.user.role, "subscription")) {
     redirect("/dashboard/settings/account");
   }
 

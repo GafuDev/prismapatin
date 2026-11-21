@@ -159,6 +159,7 @@ model Member {
   consentStatus   String          @default("PENDING") // PENDING | VERIFIED | REVOKED
   consentDate     DateTime?
   retentionLimit  DateTime?
+  pendingCelebration Json?
   createdAt       DateTime        @default(now())
   updatedAt       DateTime        @updatedAt
   progress        Progress[]

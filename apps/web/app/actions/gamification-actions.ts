@@ -37,9 +37,11 @@ import { revalidatePath } from "next/cache";
 import { evaluateAndAwardBadges } from "../../services/gamification/badge-engine";
 import { evaluateAndAwardTitles } from "../../services/gamification/title-engine";
 import { evaluateAndAwardStreak } from "../../services/gamification/streak-service";
+import { calculateLevelProgress } from "../../services/gamification/level-service";
 import { emitIfMilestone } from "../../services/gamification/feed-service";
 import { withActionLogging } from "../../lib/action-logger";
 import { sendPushToMember } from "../../lib/push";
+import { enqueueCelebration } from "../../lib/celebration-queue";
 
 // ─── Schemas Zod ────────────────────────────────────────────────────────────
 
@@ -124,6 +126,18 @@ export const assignManualPoints = withActionLogging(
         evaluateAndAwardTitles(memberId, session.user.tenantId)
       ]);
 
+      const prevPoints = badgeResult.totalXp - points;
+      const oldLevel = calculateLevelProgress(prevPoints).currentLevel;
+      const newLevel = calculateLevelProgress(badgeResult.totalXp).currentLevel;
+      const isLevelUp = newLevel > oldLevel;
+      if (isLevelUp || badgeResult.awarded.length > 0 || streakResult.rewarded.length > 0) {
+        await enqueueCelebration(memberId, {
+          levelUp: isLevelUp ? newLevel : undefined,
+          badges: badgeResult.awarded,
+          streak: streakResult.rewarded.length > 0,
+        }).catch(() => {});
+      }
+
       logger.info("Puntos asignados", {
         memberId,
         points,
@@ -198,6 +212,18 @@ export const awardSystemPoints = withActionLogging(
         evaluateAndAwardBadges(memberId, tenantId),
         evaluateAndAwardTitles(memberId, tenantId)
       ]);
+
+      const prevPoints = badgeResult.totalXp - points;
+      const oldLevel = calculateLevelProgress(prevPoints).currentLevel;
+      const newLevel = calculateLevelProgress(badgeResult.totalXp).currentLevel;
+      const isLevelUp = newLevel > oldLevel;
+      if (isLevelUp || badgeResult.awarded.length > 0 || streakResult.rewarded.length > 0) {
+        await enqueueCelebration(memberId, {
+          levelUp: isLevelUp ? newLevel : undefined,
+          badges: badgeResult.awarded,
+          streak: streakResult.rewarded.length > 0,
+        }).catch(() => {});
+      }
 
       logger.info("Puntos del sistema otorgados", {
         memberId,

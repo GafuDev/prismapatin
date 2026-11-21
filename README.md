@@ -1928,3 +1928,30 @@ npm run test -w @repo/web -- __tests__/plans.test.ts
 ### Tests
 - `apps/web/__tests__/hotfix-v2.0.2.test.ts` (5 tests)
 - Total de tests: 250 passing (57 suites pasadas, 1 skipped).
+
+---
+
+## HOTFIX v2.0.3 — Member Settings Access + Feedback de Nivel/Logros — 21-11-2026
+
+### Cambios Realizados
+- **H-Settings 1.1 - 1.6: Acceso Unificado a Configuración por Rol**:
+  - `apps/web/lib/permissions.ts`: Definida matriz canónica `SETTINGS_ACCESS` y función `canAccessSettings(role, section)`.
+  - `apps/web/app/dashboard/settings/security/page.tsx`: Reemplazado guard excluyente por `canAccessSettings(role, "security")`, permitiendo a `MEMBER` y `COACH` acceder directamente al cambio de contraseña.
+  - `apps/web/app/dashboard/settings/page.tsx`: Redirección base configurada a `/dashboard/settings/account` para `MEMBER` y `COACH`, y `/dashboard/settings/profile` para `OWNER` y `ADMIN`.
+  - `apps/web/app/dashboard/settings/account/page.tsx`, `profile/page.tsx`, `subscription/page.tsx`, `banners/page.tsx`: Guards actualizados con `canAccessSettings`.
+  - `apps/web/app/dashboard/settings/tabs.ts`: Pestañas generadas dinámicamente según `canAccessSettings(role, section)`.
+  - `apps/web/app/dashboard/profile/page.tsx`: Confirmado link directo a `/dashboard/settings/security`.
+- **H-Celebrate 2.1 - 2.4: Restauración de Confetti Inmediato**:
+  - `apps/web/lib/celebrate.ts`: `celebrateLevelUp`, `celebrateBadge` y `celebrateStreak` consolidados con `zIndex: 9999` y manejo de excepciones interno silencioso.
+  - `apps/web/app/dashboard/missions/MissionsClient.tsx`: Invocación síncrona de `celebrateLevelUp()` / `celebrateBadge()` y `toastSuccess` previo al `router.refresh()`, evitando que el remontaje destruya el canvas de animación.
+  - `apps/web/app/actions/mission-actions.ts`: `completeMissionAction` actualizado para retornar `newLevel`.
+- **H-Celebrate 2.5 - 2.6: Celebración Diferida para Incrementos Server-Side**:
+  - `packages/db/prisma/schema.prisma` y migración `20261121000000_add_member_pending_celebration`: Añadido campo `pendingCelebration Json?` en `model Member`.
+  - `apps/web/lib/celebration-queue.ts`: Funciones `enqueueCelebration` (con merge acumulativo de niveles y badges) y `consumeCelebration` (consumo y reseteo inmediato).
+  - `apps/web/app/actions/gamification-actions.ts`: Instrumentados `assignManualPoints` y `awardSystemPoints` para encolar celebraciones al detectar subidas de nivel o nuevas insignias.
+  - `apps/web/components/dashboard/PendingCelebration.tsx`: Client Component que consume el payload y dispara confetti y toasts correspondientes.
+  - `apps/web/app/dashboard/page.tsx`: Integración de `<PendingCelebration>` para miembros autenticados.
+
+### Tests
+- `apps/web/__tests__/hotfix-v2.0.3.test.ts` (6 tests)
+- Total de tests: 256 passing (58 suites pasadas, 1 skipped).

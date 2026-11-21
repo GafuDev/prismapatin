@@ -2,6 +2,7 @@ import * as React from "react";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@repo/auth";
 import { redirect } from "next/navigation";
+import { canAccessSettings } from "../../../../lib/permissions";
 import ChangePasswordForm from "../../../../components/settings/ChangePasswordForm";
 import PushNotificationsCard from "../../../../components/settings/PushNotificationsCard";
 import { Shield, Lock, KeyRound } from "lucide-react";
@@ -75,7 +76,7 @@ function SessionsSection({ email, role }: { email?: string | null; role?: string
 export default async function SecurityPage() {
   const session = await getServerSession(authOptions);
   if (!session?.user?.tenantId) redirect("/auth/login");
-  if (!["OWNER", "ADMIN", "COACH"].includes(session.user.role ?? "")) {
+  if (!canAccessSettings(session.user.role, "security")) {
     redirect("/dashboard/profile");
   }
 

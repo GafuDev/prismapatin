@@ -3,6 +3,7 @@
  */
 import type * as React from "react";
 import { UserCircle, Building2, Shield, CreditCard, Megaphone } from "lucide-react";
+import { canAccessSettings } from "../../../lib/permissions";
 
 export interface SettingsTab {
   href: string;
@@ -19,14 +20,11 @@ export const ALL_TABS = {
 } as const;
 
 export function getTabsForRole(role?: string): SettingsTab[] {
-  if (role === "MEMBER" || role === "COACH") {
-    return [ALL_TABS.account, ALL_TABS.security];
-  }
-  return [
-    ALL_TABS.account,
-    ALL_TABS.profile,
-    ALL_TABS.banners,
-    ALL_TABS.security,
-    ALL_TABS.subscription,
-  ];
+  const tabs: SettingsTab[] = [];
+  if (canAccessSettings(role, "account")) tabs.push(ALL_TABS.account);
+  if (canAccessSettings(role, "profile")) tabs.push(ALL_TABS.profile);
+  if (canAccessSettings(role, "banners")) tabs.push(ALL_TABS.banners);
+  if (canAccessSettings(role, "security")) tabs.push(ALL_TABS.security);
+  if (canAccessSettings(role, "subscription")) tabs.push(ALL_TABS.subscription);
+  return tabs;
 }

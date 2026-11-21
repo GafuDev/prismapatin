@@ -25,6 +25,7 @@ import { withActionLogging } from "@repo/logger/server";
 export interface CompleteMissionResult {
   success: boolean;
   levelUp: boolean;
+  newLevel?: number;
   badgesAwarded: string[];
 }
 
@@ -130,13 +131,13 @@ async function executeCompleteMission(memberId: string, tenantId: string, missio
     where: { memberId, tenantId },
     _sum: { points: true },
   });
-  const levelUp =
-    calculateLevelProgress(after._sum.points ?? 0).currentLevel >
-    calculateLevelProgress(before._sum.points ?? 0).currentLevel;
+  const beforeLevel = calculateLevelProgress(before._sum.points ?? 0).currentLevel;
+  const newLevel = calculateLevelProgress(after._sum.points ?? 0).currentLevel;
+  const levelUp = newLevel > beforeLevel;
 
   revalidatePath("/dashboard/missions");
   revalidatePath("/dashboard/profile");
-  return { success: true, levelUp, badgesAwarded: badgeResult.awarded };
+  return { success: true, levelUp, newLevel: levelUp ? newLevel : undefined, badgesAwarded: badgeResult.awarded };
 }
 
 export async function completeMissionAction(formData: FormData): Promise<CompleteMissionResult> {

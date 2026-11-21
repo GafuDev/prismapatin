@@ -9,6 +9,8 @@ import PlanCounters from "../../components/dashboard/PlanCounters";
 import PlanBanner from "../../components/dashboard/PlanBanner";
 import NewsCarousel from "../../components/dashboard/NewsCarousel";
 import MotionWrapper from "../../components/ui/MotionWrapper";
+import { PendingCelebration } from "../../components/dashboard/PendingCelebration";
+import { consumeCelebration } from "../../lib/celebration-queue";
 import { UserPlus, Calendar } from "lucide-react";
 
 export const dynamic = "force-dynamic";
@@ -226,8 +228,19 @@ export default async function DashboardPage() {
     tenantId
   );
 
+  let memberId = (session?.user as { memberId?: string })?.memberId;
+  if (!memberId && session?.user?.id && session.user.tenantId) {
+    const mem = await prisma.member.findFirst({
+      where: { userId: session.user.id, tenantId: session.user.tenantId },
+      select: { id: true },
+    });
+    memberId = mem?.id;
+  }
+  const celebration = memberId ? await consumeCelebration(memberId) : null;
+
   return (
     <div className="flex flex-col gap-8">
+      <PendingCelebration payload={celebration} />
       {banners.length > 0 && <NewsCarousel banners={banners} />}
       <PlanBanner stats={planStats} />
       <PlanCounters stats={planStats} />

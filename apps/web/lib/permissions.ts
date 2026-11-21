@@ -144,3 +144,19 @@ export function getAllowedNavItems(role: Role | undefined | null): NavItemConfig
 export function isSuperAdmin(session: Session | null | undefined): boolean {
   return session?.user?.isSuperAdmin === true;
 }
+
+export const SETTINGS_ACCESS = {
+  account: ["OWNER", "ADMIN", "COACH", "MEMBER"] as const,
+  profile: ["OWNER", "ADMIN"] as const,
+  security: ["OWNER", "ADMIN", "COACH", "MEMBER"] as const,
+  subscription: ["OWNER", "ADMIN"] as const,
+  banners: ["OWNER", "ADMIN"] as const,
+} satisfies Record<string, readonly string[]>;
+
+export function canAccessSettings(
+  role: string | null | undefined,
+  section: keyof typeof SETTINGS_ACCESS
+): boolean {
+  if (!role) return false;
+  return (SETTINGS_ACCESS[section] as readonly string[]).includes(role);
+}

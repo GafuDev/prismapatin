@@ -3,6 +3,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@repo/auth";
 import { prisma } from "@repo/db";
 import { redirect } from "next/navigation";
+import { canAccessSettings } from "../../../../lib/permissions";
 import BannerManager from "../../../../components/settings/BannerManager";
 
 export const dynamic = "force-dynamic";
@@ -11,7 +12,7 @@ export default async function SettingsBannersPage() {
   const session = await getServerSession(authOptions);
   if (!session?.user?.tenantId) redirect("/auth/login");
   const role = session.user.role ?? "";
-  if (!["OWNER", "ADMIN"].includes(role) && !session.user.isSuperAdmin) {
+  if (!canAccessSettings(role, "banners") && !session.user.isSuperAdmin) {
     redirect("/dashboard/settings/account");
   }
 

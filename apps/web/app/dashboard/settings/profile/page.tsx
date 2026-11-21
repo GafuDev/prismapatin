@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@repo/auth";
 import { prisma } from "@repo/db";
-import { requireRole } from "../../../../lib/permissions";
+import { canAccessSettings } from "../../../../lib/permissions";
 import { getPlanUsage } from "../../../../lib/plan-guard";
 import PlanUsageCard from "../../../../components/settings/PlanUsageCard";
 import ClubProfileForm from "./ClubProfileForm";
@@ -17,7 +17,9 @@ export default async function ClubSettingsProfilePage() {
     redirect("/auth/login?callbackUrl=/dashboard/settings/profile");
   }
 
-  requireRole(session, ["OWNER", "ADMIN"], "/dashboard/settings/account");
+  if (!canAccessSettings(session.user.role, "profile")) {
+    redirect("/dashboard/settings/account");
+  }
 
   const tenant = await prisma.tenant.findUnique({
     where: { id: session.user.tenantId },

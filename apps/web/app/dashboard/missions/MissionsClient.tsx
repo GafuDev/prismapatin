@@ -11,7 +11,7 @@ import { startMissionAction } from "../../actions/mission-runner-actions";
 import MissionRunner, { type RunnerExercise } from "../../../components/missions/MissionRunner";
 import MissionProofModal from "../../../components/missions/MissionProofModal";
 import { celebrateLevelUp, celebrateBadge } from "../../../lib/celebrate";
-import { toastError } from "../../../lib/confirm";
+import { toastSuccess, toastError } from "../../../lib/confirm";
 
 const TYPE_LABELS = {
   DAILY: "Diaria",
@@ -154,15 +154,28 @@ export default function MissionsClient({ missions }: Props) {
       const fd = new FormData();
       fd.set("missionId", missionId);
       const res = await completeMissionAction(fd);
-      if (res?.levelUp) celebrateLevelUp();
-      else if (res?.badgesAwarded?.length) celebrateBadge();
+
+      if (res?.levelUp) {
+        celebrateLevelUp();
+        void toastSuccess(`¡Subiste al nivel ${res.newLevel ?? ""}!`);
+      } else if (res?.badgesAwarded?.length) {
+        celebrateBadge();
+        void toastSuccess("¡Nuevo logro desbloqueado!");
+      } else if (res?.success) {
+        void toastSuccess("¡Misión completada!");
+      }
 
       setClaimedId(missionId);
       setLocalMissions((prev) =>
         prev.map((m) => (m.id === missionId ? { ...m, completed: true } : m))
       );
-      router.refresh();
-      setTimeout(() => setClaimedId(null), 2500);
+
+      setTimeout(() => {
+        startTransition(() => {
+          router.refresh();
+        });
+        setClaimedId(null);
+      }, 2500);
     });
   }
 

@@ -3,6 +3,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@repo/auth";
 import { prisma } from "@repo/db";
 import { redirect } from "next/navigation";
+import { canAccessSettings } from "../../../../lib/permissions";
 import AccountForm from "../../../../components/settings/AccountForm";
 
 export const dynamic = "force-dynamic";
@@ -21,6 +22,9 @@ export default async function AccountPage() {
   const session = await getServerSession(authOptions);
   if (!session?.user?.tenantId || !session.user.id) {
     redirect("/auth/login?callbackUrl=/dashboard/settings/account");
+  }
+  if (!canAccessSettings(session.user.role, "account")) {
+    redirect("/dashboard/profile");
   }
 
   const member = await prisma.member.findFirst({

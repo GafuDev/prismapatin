@@ -10,9 +10,9 @@ export default async function SettingsIndexPage() {
     redirect("/auth/login?callbackUrl=/dashboard/settings");
   }
 
-  if (["OWNER", "ADMIN"].includes(session.user.role ?? "")) {
+  const role = session.user.role;
+  if (role === "OWNER" || role === "ADMIN") {
     redirect("/dashboard/settings/profile");
   }
-
   redirect("/dashboard/settings/account");
 }
