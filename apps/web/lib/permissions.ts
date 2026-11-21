@@ -25,7 +25,12 @@ export type Permission =
   | "viewRanking"
   | "reactFeed"
   | "viewLinks"
-  | "manageLinks";
+  | "manageLinks"
+  | "viewGroups"
+  | "manageGroups"
+  | "viewAttendance"
+  | "manageAttendance"
+  | "viewClubAttendance";
 
 // Matriz exhaustiva de permisos por rol del sistema
 export const PERMISSIONS: Record<Role, readonly Permission[]> = {
@@ -47,6 +52,11 @@ export const PERMISSIONS: Record<Role, readonly Permission[]> = {
     "reactFeed",
     "viewLinks",
     "manageLinks",
+    "viewGroups",
+    "manageGroups",
+    "viewAttendance",
+    "manageAttendance",
+    "viewClubAttendance",
   ],
   ADMIN: [
     "viewDashboardSummary",
@@ -66,6 +76,11 @@ export const PERMISSIONS: Record<Role, readonly Permission[]> = {
     "reactFeed",
     "viewLinks",
     "manageLinks",
+    "viewGroups",
+    "manageGroups",
+    "viewAttendance",
+    "manageAttendance",
+    "viewClubAttendance",
   ],
   COACH: [
     "viewDashboardSummary",
@@ -81,6 +96,11 @@ export const PERMISSIONS: Record<Role, readonly Permission[]> = {
     "reactFeed",
     "viewLinks",
     "manageLinks",
+    "viewGroups",
+    "manageGroups",
+    "viewAttendance",
+    "manageAttendance",
+    "viewClubAttendance",
   ],
   MEMBER: [
     "viewProfile",
@@ -107,6 +127,7 @@ export const NAV_ITEMS: readonly NavItemConfig[] = [
   { name: "Feed", href: "/dashboard/feed", permission: "reactFeed" },
   { name: "Temporadas", href: "/dashboard/seasons", permission: "viewSeasons" },
   { name: "Entrenamientos", href: "/dashboard/links", permission: "viewLinks" },
+  { name: "Asistencia", href: "/dashboard/attendance", permission: "viewClubAttendance" },
   { name: "Blog", href: "/dashboard/blog", permission: "manageBlog" },
   { name: "Configuración", href: "/dashboard/settings", permission: "manageSettings" },
 ] as const;
@@ -151,6 +172,7 @@ export const SETTINGS_ACCESS = {
   security: ["OWNER", "ADMIN", "COACH", "MEMBER"] as const,
   subscription: ["OWNER", "ADMIN"] as const,
   banners: ["OWNER", "ADMIN"] as const,
+  groups: ["OWNER", "ADMIN", "COACH"] as const,
 } satisfies Record<string, readonly string[]>;
 
 export function canAccessSettings(

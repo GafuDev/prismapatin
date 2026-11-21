@@ -80,6 +80,8 @@ model Tenant {
   newsBanners      NewsBanner[]
   exercises        Exercise[]
   missionTemplates MissionTemplate[]
+  groups           Group[]
+  attendances      Attendance[]
 }
 
 model User {
@@ -172,6 +174,9 @@ model Member {
   achievementPosts AchievementPost[]
   reactions       Reaction[]
   pushSubscriptions PushSubscription[]
+  groups          MemberGroup[]
+  audiences       LinkAudience[]
+  attendances     Attendance[]
   tenant          Tenant          @relation(fields: [tenantId], references: [id], onDelete: Cascade)
   user            User?           @relation(fields: [userId], references: [id], onDelete: SetNull)
 
@@ -462,18 +467,75 @@ model WebhookEvent {
 }
 
 model ExternalLink {
-  id          String   @id @default(cuid())
+  id          String         @id @default(cuid())
   tenantId    String
   name        String
   url         String
   description String?
   category    String   // "PF" | "PATIN" | "OTRO"
   icon        String?
-  isActive    Boolean  @default(true)
-  createdAt   DateTime @default(now())
-  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  isActive    Boolean        @default(true)
+  createdAt   DateTime       @default(now())
+  tenant      Tenant         @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  audiences   LinkAudience[]
+  attendances Attendance[]
 
   @@index([tenantId])
+}
+
+model Group {
+  id        String         @id @default(cuid())
+  tenantId  String
+  name      String
+  createdAt DateTime       @default(now())
+  tenant    Tenant         @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  members   MemberGroup[]
+  audiences LinkAudience[]
+
+  @@unique([tenantId, name])
+  @@index([tenantId])
+}
+
+model MemberGroup {
+  memberId  String
+  groupId   String
+  member    Member @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  group     Group  @relation(fields: [groupId], references: [id], onDelete: Cascade)
+
+  @@id([memberId, groupId])
+  @@index([groupId])
+}
+
+model LinkAudience {
+  id       String       @id @default(cuid())
+  linkId   String
+  memberId String? // null = "todos" o "por grupo"
+  groupId  String? // null = "todos" o "individual"
+  link     ExternalLink @relation(fields: [linkId], references: [id], onDelete: Cascade)
+  member   Member?      @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  group    Group?       @relation(fields: [groupId], references: [id], onDelete: Cascade)
+
+  @@index([linkId])
+  @@index([memberId])
+  @@index([groupId])
+}
+
+model Attendance {
+  id        String       @id @default(cuid())
+  tenantId  String
+  linkId    String
+  memberId  String
+  status    String   // PRESENT | ABSENT | JUSTIFIED
+  markedVia String       @default("COACH") // COACH | SELF
+  markedBy  String
+  markedAt  DateTime     @default(now())
+  tenant    Tenant       @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  link      ExternalLink @relation(fields: [linkId], references: [id], onDelete: Cascade)
+  member    Member       @relation(fields: [memberId], references: [id], onDelete: Cascade)
+
+  @@unique([linkId, memberId])
+  @@index([tenantId, markedAt])
+  @@index([memberId])
 }
 
 model PushSubscription {

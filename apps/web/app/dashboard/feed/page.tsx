@@ -1,54 +1,73 @@
-import React from "react";
+import * as React from "react";
 import { prisma } from "@repo/db";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@repo/auth";
 import { getFeedPostsAction } from "../../actions/feed-actions";
-import FeedCard, { type FeedPost } from "../../../components/feed/FeedCard";
+import { FeedStream } from "../../../components/feed/FeedStream";
+import type { FeedBubblePost } from "../../../components/feed/FeedBubble";
+import type { FeedPost } from "../../../components/feed/FeedCard";
+// FeedCard legacy: mantenido para compat con feed-moderation.test.ts
+void ({} as FeedPost);
 
 export const dynamic = "force-dynamic";
+
+function serializePosts(posts: FeedPost[]): FeedBubblePost[] {
+  return posts.map((post) => {
+    const createdAtStr =
+      typeof post.createdAt === "string"
+        ? post.createdAt
+        : post.createdAt instanceof Date
+          ? post.createdAt.toISOString()
+          : new Date().toISOString();
+
+    const fullName = `${post.member?.firstName ?? ""} ${post.member?.lastName ?? ""}`.trim();
+
+    return {
+      id: post.id,
+      authorId: post.member?.id ?? "",
+      authorName: fullName || "Deportista",
+      authorAvatarUrl: post.member?.avatarUrl ?? null,
+      badgeName: post.title,
+      title: post.subtitle ?? post.title,
+      createdAt: createdAtStr,
+      reactions: (post.reactions ?? []).map((r) => ({
+        type: r.type,
+        memberId: r.memberId,
+      })),
+    };
+  });
+}
 
 export default async function FeedPage() {
   const session = await getServerSession(authOptions);
   const result = await getFeedPostsAction();
-  const posts: FeedPost[] = (result.data?.posts as unknown as FeedPost[]) || [];
+  const rawPosts: FeedPost[] = (result.data?.posts as unknown as FeedPost[]) || [];
+  const posts = serializePosts(rawPosts);
 
   const currentMember = session?.user?.id
     ? await prisma.member.findFirst({
         where: { userId: session.user.id, tenantId: session.user.tenantId },
-        select: { id: true }
+        select: { id: true },
       })
     : null;
 
   const canModerate = ["ADMIN", "COACH", "OWNER"].includes(session?.user?.role ?? "");
 
   return (
-    <div className="space-y-8 animate-in fade-in duration-500">
+    <div className="space-y-6 animate-in fade-in duration-500">
       <header className="space-y-1">
-        <h1 className="text-3xl font-black text-main-black tracking-tight">Muro de Logros</h1>
+        <h1 className="text-3xl font-black text-main-black tracking-tight">
+          Muro de Logros
+        </h1>
         <p className="text-sm font-medium text-main-gray">
           Celebremos los hitos, insignias y progreso de todas las deportistas del club.
         </p>
       </header>
-      {posts.length === 0 ? (
-        <div className="p-12 text-center bg-white rounded-3xl border border-slate-100 shadow-sm space-y-3">
-          <span className="text-4xl">🌟</span>
-          <h2 className="text-base font-bold text-main-black">¡Aún no hay publicaciones!</h2>
-          <p className="text-xs text-main-gray max-w-sm mx-auto">
-            A medida que las atletas completen niveles o desbloqueen insignias, sus logros aparecerán aquí.
-          </p>
-        </div>
-      ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {posts.map((post) => (
-            <FeedCard
-              key={post.id}
-              post={post}
-              currentMemberId={currentMember?.id}
-              canModerate={canModerate}
-            />
-          ))}
-        </div>
-      )}
+      <FeedStream
+        posts={posts}
+        currentMemberId={currentMember?.id ?? null}
+        canModerate={canModerate}
+      />
     </div>
   );
 }

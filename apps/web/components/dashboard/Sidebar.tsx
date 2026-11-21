@@ -21,7 +21,8 @@ import {
   Menu,
   X,
   Activity,
-  ChevronDown
+  ChevronDown,
+  ClipboardCheck
 } from "lucide-react";
 import type { Role } from "@repo/types";
 import type { Permission } from "../../lib/permissions";
@@ -57,6 +58,8 @@ export const menuItems: readonly MenuItem[] = [
   { name: "Ranking", href: "/dashboard/ranking", icon: Medal, permission: "viewRanking" },
   { name: "Feed", href: "/dashboard/feed", icon: MessageSquare, permission: "reactFeed" },
   { name: "Temporadas", href: "/dashboard/seasons", icon: CalendarRange, permission: "viewSeasons" },
+  { name: "Asistencia", href: "/dashboard/attendance", icon: ClipboardCheck, permission: "viewClubAttendance" },
+  { name: "Grupos", href: "/dashboard/settings/groups", icon: Users, permission: "viewGroups" },
   { name: "Blog", href: "/dashboard/blog", icon: BookOpen, permission: "manageBlog" },
   { name: "Configuración", href: "/dashboard/settings/account", icon: Settings, permission: "viewProfile" },
 ];

@@ -15,6 +15,8 @@ import ProfileLevelCard from "../../../components/profile/ProfileLevelCard";
 import ProfileScoreCard from "../../../components/profile/ProfileScoreCard";
 import ProfileProgress from "../../../components/profile/ProfileProgress";
 import ProfileStreakCard from "../../../components/profile/ProfileStreakCard";
+import AttendanceCard from "../../../components/profile/AttendanceCard";
+import { getMemberAttendancePercentageAction } from "../../actions/link-actions";
 import ProfileBadges, { BadgesSkeleton } from "../../../components/profile/ProfileBadges";
 import ProgressTimeline, { TimelineSkeleton } from "./ProgressTimeline";
 import AvatarUploader from "../../../components/profile/AvatarUploader";
@@ -36,7 +38,7 @@ export default async function ProfilePage() {
   const result = await getMemberProfile();
   if (!result?.success) {
     return (
-      <div className="p-8 text-center text-red-500 font-bold bg-red-50 rounded-[2rem] border border-red-100">
+      <div className="p-8 text-center text-red-500 font-bold bg-red-50 rounded-4xl border border-red-100">
         Error al cargar los datos del perfil. Por favor, intente de nuevo.
       </div>
     );
@@ -65,6 +67,7 @@ export default async function ProfilePage() {
 
   const { member, totalScore, activeTitle, currentStreak } = data;
   const fullName = `${member.firstName} ${member.lastName}`;
+  const attData = await getMemberAttendancePercentageAction(member.id);
 
   return (
     <div className="space-y-6 max-w-4xl mx-auto">
@@ -114,6 +117,11 @@ export default async function ProfilePage() {
         <div className="lg:col-span-1 space-y-6">
           <ProfileLevelCard xp={totalScore} />
           <ProfileStreakCard days={currentStreak} />
+          <AttendanceCard
+            percentage={attData.percentage}
+            present={attData.present}
+            total={attData.total}
+          />
           <ProfileScoreCard score={totalScore} />
           <ProfileProgress items={member.progress} />
         </div>

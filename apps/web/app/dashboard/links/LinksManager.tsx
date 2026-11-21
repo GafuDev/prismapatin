@@ -2,16 +2,19 @@
 
 import * as React from "react";
 import { useState } from "react";
-import { Plus, Edit2, Trash2, ExternalLink, X } from "lucide-react";
+import { Plus, Edit2, Trash2, ExternalLink, X, ClipboardCheck } from "lucide-react";
 import {
   createLinkAction,
   updateLinkAction,
   deleteLinkAction,
   toggleLinkAction,
-  type LinkCategory
+  type LinkCategory,
+  type AudienceInput,
 } from "../../actions/link-actions";
 import { confirmDanger, toastSuccess, toastError, showPlanLimitReached } from "../../../lib/confirm";
 import StatusBadge from "../../../components/ui/StatusBadge";
+import { LinkAudienceSelector } from "../../../components/links/LinkAudienceSelector";
+import { AttendanceModal } from "../../../components/links/AttendanceModal";
 
 interface ExternalLinkItem {
   id: string;
@@ -26,12 +29,12 @@ interface ExternalLinkItem {
 const CATEGORY_LABELS: Record<string, string> = {
   PF: "Preparación Física",
   PATIN: "Patinaje Artístico",
-  OTRO: "Otros Recursos"
+  OTRO: "Otros Recursos",
 };
 
 export default function LinksManager({
   initialLinks,
-  canManage
+  canManage,
 }: {
   initialLinks: ExternalLinkItem[];
   canManage: boolean;
@@ -43,7 +46,9 @@ export default function LinksManager({
   const [url, setUrl] = useState("");
   const [description, setDescription] = useState("");
   const [category, setCategory] = useState<LinkCategory>("PATIN");
+  const [audience, setAudience] = useState<AudienceInput>({ mode: "all" });
   const [isPending, setIsPending] = useState(false);
+  const [attModal, setAttModal] = useState<{ id: string; name: string } | null>(null);
 
   const openCreate = () => {
     setEditingId(null);
@@ -51,6 +56,7 @@ export default function LinksManager({
     setUrl("");
     setDescription("");
     setCategory("PATIN");
+    setAudience({ mode: "all" });
     setIsOpen(true);
   };
 
@@ -60,6 +66,7 @@ export default function LinksManager({
     setUrl(item.url);
     setDescription(item.description || "");
     setCategory(item.category as LinkCategory);
+    setAudience({ mode: "all" });
     setIsOpen(true);
   };
 
@@ -79,7 +86,7 @@ export default function LinksManager({
     const ok = await confirmDanger({
       title: "¿Eliminar enlace?",
       text: "Esta acción no se puede deshacer.",
-      confirmButtonText: "Sí, eliminar"
+      confirmButtonText: "Sí, eliminar",
     });
     if (!ok) return;
     try {
@@ -95,7 +102,7 @@ export default function LinksManager({
 
   const handleUpdate = async () => {
     if (!editingId) return;
-    const res = await updateLinkAction(editingId, { name, url, description, category });
+    const res = await updateLinkAction(editingId, { name, url, description, category, audience });
     if (res.success && res.data) {
       setLinks((prev) => prev.map((l) => (l.id === editingId ? (res.data as ExternalLinkItem) : l)));
       await toastSuccess("Enlace actualizado");
@@ -106,11 +113,9 @@ export default function LinksManager({
   };
 
   const handleCreate = async () => {
-    const res = await createLinkAction({ name, url, description, category });
+    const res = await createLinkAction({ name, url, description, category, audience });
     if (res.error === "PLAN_LIMIT_REACHED") {
-      await showPlanLimitReached({
-        message: res.message ?? "Límite de plan alcanzado",
-      });
+      await showPlanLimitReached({ message: res.message ?? "Límite de plan alcanzado" });
       return;
     }
     if (res.success && res.data) {
@@ -142,12 +147,15 @@ export default function LinksManager({
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
           <h1 className="text-2xl md:text-3xl font-black text-slate-900 tracking-tight">Entrenamientos</h1>
-          <p className="text-xs md:text-sm text-slate-500">Planes de entrenamiento, rutinas físicas y enlaces externos recomendados</p>
+          <p className="text-xs md:text-sm text-slate-500">Planes de entrenamiento, rutinas y recursos externos</p>
         </div>
         {canManage && (
-          <button onClick={openCreate} className="px-4 py-2.5 rounded-xl text-white text-xs font-bold shadow-md hover:opacity-90 flex items-center gap-1.5 cursor-pointer min-h-[44px]" style={{ backgroundColor: "var(--brand-primary)" }}>
-            <Plus className="w-4 h-4" />
-            Nuevo Enlace
+          <button
+            onClick={openCreate}
+            className="px-4 py-2.5 rounded-xl text-white text-xs font-bold shadow-md hover:opacity-90 flex items-center gap-1.5 cursor-pointer min-h-[44px]"
+            style={{ backgroundColor: "var(--brand-primary)" }}
+          >
+            <Plus className="w-4 h-4" /> Nuevo Enlace
           </button>
         )}
       </div>
@@ -162,9 +170,10 @@ export default function LinksManager({
               <span className="w-2 h-2 rounded-full" style={{ backgroundColor: "var(--brand-primary)" }} />
               {CATEGORY_LABELS[cat]} ({catLinks.length})
             </h2>
-
             {catLinks.length === 0 ? (
-              <p className="text-xs text-slate-400 italic bg-white p-4 rounded-2xl border border-dashed border-slate-200">No hay enlaces registrados en esta categoría aún.</p>
+              <p className="text-xs text-slate-400 italic bg-white p-4 rounded-2xl border border-dashed border-slate-200">
+                No hay enlaces registrados en esta categoría aún.
+              </p>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 {catLinks.map((item) => (
@@ -179,11 +188,18 @@ export default function LinksManager({
 
                     <div className="pt-4 mt-3 border-t border-slate-100 flex items-center justify-between">
                       <a href={item.url} target="_blank" rel="noopener noreferrer" className="px-3 py-1.5 rounded-xl bg-slate-50 hover:bg-slate-100 text-xs font-bold transition-colors flex items-center gap-1.5 min-h-[44px]" style={{ color: "var(--brand-primary)" }}>
-                        <ExternalLink className="w-3.5 h-3.5" />
-                        Abrir
+                        <ExternalLink className="w-3.5 h-3.5" /> Abrir
                       </a>
                       {canManage && (
                         <div className="flex items-center gap-1">
+                          <button
+                            type="button"
+                            onClick={() => setAttModal({ id: item.id, name: item.name })}
+                            className="p-2 rounded-xl text-slate-400 hover:text-pink-600 min-h-[44px] min-w-[44px] flex items-center justify-center cursor-pointer"
+                            title="Tomar Asistencia"
+                          >
+                            <ClipboardCheck className="w-4 h-4" />
+                          </button>
                           <button onClick={() => openEdit(item)} className="p-2 rounded-xl text-slate-400 hover:text-slate-700 min-h-[44px] min-w-[44px] flex items-center justify-center cursor-pointer" title="Editar">
                             <Edit2 className="w-4 h-4" />
                           </button>
@@ -203,7 +219,7 @@ export default function LinksManager({
 
       {isOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs">
-          <div className="w-full max-w-md bg-white rounded-3xl p-6 shadow-2xl border border-slate-100 space-y-4">
+          <div className="w-full max-w-lg bg-white rounded-3xl p-6 shadow-2xl border border-slate-100 space-y-4 max-h-[90vh] overflow-y-auto">
             <div className="flex justify-between items-center pb-2 border-b border-slate-100">
               <h3 className="text-base font-bold text-slate-900">{editingId ? "Editar Enlace" : "Nuevo Enlace de Entrenamiento"}</h3>
               <button onClick={() => setIsOpen(false)} className="text-slate-400 hover:text-slate-600 min-h-[44px] min-w-[44px] flex items-center justify-center">
@@ -232,7 +248,10 @@ export default function LinksManager({
                 <label className="text-xs font-bold text-slate-600">Descripción (opcional)</label>
                 <textarea rows={2} value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Rutina..." className="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 outline-none font-medium" />
               </div>
-              <div className="pt-2 flex justify-end gap-2">
+
+              <LinkAudienceSelector value={audience} onChange={setAudience} />
+
+              <div className="pt-2 flex justify-end gap-2 border-t border-slate-100">
                 <button type="button" onClick={() => setIsOpen(false)} className="px-4 py-2 rounded-xl text-xs font-bold text-slate-500 bg-slate-100 hover:bg-slate-200 min-h-[44px]">Cancelar</button>
                 <button type="submit" disabled={isPending} className="px-5 py-2 rounded-xl text-white text-xs font-bold shadow-md hover:opacity-90 disabled:opacity-50 min-h-[44px]" style={{ backgroundColor: "var(--brand-primary)" }}>
                   {isPending ? "Guardando..." : "Guardar"}
@@ -241,6 +260,15 @@ export default function LinksManager({
             </form>
           </div>
         </div>
+      )}
+
+      {attModal && (
+        <AttendanceModal
+          linkId={attModal.id}
+          linkTitle={attModal.name}
+          isOpen={Boolean(attModal)}
+          onClose={() => setAttModal(null)}
+        />
       )}
     </div>
   );

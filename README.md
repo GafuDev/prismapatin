@@ -1955,3 +1955,31 @@ npm run test -w @repo/web -- __tests__/plans.test.ts
 ### Tests
 - `apps/web/__tests__/hotfix-v2.0.3.test.ts` (6 tests)
 - Total de tests: 256 passing (58 suites pasadas, 1 skipped).
+
+---
+
+## SPRINT v2.1 — HOTFIX B (P1): Feed WhatsApp-style + Links Selectivos + Asistencia — 21-11-2026
+
+### Cambios Realizados
+
+- **B.1 — Feed WhatsApp-style**:
+  - `apps/web/lib/feed-format.ts`: Funciones puras `getDayLabel`, `groupPostsByDay` y `getBubbleAlignment` para alineación condicional (derecha/rosa para posts propios, izquierda/blanco para otros) y agrupación temporal ("HOY", "AYER", fecha formateada).
+  - `apps/web/components/feed/FeedBubble.tsx`: Burbuja con avatar y nombre si es de otra deportista, hito destacado, reacciones interactivas (👏, ❤️, 🔥) y moderación accesible (EyeOff) para roles staff.
+  - `apps/web/components/feed/FeedStream.tsx`: Stream vertical con scroll automático al último hito, separadores de día adhesivos (`sticky`) y empty state descriptivo.
+  - `apps/web/app/dashboard/feed/page.tsx`: Integración de `FeedStream` sustituyendo el grid de cards y serialización segura de timestamps. `FeedCard.tsx` preservado para compatibilidad.
+- **B.2 — Links Selectivos y Asistencia**:
+  - `packages/db/prisma/schema.prisma` y migración `20261121140000_add_link_audience_and_attendance`: Modelos relacionales `Group`, `MemberGroup`, `LinkAudience` y `Attendance`.
+  - `scripts/backfill-link-audience.ts`: Script de migración idempotente para asignar audiencia general ("todos") a enlaces preexistentes.
+  - `apps/web/app/actions/groups-actions.ts`: CRUD de grupos (`getGroups`, `createGroup`, `updateGroup`, `deleteGroup`, `addMemberToGroup`, `removeMemberFromGroup`, `getMemberGroups`) con RBAC estricto, Zod y aislamiento por `tenantId`.
+  - `apps/web/app/actions/link-actions.ts` / `attendance-actions.ts` / `external-links-actions.ts`: Filtrado de enlaces por audiencia para miembros (`getTenantLinksAction`), creación con audiencia granular (`createLinkAction`), y registro/consulta de asistencia (`markAttendanceAction`, `markAttendanceBatchAction`, `selfCheckInAction`, `getAttendanceForLinkAction`, `getMemberAttendancePercentageAction`, `getClubAttendancePercentageAction`).
+  - `apps/web/components/links/LinkAudienceSelector.tsx`: Selector de 3 pestañas (Todos, Por grupo, Individual) con buscador y checkboxes.
+  - `apps/web/components/links/GroupsManager.tsx` y `apps/web/app/dashboard/settings/groups/page.tsx`: Gestión interactiva de grupos y asignación de deportistas en Configuración.
+  - `apps/web/components/links/AttendanceModal.tsx`: Modal para toma de asistencia (Presente / Ausente / Justificada) desde el listado de enlaces.
+  - `apps/web/components/profile/AttendanceCard.tsx` y `apps/web/app/dashboard/profile/page.tsx`: Widget de cumplimiento de entrenamientos individuales en el perfil de la deportista.
+  - `apps/web/app/dashboard/attendance/page.tsx`: Panel administrativo de métricas y tabla consolidada de asistencia por deportista para staff.
+  - `apps/web/lib/permissions.ts`, `apps/web/app/dashboard/settings/tabs.ts` y `apps/web/components/dashboard/Sidebar.tsx`: Nuevos permisos (`viewGroups`, `manageGroups`, `viewAttendance`, `manageAttendance`, `viewClubAttendance`), pestaña "Grupos" en ajustes y accesos a "Asistencia" y "Grupos" en el menú lateral.
+
+### Tests
+- `apps/web/__tests__/feed-stream.test.ts` (4 tests)
+- `apps/web/__tests__/links-audience.test.ts` (5 tests)
+- Total de tests: 265 passing (60 suites pasadas, 1 skipped).
