@@ -1,7 +1,8 @@
 "use client";
 
 import * as React from "react";
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Plus, Edit2, Trash2 } from "lucide-react";
 import {
@@ -108,8 +109,13 @@ function MissionCard({ m, onToggle, onDelete }: MissionCardProps) {
 }
 
 export default function MissionManager({ initialMissions }: { initialMissions: MissionItem[] }) {
+  const router = useRouter();
   const [missions, setMissions] = useState(initialMissions);
   const [activeCategory, setActiveCategory] = useState<string>("ALL");
+
+  useEffect(() => {
+    setMissions(initialMissions);
+  }, [initialMissions]);
 
   const filteredMissions = activeCategory === "ALL"
     ? missions
@@ -120,6 +126,7 @@ export default function MissionManager({ initialMissions }: { initialMissions: M
       const res = await toggleMissionAction(id);
       if (res.success && res.data) {
         setMissions((prev) => prev.map((m) => (m.id === id ? { ...m, isActive: res.data!.isActive } : m)));
+        router.refresh();
         void toastSuccess("Estado de misión actualizado");
       }
     } catch {
@@ -139,6 +146,7 @@ export default function MissionManager({ initialMissions }: { initialMissions: M
       const res = await deleteMissionAction(id);
       if (res.success) {
         setMissions((prev) => prev.filter((m) => m.id !== id));
+        router.refresh();
         void toastSuccess("Misión eliminada");
       }
     } catch {

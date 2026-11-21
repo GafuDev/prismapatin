@@ -96,6 +96,11 @@ function TenantPlanSection({ tenantId, initialPlan, initialExpiresAt, onUpdated 
   const [expiresAt, setExpiresAt] = useState(initialExpiresAt?.toISOString().split("T")[0] ?? "");
   const [isPending, setIsPending] = useState(false);
 
+  React.useEffect(() => {
+    setPlan(initialPlan);
+    setExpiresAt(initialExpiresAt?.toISOString().split("T")[0] ?? "");
+  }, [initialPlan, initialExpiresAt]);
+
   const handleSave = async () => {
     setIsPending(true);
     try {
@@ -219,6 +224,21 @@ export default function TenantBrandingForm({ tenant }: TenantBrandingFormProps) 
   const [phone, setPhone] = useState(tenant.phone ?? "");
   const [contactEmail, setContactEmail] = useState(tenant.contactEmail ?? "");
   const [foundedYear, setFoundedYear] = useState(tenant.foundedYear ? String(tenant.foundedYear) : "");
+
+  React.useEffect(() => {
+    setPrimaryColor(tenant.primaryColor);
+    setSecondaryColor(tenant.secondaryColor);
+    setAccentColor(tenant.accentColor);
+    setLogoUrl(tenant.logoUrl ?? "");
+    setDescription(tenant.description ?? "");
+    setCity(tenant.city ?? "");
+    setCountry(tenant.country ?? "CL");
+    setWebsite(tenant.website ?? "");
+    setInstagramUrl(tenant.instagramUrl ?? "");
+    setPhone(tenant.phone ?? "");
+    setContactEmail(tenant.contactEmail ?? "");
+    setFoundedYear(tenant.foundedYear ? String(tenant.foundedYear) : "");
+  }, [tenant]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();

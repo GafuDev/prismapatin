@@ -195,8 +195,10 @@ async function fetchDashboardData(tenantId: string) {
       where: {
         tenantId,
         isActive: true,
-        OR: [{ startsAt: null }, { startsAt: { lte: new Date() } }],
-        AND: [{ OR: [{ endsAt: null }, { endsAt: { gte: new Date() } }] }],
+        AND: [
+          { OR: [{ startsAt: null }, { startsAt: { lte: new Date() } }] },
+          { OR: [{ endsAt: null }, { endsAt: { gte: new Date() } }] },
+        ],
       },
       orderBy: { order: "asc" },
       select: {
@@ -218,8 +220,10 @@ export default async function DashboardPage() {
   const session = await getServerSession(authOptions);
   requireRole(session, ["OWNER", "ADMIN", "COACH"], "/dashboard/profile");
 
+  // TODO(V3.0): auditar pero no tocarlo en este hotfix
+  const tenantId = session?.user?.tenantId ?? "";
   const [recentActivity, planStats, nextSeason, topMissions, banners] = await fetchDashboardData(
-    session!.user.tenantId
+    tenantId
   );
 
   return (

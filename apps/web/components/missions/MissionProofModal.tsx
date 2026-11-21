@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { X, Upload } from "lucide-react";
 import { submitMissionProofAction } from "../../app/actions/mission-proof-actions";
 import { toastSuccess, toastError } from "../../lib/confirm";
+import { compressImage } from "../../lib/image-compress";
 
 interface Props {
   memberMissionId: string;
@@ -14,11 +15,11 @@ interface Props {
   onSuccess: () => void;
 }
 
-const MAX_SIZE = 5 * 1024 * 1024;
+const MAX_SIZE = 10 * 1024 * 1024;
 const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp"];
 
 function validateProofFile(file: File): string | null {
-  if (file.size > MAX_SIZE) return "Máx. 5MB";
+  if (file.size > MAX_SIZE) return `La imagen supera 10MB (${(file.size / 1024 / 1024).toFixed(1)}MB). Comprime o toma una nueva foto.`;
   if (!ALLOWED_TYPES.includes(file.type)) return "Solo JPG, PNG o WebP";
   return null;
 }
@@ -32,7 +33,13 @@ function ProofDropzone({
 }) {
   return (
     <label className="block border-2 border-dashed border-slate-200 rounded-2xl p-6 text-center cursor-pointer hover:border-[var(--brand-primary)] transition-colors">
-      <input type="file" accept="image/jpeg,image/png,image/webp" onChange={onFileChange} className="hidden" />
+      <input
+        type="file"
+        accept="image/jpeg,image/png,image/webp"
+        capture="environment"
+        onChange={onFileChange}
+        className="hidden"
+      />
       {preview ? (
         /* eslint-disable-next-line @next/next/no-img-element */
         <img src={preview} alt="Evidencia" className="w-full max-h-64 object-contain rounded-xl mx-auto" />
@@ -40,7 +47,7 @@ function ProofDropzone({
         <>
           <Upload className="w-8 h-8 text-slate-300 mx-auto" />
           <p className="text-sm font-bold text-slate-600 mt-2">Sube una foto</p>
-          <p className="text-[10px] text-slate-400 mt-1">JPG, PNG o WebP · máx. 5MB</p>
+          <p className="text-[10px] text-slate-400 mt-1">JPG, PNG o WebP · máx. 10MB</p>
         </>
       )}
     </label>
@@ -86,8 +93,9 @@ export default function MissionProofModal({ memberMissionId, missionName, onClos
   function handleSubmit() {
     if (!file) { toastError("Sube una foto"); return; }
     startTransition(async () => {
+      const compressed = await compressImage(file);
       const fd = new FormData();
-      fd.append("file", file);
+      fd.append("file", compressed);
       if (note.trim()) fd.append("note", note.trim());
 
       const result = await submitMissionProofAction(memberMissionId, fd);
@@ -130,7 +138,7 @@ export default function MissionProofModal({ memberMissionId, missionName, onClos
             className="flex-1 px-4 py-2.5 rounded-xl text-sm font-bold text-white disabled:opacity-50"
             style={{ backgroundColor: "var(--brand-primary)" }}
           >
-            {isPending ? "Enviando…" : "Enviar al coach"}
+            {isPending ? "Procesando imagen…" : "Enviar al coach"}
           </button>
         </div>
       </div>

@@ -49,9 +49,20 @@ function checkExistingStart(existing: {
   id: string;
   startedAt: Date | null;
   completedAt: Date | null;
+  proofStatus?: string | null;
   totalSeconds: number | null;
   seriesCompleted: unknown;
 } | null): StartMissionResult | null {
+  if (
+    existing?.completedAt ||
+    existing?.proofStatus === "APPROVED" ||
+    existing?.proofStatus === "SUBMITTED"
+  ) {
+    return { success: false, error: "ALREADY_COMPLETED" };
+  }
+  if (existing?.proofStatus === "PENDING") {
+    return { success: false, error: "PROOF_PENDING" };
+  }
   if (existing?.startedAt && !existing.completedAt) {
     return {
       success: true,
@@ -65,7 +76,6 @@ function checkExistingStart(existing: {
       },
     };
   }
-  if (existing?.completedAt) return { success: false, error: "ALREADY_COMPLETED" };
   return null;
 }
 

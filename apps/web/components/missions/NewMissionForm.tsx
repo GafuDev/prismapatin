@@ -47,6 +47,7 @@ export default function NewMissionForm({ availableExercises }: NewMissionFormPro
     });
     if (upd.success && upd.data) {
       router.push(`/dashboard/training/missions/${upd.data.id}`);
+      router.refresh();
     } else {
       void toastError(upd.error ?? "Error al sobrescribir");
     }
@@ -68,6 +69,7 @@ export default function NewMissionForm({ availableExercises }: NewMissionFormPro
       });
       if (res.success && res.data) {
         router.push(`/dashboard/training/missions/${res.data.id}`);
+        router.refresh();
       } else if (res.error === "DUPLICATE_NAME" && (res as { existingId?: string }).existingId) {
         await promptOverwrite((res as { existingId: string }).existingId);
       } else {
@@ -81,6 +83,7 @@ export default function NewMissionForm({ availableExercises }: NewMissionFormPro
       const res = await createMissionFromTemplateAction(templateKey);
       if (res.success && res.missionId) {
         router.push(`/dashboard/training/missions/${res.missionId}`);
+        router.refresh();
       } else {
         void toastError(res.error ?? "Error al crear template");
       }

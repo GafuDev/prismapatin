@@ -9,6 +9,8 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@repo/auth";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import Link from "next/link";
+import { isSuperAdmin } from "../../lib/permissions";
 import { prisma } from "@repo/db";
 import Sidebar from "../../components/dashboard/Sidebar";
 import BottomNav from "../../components/dashboard/BottomNav";
@@ -46,6 +48,7 @@ interface DashboardShellProps {
   website?: string | null;
   contactEmail?: string | null;
   logoUrl?: string | null;
+  showSuperAdminBanner?: boolean;
   children: React.ReactNode;
 }
 
@@ -66,6 +69,19 @@ function DashboardContent(props: DashboardShellProps) {
   return (
     <div className="relative z-10">
       <DashboardHeader />
+      {props.showSuperAdminBanner && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="mx-auto my-4 max-w-7xl rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900"
+        >
+          <strong className="font-semibold">Modo Super Admin.</strong>{" "}
+          Estás navegando la app sin un club asignado. Los datos aparecerán vacíos.{" "}
+          <Link href="/super-admin" className="font-semibold underline hover:no-underline">
+            ← Volver al panel de administración
+          </Link>
+        </div>
+      )}
       <div className="mt-4">{props.children}</div>
       <DashboardFooter
         tenantName={props.tenantName}
@@ -105,26 +121,29 @@ export default async function DashboardLayout({ children }: { children: React.Re
 
   return runWithCorrelationId(correlationId, async () => {
     const session = await getServerSession(authOptions);
-    if (!session?.user?.tenantId) {
+    const showSuperAdminBanner = session ? isSuperAdmin(session) : false;
+    if (!session?.user?.tenantId && !showSuperAdminBanner) {
       redirect("/auth/login");
     }
 
-    const tenant = await prisma.tenant.findUnique({
-      where: { id: session.user.tenantId },
-      select: {
-        name: true,
-        city: true,
-        country: true,
-        instagramUrl: true,
-        website: true,
-        contactEmail: true,
-        logoUrl: true,
-      },
-    });
+    const tenant = session?.user?.tenantId
+      ? await prisma.tenant.findUnique({
+          where: { id: session.user.tenantId },
+          select: {
+            name: true,
+            city: true,
+            country: true,
+            instagramUrl: true,
+            website: true,
+            contactEmail: true,
+            logoUrl: true,
+          },
+        })
+      : null;
 
     return (
       <DashboardShell
-        role={session.user.role}
+        role={session?.user?.role}
         tenantName={tenant?.name ?? "Mi Club"}
         city={tenant?.city}
         country={tenant?.country}
@@ -132,6 +151,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
         website={tenant?.website}
         contactEmail={tenant?.contactEmail}
         logoUrl={tenant?.logoUrl}
+        showSuperAdminBanner={showSuperAdminBanner}
       >
         {children}
       </DashboardShell>

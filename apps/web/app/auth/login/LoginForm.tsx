@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useState } from "react";
-import { signIn } from "next-auth/react";
+import { signIn, getSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 
 export default function LoginForm() {
@@ -28,7 +28,12 @@ export default function LoginForm() {
       setError("Credenciales inválidas o club no encontrado.");
       setIsLoading(false);
     } else {
-      router.push("/dashboard");
+      const session = await getSession();
+      if (session?.user?.isSuperAdmin) {
+        router.push("/super-admin");
+      } else {
+        router.push("/dashboard");
+      }
       router.refresh();
     }
   }

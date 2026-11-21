@@ -1873,3 +1873,58 @@ npm run test -w @repo/web -- __tests__/plans.test.ts
 - `category-filter.test.ts` (3)
 - Total de tests: 242 passing (55 suites pasadas, 1 skipped).
 
+
+---
+
+## HOTFIX v2.0.1 — Bugs P0 — 21-11-2026
+
+### Correcciones Críticas P0
+- **H1: Límite de carga de fotos 10MB y captura móvil**:
+  - `apps/web/next.config.mjs`: Configurado `serverActions: { bodySizeLimit: "10mb" }` bajo `experimental`.
+  - `apps/web/app/actions/mission-proof-actions.ts`: Límite de buffer elevado de 5MB a 10MB en `processProofImage`.
+  - `apps/web/components/missions/MissionProofModal.tsx`: `MAX_SIZE` actualizado a 10MB y añadido atributo `capture="environment"` para abrir directamente la cámara trasera en dispositivos móviles.
+- **H2 & H7: Bloqueo de re-ejecución de misiones y refresco de estado en cliente**:
+  - `apps/web/app/actions/mission-runner-actions.ts`: `checkExistingStart` bloquea con `ALREADY_COMPLETED` si la misión está completada o con prueba en estado `APPROVED` o `SUBMITTED`, y con `PROOF_PENDING` si la prueba está `PENDING`.
+  - `apps/web/app/dashboard/missions/MissionsClient.tsx`: Sincronización reactiva con `useEffect(() => setLocalMissions(missions), [missions])` y llamadas a `router.refresh()` tras completar misiones o subir evidencias. Botón bloqueado en misiones aprobadas ("Completada") y en revisión ("⏳ En revisión").
+- **H3: Refresco automático en formularios**:
+  - `MissionManager.tsx`: Sincronización de lista de misiones con `useEffect` y refresco con `router.refresh()` en toggle y eliminación.
+  - `NewMissionForm.tsx`: `router.refresh()` tras redirección al builder tras crear o sobrescribir misiones.
+  - `MissionBuilder.tsx`: Sincronización de lista de ejercicios con `useEffect` y refresco con `router.refresh()` al eliminar o ajustar duración.
+- **H4: Redirección automática de Super Admin**:
+  - `apps/web/app/dashboard/page.tsx`: Detección temprana `if (isSuperAdmin(session)) redirect("/super-admin")` evitando desvío erróneo a `/dashboard/profile`.
+  - `apps/web/app/auth/login/LoginForm.tsx`: Consulta de sesión tras login exitoso para redirigir directamente al panel Super Admin si el usuario posee dicho flag.
+- **H5: Creación de Club y Redirección a Detalle en Super Admin**:
+  - `apps/web/app/actions/super-admin-actions.ts`: `createTenantWithOwner` retorna `tenantId` en la raíz del objeto de respuesta.
+  - `apps/web/app/super-admin/tenants/new/NewTenantForm.tsx`: Redirige de inmediato a `/super-admin/tenants/${tenantId}` con refresco de datos.
+  - `apps/web/app/super-admin/tenants/[id]/TenantBrandingForm.tsx`: Sincronización reactiva de colores, datos institucionales y plan (`useEffect`) ante cambios de props.
+- **H6: Banners de noticias para nuevos usuarios**:
+  - `apps/web/app/dashboard/page.tsx`: Verificación de `force-dynamic` y optimización de cláusula Prisma `AND: [{ OR: [...] }, { OR: [...] }]` sin filtro por usuario/miembro.
+
+### Tests
+- `apps/web/__tests__/hotfix-p0.test.ts` (3 tests)
+- Total de tests: 245 passing (56 suites pasadas, 1 skipped).
+
+---
+
+## HOTFIX v2.0.2 — Nav Super Admin + Logout + Fix 413 — 21-11-2026
+
+### Cambios Realizados
+- **H-Nav.1: Eliminado redirect duro a /super-admin en Dashboard**:
+  - `apps/web/app/dashboard/page.tsx`: Removida la redirección forzada para permitir al Super Admin ver y navegar el dashboard.
+- **H-Nav.2: Banner 'Modo Super Admin' en Layout**:
+  - `apps/web/app/dashboard/layout.tsx`: Incorporado banner visual accesible (`role="status"`, `aria-live="polite"`) con aviso de ausencia de club asignado y enlace para volver al panel de super administración.
+- **H-Nav.3: Botón 'Ver app' en Nav Super Admin**:
+  - `apps/web/app/super-admin/layout.tsx`: Añadido enlace directo a `/dashboard` en navegación horizontal de escritorio y menú móvil colapsable.
+- **H-Logout: Cierre de Sesión en Super Admin**:
+  - `apps/web/components/super-admin/SuperAdminLogout.tsx`: Nuevo Client Component con modal de confirmación SweetAlert2 (`confirmAction`) y `signOut({ callbackUrl: "/" })`.
+- **H-413.1: Compresión Client-Side con OffscreenCanvas**:
+  - `apps/web/lib/image-compress.ts`: Nueva utilidad `compressImage` que comprime imágenes >1.5MB antes de subirlas al servidor (redimensionamiento máx. 1920px, JPEG calidad 0.82) con fallback transparente.
+  - `apps/web/components/missions/MissionProofModal.tsx`: Integrada compresión previa al envío del FormData y feedback visual "Procesando imagen…".
+- **H-413.2: Límite Server Actions a 15MB**:
+  - `apps/web/next.config.mjs`: `bodySizeLimit` elevado a `"15mb"` para compensar overhead multipart de uploads grandes o navegadores sin OffscreenCanvas.
+- **H-413.3: Auditoría y Ajuste de Middleware**:
+  - `apps/web/middleware.ts`: Confirmada ausencia de consumo de body (`req.clone()`, `req.body`); ajustado `isPayloadTooLarge` a límite de 15MB para Server Actions/uploads en rutas no-API.
+
+### Tests
+- `apps/web/__tests__/hotfix-v2.0.2.test.ts` (5 tests)
+- Total de tests: 250 passing (57 suites pasadas, 1 skipped).

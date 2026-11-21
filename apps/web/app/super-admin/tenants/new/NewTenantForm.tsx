@@ -37,9 +37,10 @@ export default function NewTenantForm() {
         adminPassword,
       });
 
-      if (res.success) {
+      const tenantId = (res as { tenantId?: string; data?: { tenantId?: string } }).tenantId ?? res.data?.tenantId;
+      if (res.success && tenantId) {
         await toastSuccess("Club y cuenta OWNER creados exitosamente");
-        router.push("/super-admin");
+        router.push(`/super-admin/tenants/${tenantId}`);
         router.refresh();
       } else {
         await toastError(

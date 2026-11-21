@@ -194,7 +194,9 @@ function allowedOrigins(): string[] {
 
 function isPayloadTooLarge(request: NextRequest): boolean {
   const size = Number(request.headers.get("content-length") ?? 0);
-  return Number.isFinite(size) && size > maxBodyBytes;
+  if (!Number.isFinite(size)) return false;
+  const limit = isApiPath(request) ? maxBodyBytes : 15 * 1024 * 1024;
+  return size > limit;
 }
 
 function isApiPath(request: NextRequest): boolean {

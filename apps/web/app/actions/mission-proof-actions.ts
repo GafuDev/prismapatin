@@ -26,7 +26,7 @@ function getUploadsDir(): string {
 }
 
 async function processProofImage(input: Buffer): Promise<Buffer | null> {
-  if (!input || input.length === 0 || input.length > 5 * 1024 * 1024) return null;
+  if (!input || input.length === 0 || input.length > 10 * 1024 * 1024) return null;
   try {
     const sharpModule = await import("sharp");
     const sharp = sharpModule.default;

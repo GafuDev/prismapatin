@@ -1,7 +1,8 @@
 "use client";
 
 import * as React from "react";
-import { useTransition, useState } from "react";
+import { useTransition, useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import { CalendarCheck2, CheckCircle2, Clock3, Play, Sparkles, Upload } from "lucide-react";
 import Card from "../../../components/ui/Card";
 import MotionWrapper from "../../../components/ui/MotionWrapper";
@@ -137,11 +138,16 @@ function MissionButton({
 }
 
 export default function MissionsClient({ missions }: Props) {
+  const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [claimedId, setClaimedId] = useState<string | null>(null);
   const [localMissions, setLocalMissions] = useState(missions);
   const [runnerState, setRunnerState] = useState<RunnerState | null>(null);
   const [proofModal, setProofModal] = useState<{ memberMissionId: string; missionName: string } | null>(null);
+
+  useEffect(() => {
+    setLocalMissions(missions);
+  }, [missions]);
 
   function handleComplete(missionId: string) {
     startTransition(async () => {
@@ -155,6 +161,7 @@ export default function MissionsClient({ missions }: Props) {
       setLocalMissions((prev) =>
         prev.map((m) => (m.id === missionId ? { ...m, completed: true } : m))
       );
+      router.refresh();
       setTimeout(() => setClaimedId(null), 2500);
     });
   }
@@ -174,6 +181,7 @@ export default function MissionsClient({ missions }: Props) {
       resumeSeconds: result.resumeData?.totalSeconds ?? 0,
       resumeCompleted: result.resumeData?.seriesCompleted ?? [],
     });
+    router.refresh();
   }
 
   return (
@@ -213,7 +221,7 @@ export default function MissionsClient({ missions }: Props) {
                       <h3 className="text-lg font-black text-main-black">{mission.name}</h3>
                       <p className="text-sm text-main-gray">{mission.description}</p>
                     </div>
-                    {mission.completed ? (
+                    {mission.completed || mission.proofStatus === "APPROVED" ? (
                       <MissionStatusBadge proofStatus={mission.proofStatus} />
                     ) : mission.proofStatus ? (
                       <ProofPendingOrRejected
@@ -236,13 +244,24 @@ export default function MissionsClient({ missions }: Props) {
         </div>
       )}
 
-      {runnerState && <MissionRunner {...runnerState} onClose={() => setRunnerState(null)} />}
+      {runnerState && (
+        <MissionRunner
+          {...runnerState}
+          onClose={() => {
+            setRunnerState(null);
+            router.refresh();
+          }}
+        />
+      )}
       {proofModal && (
         <MissionProofModal
           memberMissionId={proofModal.memberMissionId}
           missionName={proofModal.missionName}
           onClose={() => setProofModal(null)}
-          onSuccess={() => setProofModal(null)}
+          onSuccess={() => {
+            setProofModal(null);
+            router.refresh();
+          }}
         />
       )}
     </div>

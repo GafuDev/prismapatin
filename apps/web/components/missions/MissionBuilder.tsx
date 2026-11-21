@@ -139,6 +139,10 @@ export default function MissionBuilder({
   const [duration, setDuration] = useState<number | "">(durationMinutes ?? "");
   const [exercises, setExercises] = useState<MissionExerciseRow[]>(initialExercises);
 
+  React.useEffect(() => {
+    setExercises(initialExercises);
+  }, [initialExercises]);
+
   function handleAddExercise(ex: ExerciseItem) {
     startTransition(async () => {
       const result = await addExerciseToMissionAction({
@@ -164,6 +168,7 @@ export default function MissionBuilder({
       if (result.success) {
         setExercises((prev) => prev.filter((e) => e.id !== id));
         void toastSuccess("Ejercicio eliminado");
+        router.refresh();
       } else {
         void toastError("Error al eliminar");
       }
@@ -211,6 +216,7 @@ export default function MissionBuilder({
       const result = await updateMissionDurationAction(missionId, value);
       if (result.success) {
         void toastSuccess("Duración guardada");
+        router.refresh();
       } else {
         void toastError("Duración inválida (1-180 min)");
       }

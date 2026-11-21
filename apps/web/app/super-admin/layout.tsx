@@ -6,6 +6,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
+import { SuperAdminLogout } from "../../components/super-admin/SuperAdminLogout";
 
 interface NavLinkItem {
   href: string;
@@ -16,7 +17,6 @@ const NAV_LINKS: NavLinkItem[] = [
   { href: "/super-admin", label: "Clubes" },
   { href: "/super-admin/metrics", label: "Métricas" },
   { href: "/super-admin/tenants/new", label: "Nuevo Club" },
-  { href: "/dashboard", label: "→ App" },
 ];
 
 function SuperAdminBrand() {
@@ -49,6 +49,13 @@ function DesktopNav({ pathname }: { pathname: string }) {
           {l.label}
         </Link>
       ))}
+      <Link
+        href="/dashboard"
+        className="rounded-full px-3 py-1.5 text-sm font-medium text-[#7C3AED] transition hover:bg-[#7C3AED]/10"
+      >
+        Ver app
+      </Link>
+      <SuperAdminLogout />
     </nav>
   );
 }
@@ -76,6 +83,16 @@ function MobileNav({
           {l.label}
         </Link>
       ))}
+      <Link
+        href="/dashboard"
+        onClick={onClose}
+        className="block rounded-xl px-3 py-2 text-sm font-medium text-[#7C3AED] transition hover:bg-[#7C3AED]/10"
+      >
+        Ver app
+      </Link>
+      <div className="pt-2 border-t border-[#E5E0D8]">
+        <SuperAdminLogout />
+      </div>
     </nav>
   );
 }
