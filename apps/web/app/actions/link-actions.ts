@@ -59,7 +59,7 @@ export async function getTenantLinksAction() {
   return withActionLogging("getTenantLinksAction", async () => {
     try {
       const session = (await getServerSession(authOptions)) as Session | null;
-      if (!session?.user?.tenantId) return { success: false, error: "UNAUTHORIZED", data: null };
+      if (!session?.user?.tenantId) return { success: false, error: "NO_TENANT", data: [] };
 
       const isStaff = isStaffSession(session);
       let where: Record<string, unknown>;

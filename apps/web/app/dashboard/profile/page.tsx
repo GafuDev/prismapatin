@@ -15,8 +15,7 @@ import ProfileLevelCard from "../../../components/profile/ProfileLevelCard";
 import ProfileScoreCard from "../../../components/profile/ProfileScoreCard";
 import ProfileProgress from "../../../components/profile/ProfileProgress";
 import ProfileStreakCard from "../../../components/profile/ProfileStreakCard";
-import AttendanceCard from "../../../components/profile/AttendanceCard";
-import { getMemberAttendancePercentageAction } from "../../actions/link-actions";
+import AttendanceCard, { AttendanceSkeleton } from "../../../components/profile/AttendanceCard";
 import ProfileBadges, { BadgesSkeleton } from "../../../components/profile/ProfileBadges";
 import ProgressTimeline, { TimelineSkeleton } from "./ProgressTimeline";
 import AvatarUploader from "../../../components/profile/AvatarUploader";
@@ -27,6 +26,13 @@ export const dynamic = "force-dynamic";
 export default async function ProfilePage() {
   const session = await getServerSession(authOptions);
   if (!session?.user?.tenantId) {
+    if (session?.user?.isSuperAdmin) {
+      return (
+        <div className="rounded-2xl border border-amber-200 bg-amber-50 p-6 text-sm text-amber-900 max-w-xl mx-auto my-8">
+          Super Admin no tiene tenant asignado. Esta sección requiere un club.
+        </div>
+      );
+    }
     redirect("/auth/login?callbackUrl=/dashboard/profile");
   }
 
@@ -67,7 +73,6 @@ export default async function ProfilePage() {
 
   const { member, totalScore, activeTitle, currentStreak } = data;
   const fullName = `${member.firstName} ${member.lastName}`;
-  const attData = await getMemberAttendancePercentageAction(member.id);
 
   return (
     <div className="space-y-6 max-w-4xl mx-auto">
@@ -117,11 +122,9 @@ export default async function ProfilePage() {
         <div className="lg:col-span-1 space-y-6">
           <ProfileLevelCard xp={totalScore} />
           <ProfileStreakCard days={currentStreak} />
-          <AttendanceCard
-            percentage={attData.percentage}
-            present={attData.present}
-            total={attData.total}
-          />
+          <Suspense fallback={<AttendanceSkeleton />}>
+            <AttendanceCard memberId={member.id} />
+          </Suspense>
           <ProfileScoreCard score={totalScore} />
           <ProfileProgress items={member.progress} />
         </div>

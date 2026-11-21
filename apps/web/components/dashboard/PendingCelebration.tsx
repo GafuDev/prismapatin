@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { celebrateLevelUp, celebrateBadge, celebrateStreak } from "../../lib/celebrate";
 import { toastSuccess } from "../../lib/confirm";
+import { consumeCelebrationAction } from "../../app/actions/celebration-actions";
 
 type Payload = {
   levelUp?: number;
@@ -10,9 +11,19 @@ type Payload = {
   streak?: boolean;
 };
 
-export function PendingCelebration({ payload }: { payload: Payload | null }) {
+export function PendingCelebration({
+  payload,
+  memberId,
+}: {
+  payload: Payload | null;
+  memberId?: string;
+}) {
+  const consumedRef = useRef(false);
+
   useEffect(() => {
-    if (!payload) return;
+    if (!payload || consumedRef.current) return;
+    consumedRef.current = true;
+
     if (payload.levelUp) {
       celebrateLevelUp();
       void toastSuccess(`¡Subiste al nivel ${payload.levelUp}!`);
@@ -24,7 +35,13 @@ export function PendingCelebration({ payload }: { payload: Payload | null }) {
     if (payload.streak) {
       celebrateStreak();
     }
-  }, [payload]);
+
+    const timer = setTimeout(() => {
+      void consumeCelebrationAction(memberId);
+    }, 1500);
+
+    return () => clearTimeout(timer);
+  }, [payload, memberId]);
 
   return null;
 }

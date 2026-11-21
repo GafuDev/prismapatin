@@ -10,7 +10,7 @@ import PlanBanner from "../../components/dashboard/PlanBanner";
 import NewsCarousel from "../../components/dashboard/NewsCarousel";
 import MotionWrapper from "../../components/ui/MotionWrapper";
 import { PendingCelebration } from "../../components/dashboard/PendingCelebration";
-import { consumeCelebration } from "../../lib/celebration-queue";
+import { peekCelebration } from "../../lib/celebration-queue";
 import { UserPlus, Calendar } from "lucide-react";
 
 export const dynamic = "force-dynamic";
@@ -236,11 +236,11 @@ export default async function DashboardPage() {
     });
     memberId = mem?.id;
   }
-  const celebration = memberId ? await consumeCelebration(memberId) : null;
+  const celebration = memberId ? await peekCelebration(memberId) : null;
 
   return (
     <div className="flex flex-col gap-8">
-      <PendingCelebration payload={celebration} />
+      <PendingCelebration payload={celebration} memberId={memberId} />
       {banners.length > 0 && <NewsCarousel banners={banners} />}
       <PlanBanner stats={planStats} />
       <PlanCounters stats={planStats} />

@@ -1983,3 +1983,40 @@ npm run test -w @repo/web -- __tests__/plans.test.ts
 - `apps/web/__tests__/feed-stream.test.ts` (4 tests)
 - `apps/web/__tests__/links-audience.test.ts` (5 tests)
 - Total de tests: 265 passing (60 suites pasadas, 1 skipped).
+
+---
+
+## HOTFIX v2.1.2 — Fix Errores HOTFIX B + CSP + Autorefresco Real-time — 21-11-2026
+
+### Cambios Realizados
+
+- **Fase 0 — Diagnóstico de Errores en Runtime**:
+  - Aislada causa raíz de React Hydration Error #418: cómputo en cliente de `getDayLabel(new Date())` con discrepancia de zona horaria (UTC vs Local) y nodos HTML `<time>` discordantes con el snapshot inicial SSR.
+  - Aislada causa de Server Component Digest Errors: Super Admin navegando con `session.user.tenantId === null` ejecutando queries relacionales de Prisma que requerían tenant válido, divisiones con denominador cero en métricas de asistencia que producían `NaN` no serializable por React Server Components, y `<AttendanceCard>` invocado sin `Suspense` boundary en `/dashboard/profile`.
+- **Fase 1 — Fix Hydration Mismatch en Feed**:
+  - `apps/web/lib/feed-format.ts`: Normalización determinística a UTC (`Date.UTC` e `Intl.DateTimeFormat(..., { timeZone: "UTC" })`) en `getDayLabel` y soporte de inyección temporal opcional en `groupPostsByDay(posts, now)`.
+  - `apps/web/components/feed/FeedBubble.tsx`: Encapsulación del timestamp en `<time dateTime suppressHydrationWarning>` para timestamps locales sin romper el DOM de React.
+  - `apps/web/components/feed/FeedStream.tsx`: Refactorizado para recibir `groups: FeedGroupData[]` ya agrupados desde el servidor.
+  - `apps/web/app/dashboard/feed/page.tsx`: Agrupación server-side con guard para `tenantId === null`.
+- **Fase 2 — Guards Multi-tenant y Serialización Segura**:
+  - `apps/web/app/actions/groups-actions.ts`: `checkStaffSession` retorna `{ ok: false, error: "NO_TENANT" }` y `getGroups` retorna `[]` cuando `tenantId === null`.
+  - `apps/web/app/actions/attendance-actions.ts`: Validación de `tenantId`, división segura (`total > 0 ? ... : 0`), y serialización con `Number.isFinite`.
+  - `apps/web/app/actions/link-actions.ts`: Guard de sesión y tenant seguro.
+  - `apps/web/app/dashboard/settings/groups/page.tsx` y `attendance/page.tsx`: Renderizado defensivo y placeholder informativo en modo Super Admin.
+  - `apps/web/components/profile/AttendanceCard.tsx`: Manejo opcional de props, try/catch y exportación de `AttendanceSkeleton`.
+  - `apps/web/app/dashboard/profile/page.tsx`: Integración de `<Suspense fallback={<AttendanceSkeleton />}><AttendanceCard memberId={member.id} /></Suspense>` y guard para Super Admin.
+- **Fase 3 — CSP, Autorefresco Real-time y Celebraciones Diferidas**:
+  - `apps/web/middleware.ts`: Ampliado CSP con `worker-src 'self' blob:;` y `child-src 'self' blob:;`.
+  - `apps/web/lib/celebrate.ts`: Función `safeConfetti` con manejo de degradación silenciosa y `zIndex: 9999`.
+  - `apps/web/next.config.mjs`: Configuración de `staleTimes: { dynamic: 0, static: 30 }`.
+  - `apps/web/app/dashboard/layout.tsx`: Directivas `export const dynamic = "force-dynamic"`, `export const revalidate = 0`, y montaje de `<RealtimeProvider />`.
+  - `apps/web/lib/use-realtime-poll.ts` y `apps/web/components/dashboard/RealtimeProvider.tsx`: Hook de polling a 20s condicionado por visibilidad (`document.visibilityState === "visible"`), excluyendo rutas de formularios sensibles (`/dashboard/settings/account`, `/dashboard/settings/security`), y sin registrar timer cuando `intervalMs = 0`.
+  - `apps/web/components/profile/ProfileLevelCard.tsx`: Clave reactiva `key={xp}` para evitar animaciones innecesarias durante el polling.
+  - `apps/web/lib/celebration-queue.ts`: Función `peekCelebration` de solo lectura (sin modificar la base de datos).
+  - `apps/web/app/actions/celebration-actions.ts`: Server Action `consumeCelebrationAction` para limpiar `pendingCelebration` tras la animación.
+  - `apps/web/components/dashboard/PendingCelebration.tsx`: Consumo diferido en cliente tras 1500ms.
+  - `apps/web/app/dashboard/page.tsx`: Integración con `peekCelebration`.
+
+### Tests
+- `apps/web/__tests__/hotfix-v2.1.2.test.ts` (6 tests)
+- Total de tests: 271 passing | 3 skipped (61 suites pasadas, 1 skipped).

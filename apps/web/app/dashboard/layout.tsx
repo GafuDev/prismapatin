@@ -17,8 +17,12 @@ import BottomNav from "../../components/dashboard/BottomNav";
 import CurrentDate from "../../components/dashboard/CurrentDate";
 import DashboardFooter from "../../components/dashboard/DashboardFooter";
 import InstallPWAButton from "../../components/pwa/InstallPWAButton";
+import RealtimeProvider from "../../components/dashboard/RealtimeProvider";
 import { runWithCorrelationId } from "../../lib/correlation";
 import type { Role } from "@repo/types";
+
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
 
 function DashboardHeader() {
   return (
@@ -108,6 +112,7 @@ function DashboardShell(props: DashboardShellProps) {
 
       <BottomNav role={props.role} />
       <InstallPWAButton />
+      <RealtimeProvider />
     </div>
   );
 }

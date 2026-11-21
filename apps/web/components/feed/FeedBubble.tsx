@@ -34,33 +34,31 @@ const REACTION_ICONS: Record<string, string> = {
   FIRE: "🔥",
 };
 
-function formatPostTime(dateStr: string): string {
-  try {
-    const d = new Date(dateStr);
-    return new Intl.DateTimeFormat("es-CL", {
-      hour: "2-digit",
-      minute: "2-digit",
-      hour12: false,
-    }).format(d);
-  } catch {
-    return "";
-  }
+function PostTime({ createdAt }: { createdAt: string }) {
+  return (
+    <time
+      dateTime={createdAt}
+      className="text-[10px] text-slate-400"
+      suppressHydrationWarning
+    >
+      {new Date(createdAt).toLocaleTimeString("es-CL", {
+        hour: "2-digit",
+        minute: "2-digit",
+      })}
+    </time>
+  );
 }
 
-function FeedBubbleHeader({
-  post,
-  timeStr,
-}: {
-  post: FeedBubblePost;
-  timeStr: string;
-}) {
+function FeedBubbleHeader({ post }: { post: FeedBubblePost }) {
   return (
     <div className="flex items-center gap-2 mb-2">
       <Avatar src={post.authorAvatarUrl} name={post.authorName} size="sm" />
       <span className="text-xs font-bold text-slate-800 truncate">
         {post.authorName}
       </span>
-      <span className="text-[10px] text-slate-400 ml-auto">{timeStr}</span>
+      <div className="ml-auto">
+        <PostTime createdAt={post.createdAt} />
+      </div>
     </div>
   );
 }
@@ -123,7 +121,6 @@ export function FeedBubble({
 }: FeedBubbleProps) {
   const [isPending, startTransition] = useTransition();
   const alignment = getBubbleAlignment(isOwn);
-  const timeStr = formatPostTime(post.createdAt);
 
   const handleReaction = (type: string) => {
     if (!currentMemberId) return;
@@ -150,10 +147,10 @@ export function FeedBubble({
   return (
     <div className={alignment.wrapper}>
       <div className={`${alignment.bubble} p-3.5 shadow-xs transition-all`}>
-        {!isOwn && <FeedBubbleHeader post={post} timeStr={timeStr} />}
+        {!isOwn && <FeedBubbleHeader post={post} />}
         {isOwn && (
           <div className="flex justify-end mb-1">
-            <span className="text-[10px] text-slate-400">{timeStr}</span>
+            <PostTime createdAt={post.createdAt} />
           </div>
         )}
         <div className="flex items-center gap-2.5 py-1.5">

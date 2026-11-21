@@ -40,7 +40,7 @@ export default function ProfileLevelCard({ xp }: Props) {
 
           <div className="text-right">
             <p className="text-xs font-bold text-main-gray">XP actual</p>
-            <p className="text-2xl font-black text-secondary tabular-nums">{currentXp}</p>
+            <p key={xp} className="text-2xl font-black text-secondary tabular-nums">{currentXp}</p>
           </div>
         </div>
 

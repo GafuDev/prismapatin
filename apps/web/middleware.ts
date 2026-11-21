@@ -231,6 +231,8 @@ function csp(): string {
     "img-src 'self' data: blob: https://www.transparenttextures.com",
     "font-src 'self' data:",
     "connect-src 'self' http://localhost:3000 http://127.0.0.1:3000",
+    "worker-src 'self' blob:",
+    "child-src 'self' blob:",
     "frame-ancestors 'none'",
     "form-action 'self'",
     "base-uri 'self'"

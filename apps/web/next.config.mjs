@@ -36,6 +36,10 @@ const nextConfig = {
     optimizeCss: true,
     serverActions: {
       bodySizeLimit: "15mb"
+    },
+    staleTimes: {
+      dynamic: 0,
+      static: 30
     }
   }
 };

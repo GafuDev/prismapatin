@@ -33,6 +33,21 @@ export async function enqueueCelebration(
   }
 }
 
+export async function peekCelebration(
+  memberId: string
+): Promise<CelebrationPayload | null> {
+  try {
+    const member = await prisma.member.findUnique({
+      where: { id: memberId },
+      select: { pendingCelebration: true },
+    });
+    if (!member?.pendingCelebration) return null;
+    return member.pendingCelebration as CelebrationPayload;
+  } catch {
+    return null;
+  }
+}
+
 export async function consumeCelebration(
   memberId: string
 ): Promise<CelebrationPayload | null> {

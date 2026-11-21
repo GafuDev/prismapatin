@@ -8,6 +8,7 @@ import { getServerSession } from "next-auth";
 import type { Session } from "next-auth";
 import { authOptions } from "@repo/auth";
 import { prisma } from "@repo/db";
+import { revalidatePath } from "next/cache";
 import { withActionLogging } from "@repo/logger/server";
 
 export type GroupSummary = {
@@ -19,18 +20,24 @@ export type GroupSummary = {
 const IdSchema = z.string().min(1).max(64);
 const NameSchema = z.string().trim().min(1, "El nombre es obligatorio").max(100);
 
-async function checkStaffSession(): Promise<{ session: Session; tenantId: string } | null> {
+type AuthResult =
+  | { ok: true; session: Session; tenantId: string }
+  | { ok: false; error: "NO_TENANT" | "UNAUTHORIZED" };
+
+async function checkStaffSession(): Promise<AuthResult> {
   const session = (await getServerSession(authOptions)) as Session | null;
-  if (!session?.user?.tenantId) return null;
+  if (!session?.user?.tenantId) return { ok: false, error: "NO_TENANT" };
   const role = session.user.role ?? "";
-  if (!["COACH", "ADMIN", "OWNER"].includes(role)) return null;
-  return { session, tenantId: session.user.tenantId };
+  if (!["COACH", "ADMIN", "OWNER"].includes(role)) {
+    return { ok: false, error: "UNAUTHORIZED" };
+  }
+  return { ok: true, session, tenantId: session.user.tenantId };
 }
 
 export async function getGroups(): Promise<GroupSummary[]> {
   return withActionLogging("getGroups", async () => {
     const auth = await checkStaffSession();
-    if (!auth) return [];
+    if (!auth.ok) return [];
 
     const groups = await prisma.group.findMany({
       where: { tenantId: auth.tenantId },
@@ -53,7 +60,7 @@ export async function createGroup(
 ): Promise<{ success: boolean; id?: string; error?: string }> {
   return withActionLogging("createGroup", async () => {
     const auth = await checkStaffSession();
-    if (!auth) return { success: false, error: "UNAUTHORIZED" };
+    if (!auth.ok) return { success: false, error: auth.error };
 
     const parsed = NameSchema.safeParse(name);
     if (!parsed.success) {
@@ -67,6 +74,8 @@ export async function createGroup(
           name: parsed.data,
         },
       });
+      revalidatePath("/dashboard/settings/groups");
+      revalidatePath("/dashboard/links");
       return { success: true, id: group.id };
     } catch {
       return { success: false, error: "Ya existe un grupo con ese nombre" };
@@ -80,7 +89,7 @@ export async function updateGroup(
 ): Promise<{ success: boolean; error?: string }> {
   return withActionLogging("updateGroup", async () => {
     const auth = await checkStaffSession();
-    if (!auth) return { success: false, error: "UNAUTHORIZED" };
+    if (!auth.ok) return { success: false, error: auth.error };
 
     const parsedId = IdSchema.safeParse(groupId);
     const parsedName = NameSchema.safeParse(name);
@@ -93,6 +102,8 @@ export async function updateGroup(
         where: { id: parsedId.data, tenantId: auth.tenantId },
         data: { name: parsedName.data },
       });
+      revalidatePath("/dashboard/settings/groups");
+      revalidatePath("/dashboard/links");
       return { success: true };
     } catch {
       return { success: false, error: "Error al actualizar grupo" };
@@ -105,7 +116,7 @@ export async function deleteGroup(
 ): Promise<{ success: boolean; error?: string }> {
   return withActionLogging("deleteGroup", async () => {
     const auth = await checkStaffSession();
-    if (!auth) return { success: false, error: "UNAUTHORIZED" };
+    if (!auth.ok) return { success: false, error: auth.error };
 
     const parsedId = IdSchema.safeParse(groupId);
     if (!parsedId.success) return { success: false, error: "ID inválido" };
@@ -114,6 +125,8 @@ export async function deleteGroup(
       await prisma.group.delete({
         where: { id: parsedId.data, tenantId: auth.tenantId },
       });
+      revalidatePath("/dashboard/settings/groups");
+      revalidatePath("/dashboard/links");
       return { success: true };
     } catch {
       return { success: false, error: "Error al eliminar grupo" };
@@ -127,7 +140,7 @@ export async function addMemberToGroup(
 ): Promise<{ success: boolean; error?: string }> {
   return withActionLogging("addMemberToGroup", async () => {
     const auth = await checkStaffSession();
-    if (!auth) return { success: false, error: "UNAUTHORIZED" };
+    if (!auth.ok) return { success: false, error: auth.error };
 
     const parsedG = IdSchema.safeParse(groupId);
     const parsedM = IdSchema.safeParse(memberId);
@@ -146,6 +159,8 @@ export async function addMemberToGroup(
       create: { memberId: member.id, groupId: group.id },
       update: {},
     });
+    revalidatePath("/dashboard/settings/groups");
+    revalidatePath("/dashboard/links");
     return { success: true };
   })();
 }
@@ -156,7 +171,7 @@ export async function removeMemberFromGroup(
 ): Promise<{ success: boolean; error?: string }> {
   return withActionLogging("removeMemberFromGroup", async () => {
     const auth = await checkStaffSession();
-    if (!auth) return { success: false, error: "UNAUTHORIZED" };
+    if (!auth.ok) return { success: false, error: auth.error };
 
     const parsedG = IdSchema.safeParse(groupId);
     const parsedM = IdSchema.safeParse(memberId);
@@ -166,6 +181,8 @@ export async function removeMemberFromGroup(
       await prisma.memberGroup.delete({
         where: { memberId_groupId: { memberId: parsedM.data, groupId: parsedG.data } },
       });
+      revalidatePath("/dashboard/settings/groups");
+      revalidatePath("/dashboard/links");
       return { success: true };
     } catch {
       return { success: false, error: "No se pudo remover miembro" };

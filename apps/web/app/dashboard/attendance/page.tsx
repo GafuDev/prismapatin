@@ -14,7 +14,11 @@ export const dynamic = "force-dynamic";
 export default async function AttendancePage() {
   const session = await getServerSession(authOptions);
   if (!session?.user?.tenantId) {
-    redirect("/auth/login?callbackUrl=/dashboard/attendance");
+    return (
+      <div className="rounded-2xl border border-amber-200 bg-amber-50 p-6 text-sm text-amber-900">
+        Super Admin no tiene tenant asignado. Esta sección requiere un club.
+      </div>
+    );
   }
 
   const role = session.user.role ?? "";
@@ -35,11 +39,13 @@ export default async function AttendancePage() {
   const memberRows = await Promise.all(
     members.map(async (m) => {
       const stats = await getMemberAttendancePercentageAction(m.id);
+      const safePct = Number.isFinite(stats.percentage) ? stats.percentage : 0;
       return {
         id: m.id,
         name: `${m.firstName} ${m.lastName}`.trim(),
         groups: m.groups.map((mg) => mg.group.name),
         ...stats,
+        percentage: safePct,
       };
     })
   );

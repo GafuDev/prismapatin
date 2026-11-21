@@ -1,17 +1,44 @@
 import * as React from "react";
 import { CheckCircle2 } from "lucide-react";
+import { getMemberAttendancePercentageAction } from "../../app/actions/attendance-actions";
 
-interface AttendanceCardProps {
-  percentage: number;
-  present: number;
-  total: number;
+export interface AttendanceCardProps {
+  memberId?: string;
+  percentage?: number;
+  present?: number;
+  total?: number;
 }
 
-export default function AttendanceCard({
-  percentage,
-  present,
-  total,
+export function AttendanceSkeleton() {
+  return (
+    <div className="bg-white rounded-3xl p-6 border border-slate-100 shadow-xs animate-pulse h-28" />
+  );
+}
+
+export default async function AttendanceCard({
+  memberId,
+  percentage: initialPct,
+  present: initialPresent,
+  total: initialTotal,
 }: AttendanceCardProps) {
+  let stats = {
+    percentage: initialPct ?? 0,
+    present: initialPresent ?? 0,
+    total: initialTotal ?? 0,
+  };
+
+  if (memberId && (initialPct === undefined || initialTotal === undefined)) {
+    try {
+      stats = await getMemberAttendancePercentageAction(memberId);
+    } catch {
+      stats = { percentage: 0, present: 0, total: 0 };
+    }
+  }
+
+  const safePercentage = Number.isFinite(stats.percentage)
+    ? Math.min(100, Math.max(0, Math.round(stats.percentage)))
+    : 0;
+
   return (
     <div className="bg-white rounded-3xl p-6 border border-slate-100 shadow-xs space-y-3">
       <div className="flex items-center justify-between">
@@ -30,7 +57,7 @@ export default function AttendanceCard({
           className="text-2xl font-black"
           style={{ color: "var(--brand-primary)" }}
         >
-          {percentage}%
+          {safePercentage}%
         </span>
       </div>
 
@@ -39,14 +66,14 @@ export default function AttendanceCard({
           <div
             className="h-full rounded-full transition-all duration-500"
             style={{
-              width: `${Math.min(100, Math.max(0, percentage))}%`,
+              width: `${safePercentage}%`,
               backgroundColor: "var(--brand-primary)",
             }}
           />
         </div>
         <div className="flex justify-between text-[11px] font-bold text-slate-500 pt-1">
-          <span>{present} sesiones asistidas</span>
-          <span>de {total} asignadas</span>
+          <span>{stats.present} sesiones asistidas</span>
+          <span>de {stats.total} asignadas</span>
         </div>
       </div>
     </div>

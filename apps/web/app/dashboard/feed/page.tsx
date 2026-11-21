@@ -4,6 +4,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@repo/auth";
 import { getFeedPostsAction } from "../../actions/feed-actions";
 import { FeedStream } from "../../../components/feed/FeedStream";
+import { groupPostsByDay } from "../../../lib/feed-format";
 import type { FeedBubblePost } from "../../../components/feed/FeedBubble";
 import type { FeedPost } from "../../../components/feed/FeedCard";
 // FeedCard legacy: mantenido para compat con feed-moderation.test.ts
@@ -40,18 +41,30 @@ function serializePosts(posts: FeedPost[]): FeedBubblePost[] {
 
 export default async function FeedPage() {
   const session = await getServerSession(authOptions);
+  if (!session?.user?.tenantId) {
+    return (
+      <div className="rounded-2xl border border-amber-200 bg-amber-50 p-6 text-sm text-amber-900">
+        Super Admin no tiene tenant asignado. Esta sección requiere un club.
+      </div>
+    );
+  }
+
   const result = await getFeedPostsAction();
   const rawPosts: FeedPost[] = (result.data?.posts as unknown as FeedPost[]) || [];
   const posts = serializePosts(rawPosts);
+  const groups = groupPostsByDay(posts).map((g) => ({
+    label: g.label,
+    posts: g.posts,
+  }));
 
-  const currentMember = session?.user?.id
+  const currentMember = session.user.id
     ? await prisma.member.findFirst({
         where: { userId: session.user.id, tenantId: session.user.tenantId },
         select: { id: true },
       })
     : null;
 
-  const canModerate = ["ADMIN", "COACH", "OWNER"].includes(session?.user?.role ?? "");
+  const canModerate = ["ADMIN", "COACH", "OWNER"].includes(session.user.role ?? "");
 
   return (
     <div className="space-y-6 animate-in fade-in duration-500">
@@ -64,7 +77,7 @@ export default async function FeedPage() {
         </p>
       </header>
       <FeedStream
-        posts={posts}
+        groups={groups}
         currentMemberId={currentMember?.id ?? null}
         canModerate={canModerate}
       />

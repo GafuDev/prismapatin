@@ -33,33 +33,37 @@ export async function markAttendanceAction(
 ) {
   return withActionLogging("markAttendanceAction", async () => {
     const session = (await getServerSession(authOptions)) as Session | null;
+    if (!session?.user?.tenantId) return { success: false, error: "NO_TENANT" };
     if (!isStaffSession(session)) return { success: false, error: "UNAUTHORIZED" };
 
     const link = await prisma.externalLink.findFirst({
-      where: { id: linkId, tenantId: session!.user.tenantId },
+      where: { id: linkId, tenantId: session.user.tenantId },
     });
     const member = await prisma.member.findFirst({
-      where: { id: memberId, tenantId: session!.user.tenantId },
+      where: { id: memberId, tenantId: session.user.tenantId },
     });
     if (!link || !member) return { success: false, error: "NOT_FOUND" };
 
     await prisma.attendance.upsert({
       where: { linkId_memberId: { linkId, memberId } },
       create: {
-        tenantId: session!.user.tenantId,
+        tenantId: session.user.tenantId,
         linkId,
         memberId,
         status,
         markedVia: "COACH",
-        markedBy: session!.user.id,
+        markedBy: session.user.id,
       },
       update: {
         status,
         markedVia: "COACH",
-        markedBy: session!.user.id,
+        markedBy: session.user.id,
         markedAt: new Date(),
       },
     });
+    revalidatePath("/dashboard/attendance");
+    revalidatePath("/dashboard/links");
+    revalidatePath("/dashboard/profile");
     return { success: true };
   })();
 }
@@ -70,6 +74,7 @@ export async function markAttendanceBatchAction(
 ) {
   return withActionLogging("markAttendanceBatchAction", async () => {
     const session = (await getServerSession(authOptions)) as Session | null;
+    if (!session?.user?.tenantId) return { success: false, error: "NO_TENANT" };
     if (!isStaffSession(session)) return { success: false, error: "UNAUTHORIZED" };
 
     for (const item of records) {
@@ -77,6 +82,7 @@ export async function markAttendanceBatchAction(
     }
     revalidatePath("/dashboard/attendance");
     revalidatePath("/dashboard/links");
+    revalidatePath("/dashboard/profile");
     return { success: true };
   })();
 }
@@ -84,7 +90,7 @@ export async function markAttendanceBatchAction(
 export async function selfCheckInAction(linkId: string) {
   return withActionLogging("selfCheckInAction", async () => {
     const session = (await getServerSession(authOptions)) as Session | null;
-    if (!session?.user?.tenantId) return { success: false, error: "UNAUTHORIZED" };
+    if (!session?.user?.tenantId) return { success: false, error: "NO_TENANT" };
 
     const memberId = await resolveCallerMemberId(session);
     if (!memberId) return { success: false, error: "NO_MEMBER_PROFILE" };
@@ -113,6 +119,9 @@ export async function selfCheckInAction(linkId: string) {
         markedAt: new Date(),
       },
     });
+    revalidatePath("/dashboard/attendance");
+    revalidatePath("/dashboard/links");
+    revalidatePath("/dashboard/profile");
     return { success: true };
   })();
 }
@@ -146,17 +155,17 @@ async function resolveAudienceMemberIds(link: {
 export async function getAttendanceForLinkAction(linkId: string) {
   return withActionLogging("getAttendanceForLinkAction", async () => {
     const session = (await getServerSession(authOptions)) as Session | null;
-    if (!isStaffSession(session)) return [];
+    if (!session?.user?.tenantId || !isStaffSession(session)) return [];
 
     const link = await prisma.externalLink.findFirst({
-      where: { id: linkId, tenantId: session!.user.tenantId },
+      where: { id: linkId, tenantId: session.user.tenantId },
       include: { audiences: true, attendances: true },
     });
     if (!link) return [];
 
-    const memberIds = await resolveAudienceMemberIds(link, session!.user.tenantId);
+    const memberIds = await resolveAudienceMemberIds(link, session.user.tenantId);
     const members = await prisma.member.findMany({
-      where: { id: { in: memberIds }, tenantId: session!.user.tenantId },
+      where: { id: { in: memberIds }, tenantId: session.user.tenantId },
       select: { id: true, firstName: true, lastName: true },
       orderBy: { lastName: "asc" },
     });
@@ -212,27 +221,32 @@ export async function getMemberAttendancePercentageAction(memberId: string) {
       where: { memberId, linkId: { in: linkIds }, status: "PRESENT" },
     });
 
-    return { percentage: Math.round((presentCount / total) * 100), present: presentCount, total };
+    const calc = total > 0 ? Math.round((presentCount / total) * 100) : 0;
+    const percentage = Number.isFinite(calc) ? calc : 0;
+    return { percentage, present: presentCount, total };
   })();
 }
 
 export async function getClubAttendancePercentageAction() {
   return withActionLogging("getClubAttendancePercentageAction", async () => {
     const session = (await getServerSession(authOptions)) as Session | null;
-    if (!isStaffSession(session)) return { percentage: 0, totalPresent: 0, totalAudience: 0 };
+    if (!session?.user?.tenantId || !isStaffSession(session)) {
+      return { percentage: 0, totalPresent: 0, totalAudience: 0 };
+    }
 
     const totalPresent = await prisma.attendance.count({
-      where: { tenantId: session!.user.tenantId, status: "PRESENT" },
+      where: { tenantId: session.user.tenantId, status: "PRESENT" },
     });
     const totalMembers = await prisma.member.count({
-      where: { tenantId: session!.user.tenantId },
+      where: { tenantId: session.user.tenantId },
     });
     const totalLinks = await prisma.externalLink.count({
-      where: { tenantId: session!.user.tenantId, isActive: true },
+      where: { tenantId: session.user.tenantId, isActive: true },
     });
 
     const denominator = totalMembers * totalLinks;
-    const percentage = denominator > 0 ? Math.round((totalPresent / denominator) * 100) : 0;
+    const calc = denominator > 0 ? Math.round((totalPresent / denominator) * 100) : 0;
+    const percentage = Number.isFinite(calc) ? calc : 0;
     return { percentage, totalPresent, totalAudience: denominator };
   })();
 }

@@ -11,7 +11,11 @@ export default async function SettingsGroupsPage() {
   const session = await getServerSession(authOptions);
 
   if (!session?.user?.tenantId) {
-    redirect("/auth/login?callbackUrl=/dashboard/settings/groups");
+    return (
+      <div className="rounded-2xl border border-amber-200 bg-amber-50 p-6 text-sm text-amber-900">
+        Super Admin no tiene tenant asignado. Esta sección requiere un club.
+      </div>
+    );
   }
 
   if (!canAccessSettings(session.user.role, "groups")) {
