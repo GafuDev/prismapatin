@@ -52,6 +52,9 @@ export const getMemberProfile = withActionLogging(
         titles: {
           include: { title: true }
         },
+        equippedFrame: {
+          select: { id: true, name: true, styleKey: true }
+        },
         frames: {
           include: { frame: true },
           where: { isActive: true }

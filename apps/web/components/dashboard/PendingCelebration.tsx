@@ -9,6 +9,7 @@ type Payload = {
   levelUp?: number;
   badges?: string[];
   streak?: boolean;
+  frames?: string[];
 };
 
 export function PendingCelebration({
@@ -31,6 +32,10 @@ export function PendingCelebration({
     if (payload.badges?.length) {
       celebrateBadge();
       void toastSuccess("¡Nuevo logro desbloqueado!");
+    }
+    if (payload.frames?.length) {
+      celebrateBadge();
+      void toastSuccess("¡Nuevo marco desbloqueado!");
     }
     if (payload.streak) {
       celebrateStreak();

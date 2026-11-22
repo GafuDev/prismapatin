@@ -25,7 +25,13 @@ export const getTenantRanking = withActionLogging("getTenantRanking", async () =
 
   const members = await prisma.member.findMany({
     where: { tenantId: session.user.tenantId, id: { in: totals.map((item) => item.memberId) } },
-    select: { id: true, firstName: true, lastName: true, avatarUrl: true }
+    select: {
+      id: true,
+      firstName: true,
+      lastName: true,
+      avatarUrl: true,
+      equippedFrame: { select: { styleKey: true } },
+    }
   });
   const memberMap = new Map(members.map((member) => [member.id, member]));
 

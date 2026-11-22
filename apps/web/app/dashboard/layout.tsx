@@ -18,13 +18,22 @@ import CurrentDate from "../../components/dashboard/CurrentDate";
 import DashboardFooter from "../../components/dashboard/DashboardFooter";
 import InstallPWAButton from "../../components/pwa/InstallPWAButton";
 import RealtimeProvider from "../../components/dashboard/RealtimeProvider";
+import Avatar from "../../components/ui/Avatar";
 import { runWithCorrelationId } from "../../lib/correlation";
 import type { Role } from "@repo/types";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
-function DashboardHeader() {
+function DashboardHeader({
+  userAvatar,
+  userName,
+  userFrameKey,
+}: {
+  userAvatar?: string | null;
+  userName?: string;
+  userFrameKey?: string | null;
+}) {
   return (
     <header className="px-6 md:px-10 py-5 flex items-center justify-between border-b border-slate-50 bg-white/70 backdrop-blur-md sticky top-0 z-10">
       <div className="flex flex-col gap-0.5">
@@ -36,8 +45,24 @@ function DashboardHeader() {
         </p>
       </div>
 
-      <div className="hidden sm:block">
-        <CurrentDate />
+      <div className="flex items-center gap-4">
+        <div className="hidden sm:block">
+          <CurrentDate />
+        </div>
+        {userName && (
+          <Link
+            href="/dashboard/profile"
+            className="flex items-center gap-2 hover:opacity-80 transition-opacity"
+            title="Mi Perfil"
+          >
+            <Avatar
+              src={userAvatar}
+              name={userName}
+              size="sm"
+              frameKey={userFrameKey}
+            />
+          </Link>
+        )}
       </div>
     </header>
   );
@@ -53,6 +78,9 @@ interface DashboardShellProps {
   contactEmail?: string | null;
   logoUrl?: string | null;
   showSuperAdminBanner?: boolean;
+  userAvatar?: string | null;
+  userName?: string;
+  userFrameKey?: string | null;
   children: React.ReactNode;
 }
 
@@ -72,7 +100,11 @@ function MainBackground() {
 function DashboardContent(props: DashboardShellProps) {
   return (
     <div className="relative z-10">
-      <DashboardHeader />
+      <DashboardHeader
+        userAvatar={props.userAvatar}
+        userName={props.userName}
+        userFrameKey={props.userFrameKey}
+      />
       {props.showSuperAdminBanner && (
         <div
           role="status"
@@ -146,6 +178,23 @@ export default async function DashboardLayout({ children }: { children: React.Re
         })
       : null;
 
+    const currentMember =
+      session?.user?.id && session.user.tenantId
+        ? await prisma.member.findFirst({
+            where: { userId: session.user.id, tenantId: session.user.tenantId },
+            select: {
+              firstName: true,
+              lastName: true,
+              avatarUrl: true,
+              equippedFrame: { select: { styleKey: true } },
+            },
+          })
+        : null;
+
+    const fullName = currentMember
+      ? `${currentMember.firstName} ${currentMember.lastName}`.trim()
+      : undefined;
+
     return (
       <DashboardShell
         role={session?.user?.role}
@@ -157,6 +206,9 @@ export default async function DashboardLayout({ children }: { children: React.Re
         contactEmail={tenant?.contactEmail}
         logoUrl={tenant?.logoUrl}
         showSuperAdminBanner={showSuperAdminBanner}
+        userAvatar={currentMember?.avatarUrl}
+        userName={fullName}
+        userFrameKey={currentMember?.equippedFrame?.styleKey}
       >
         {children}
       </DashboardShell>

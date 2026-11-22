@@ -17,6 +17,7 @@ interface CoachMemberData {
   bio: string | null;
   avatarUrl: string | null;
   user: { email: string } | null;
+  equippedFrame?: { styleKey: string } | null;
 }
 
 export default function CoachProfileView({ member }: { member: CoachMemberData }) {
@@ -54,6 +55,7 @@ export default function CoachProfileView({ member }: { member: CoachMemberData }
           currentAvatarUrl={member.avatarUrl}
           memberName={`${member.firstName} ${member.lastName}`}
           memberId={member.id}
+          frameKey={member.equippedFrame?.styleKey}
         />
         <div className="space-y-2 text-center md:text-left flex-1">
           <div className="flex flex-wrap items-center justify-center md:justify-start gap-2">

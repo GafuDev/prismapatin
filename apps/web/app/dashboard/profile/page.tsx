@@ -19,6 +19,7 @@ import AttendanceCard, { AttendanceSkeleton } from "../../../components/profile/
 import ProfileBadges, { BadgesSkeleton } from "../../../components/profile/ProfileBadges";
 import ProgressTimeline, { TimelineSkeleton } from "./ProgressTimeline";
 import AvatarUploader from "../../../components/profile/AvatarUploader";
+import FrameSelector from "../../../components/profile/FrameSelector";
 import CoachProfileView from "./CoachProfileView";
 
 export const dynamic = "force-dynamic";
@@ -83,6 +84,7 @@ export default async function ProfilePage() {
             currentAvatarUrl={member.avatarUrl}
             memberName={fullName}
             memberId={member.id}
+            frameKey={member.equippedFrame?.styleKey}
           />
 
           {/* Nombre, apodo y rol */}
@@ -131,6 +133,9 @@ export default async function ProfilePage() {
 
         {/* Columna derecha: Badges + Timeline de progreso */}
         <div className="lg:col-span-2 space-y-6">
+          <Suspense fallback={null}>
+            <FrameSelector />
+          </Suspense>
           <Suspense fallback={<BadgesSkeleton />}>
             <ProfileBadges memberId={member.id} tenantId={session.user.tenantId} />
           </Suspense>

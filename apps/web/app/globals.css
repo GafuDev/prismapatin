@@ -607,6 +607,22 @@ a.button {
   }
 }
 
+@keyframes frame-spin {
+  0% {
+    filter: hue-rotate(0deg);
+  }
+  50% {
+    filter: hue-rotate(180deg);
+  }
+  100% {
+    filter: hue-rotate(360deg);
+  }
+}
+
+.frame-animated {
+  animation: frame-spin 4s linear infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

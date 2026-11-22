@@ -2041,3 +2041,46 @@ npm run test -w @repo/web -- __tests__/plans.test.ts
 ### Tests
 - `apps/web/__tests__/hotfix-v2.1.3.test.ts` (3 tests)
 - Total de tests: 274 passing | 3 skipped (62 suites pasadas, 1 skipped).
+
+
+---
+
+## SPRINT v2.2 — Avatar Frames (Marcos Desbloqueables) — 21-11-2026
+
+### Cambios Realizados
+
+- **Fase 1 — Extensión del Schema Prisma y Migración**:
+  - `packages/db/prisma/schema.prisma`:
+    - Modelo `Frame`: `name` marcado como único (`@unique`), `styleKey`, `unlockLevel`, `unlockBadge`, `order`, `isDefault`, `createdAt`, `description` opcional, y campos `tenantId` e `imageUrl` opcionales para soportar marcos globales.
+    - Modelo `MemberFrame`: añadido `unlockedAt DateTime @default(now())` e índices `@@index([memberId])`, `@@index([frameId])`.
+    - Modelo `Member`: añadido campo `equippedFrameId String?` y relación `equippedFrame Frame? @relation("EquippedFrame", fields: [equippedFrameId], references: [id], onDelete: SetNull)`.
+  - Migración aplicada en base de datos: `20261122000000_add_avatar_frames`.
+- **Fase 2 — Estilos Visuales de Frames**:
+  - `apps/web/lib/frames.ts`: Mapeo declarativo `FRAME_STYLES` con los 7 marcos del sistema (`none`, `bronze`, `silver`, `gold`, `prismatic`, `prisma`, `perseverance`) y helper determinístico `getFrameStyle(key)`.
+  - `apps/web/app/globals.css`: Definida la animación `@keyframes frame-spin` y la clase `.frame-animated` para los marcos holográficos y prismáticos.
+- **Fase 3 — Servicios e Integración con Gamificación**:
+  - `apps/web/services/gamification/frame-service.ts`: Implementadas las funciones `unlockEligibleFrames(memberId, currentLevel, badgeNames)` y `autoEquipBestIfNone(memberId)`.
+  - `apps/web/app/actions/gamification-actions.ts`: Integrado el desbloqueo automático de marcos defensivo en `awardSystemPoints` y `assignManualPoints`, pasando los nombres de marcos desbloqueados a la cola de celebraciones.
+  - `apps/web/lib/celebration-queue.ts`: Soporte para `frames?: string[]` en `CelebrationPayload` y merge condicional para prevenir mutaciones indeseadas.
+  - `apps/web/components/dashboard/PendingCelebration.tsx`: Consumo en cliente de `payload.frames`, disparando sonido/confetti de insignia y toast "¡Nuevo marco desbloqueado!".
+- **Fase 4 — Server Actions de Frames**:
+  - `apps/web/app/actions/frame-actions.ts`: Server Actions seguras `"use server"` (`getMemberFramesAction`, `equipFrameAction`) con validación de tenant y sesión, decoradas con `withActionLogging` desde `@repo/logger/server`.
+- **Fase 5 — Seed y Backfill**:
+  - `packages/db/prisma/seeds/frames-seed.ts`: Upsert idempotente de los 7 marcos estándar del sistema.
+  - `scripts/backfill-frames.ts`: Migración retroactiva que evaluó el nivel y badges de los miembros existentes en DB, desbloqueando y auto-equipando su mejor marco disponible.
+- **Fase 6 — UI: Avatar con Marco en Toda la App**:
+  - `apps/web/components/ui/Avatar.tsx`: Prop `frameKey?: string | null` envolviendo el avatar con `wrapperClass` e `innerClass` según el marco equipado, manteniendo 100% retrocompatibilidad si es nulo o "none".
+  - `apps/web/components/profile/AvatarUploader.tsx`: Soporte para prop `frameKey` y renderizado de marco en avatares de gran tamaño.
+  - `apps/web/app/dashboard/layout.tsx`: Header superior del dashboard actualizado con avatar del usuario actual y su marco equipado.
+  - `apps/web/app/dashboard/profile/page.tsx` y `CoachProfileView.tsx`: Perfil de atleta y entrenador equipados con marco.
+  - `apps/web/app/dashboard/ranking/page.tsx`, `RankingList.tsx`, `Podium.tsx`: Ranking general y podio mostrando los marcos equipados por cada atleta.
+  - `apps/web/components/members/MembersList.tsx`: Listado de atletas (tarjetas y tabla) renderizando los marcos de cada deportista.
+  - `apps/web/app/dashboard/feed/page.tsx` y `apps/web/components/feed/FeedBubble.tsx`: Muro social con burbujas mostrando el marco del autor (`authorFrameKey`).
+  - `apps/web/app/dashboard/members/[id]/MemberFichaView.tsx`: Ficha individual del atleta mostrando su marco equipado respetando la regla estricta de cero imports prohibidos.
+- **Fase 7 — Selector de Marcos Interactivo**:
+  - `apps/web/components/profile/FrameSelector.tsx`: Componente interactivo con grid de marcos, estados desbloqueado / bloqueado / equipado, preview en tiempo real y acción de equipar con feedback inmediato.
+  - Integrado con `<Suspense fallback={null}>` en la columna derecha de `/dashboard/profile`.
+
+### Tests
+- `apps/web/__tests__/frames.test.ts` (4 tests)
+- Total de tests: 278 passing | 3 skipped (63 suites pasadas, 1 skipped).

@@ -30,6 +30,7 @@ export default async function MemberPage({ params }: MemberPageProps) {
         orderBy: { awardedAt: "desc" }
       },
       titles: { include: { title: true } },
+      equippedFrame: { select: { styleKey: true } },
       progress: {
         include: { skill: true },
         orderBy: { updatedAt: "desc" }

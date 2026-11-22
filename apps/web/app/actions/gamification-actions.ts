@@ -42,6 +42,7 @@ import { emitIfMilestone } from "../../services/gamification/feed-service";
 import { withActionLogging } from "../../lib/action-logger";
 import { sendPushToMember } from "../../lib/push";
 import { enqueueCelebration } from "../../lib/celebration-queue";
+import { unlockEligibleFrames } from "../../services/gamification/frame-service";
 
 // ─── Schemas Zod ────────────────────────────────────────────────────────────
 
@@ -130,11 +131,23 @@ export const assignManualPoints = withActionLogging(
       const oldLevel = calculateLevelProgress(prevPoints).currentLevel;
       const newLevel = calculateLevelProgress(badgeResult.totalXp).currentLevel;
       const isLevelUp = newLevel > oldLevel;
-      if (isLevelUp || badgeResult.awarded.length > 0 || streakResult.rewarded.length > 0) {
+      const unlockedFrames = await unlockEligibleFrames(
+        memberId,
+        newLevel,
+        badgeResult.awarded
+      ).catch(() => []);
+
+      if (
+        isLevelUp ||
+        badgeResult.awarded.length > 0 ||
+        streakResult.rewarded.length > 0 ||
+        unlockedFrames.length > 0
+      ) {
         await enqueueCelebration(memberId, {
           levelUp: isLevelUp ? newLevel : undefined,
           badges: badgeResult.awarded,
           streak: streakResult.rewarded.length > 0,
+          frames: unlockedFrames.length > 0 ? unlockedFrames : undefined,
         }).catch(() => {});
       }
 
@@ -227,11 +240,23 @@ export const awardSystemPoints = withActionLogging(
       const oldLevel = calculateLevelProgress(prevPoints).currentLevel;
       const newLevel = calculateLevelProgress(badgeResult.totalXp).currentLevel;
       const isLevelUp = newLevel > oldLevel;
-      if (isLevelUp || badgeResult.awarded.length > 0 || streakResult.rewarded.length > 0) {
+      const unlockedFrames = await unlockEligibleFrames(
+        memberId,
+        newLevel,
+        badgeResult.awarded
+      ).catch(() => []);
+
+      if (
+        isLevelUp ||
+        badgeResult.awarded.length > 0 ||
+        streakResult.rewarded.length > 0 ||
+        unlockedFrames.length > 0
+      ) {
         await enqueueCelebration(memberId, {
           levelUp: isLevelUp ? newLevel : undefined,
           badges: badgeResult.awarded,
           streak: streakResult.rewarded.length > 0,
+          frames: unlockedFrames.length > 0 ? unlockedFrames : undefined,
         }).catch(() => {});
       }
 

@@ -20,6 +20,7 @@ interface Member {
   birthDate: Date | null;
   user?: { email: string } | null;
   createdAt: Date;
+  equippedFrame?: { styleKey: string } | null;
 }
 
 interface MembersListProps {
@@ -107,6 +108,7 @@ export default function MembersList({ initialMembers, canDelete = true }: Member
                     src={member.avatarUrl}
                     name={`${member.firstName} ${member.lastName}`}
                     size="md"
+                    frameKey={member.equippedFrame?.styleKey}
                   />
                   <div className="flex-1 min-w-0">
                     <p className="font-bold text-slate-900 text-sm truncate">
@@ -181,6 +183,7 @@ export default function MembersList({ initialMembers, canDelete = true }: Member
                           src={member.avatarUrl}
                           name={`${member.firstName} ${member.lastName}`}
                           size="sm"
+                          frameKey={member.equippedFrame?.styleKey}
                         />
                         <div>
                           <p className="font-bold text-slate-900 text-sm">

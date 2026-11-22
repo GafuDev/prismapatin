@@ -28,6 +28,7 @@ function serializePosts(posts: FeedPost[]): FeedBubblePost[] {
       authorId: post.member?.id ?? "",
       authorName: fullName || "Deportista",
       authorAvatarUrl: post.member?.avatarUrl ?? null,
+      authorFrameKey: post.member?.equippedFrame?.styleKey ?? null,
       badgeName: post.title,
       title: post.subtitle ?? post.title,
       createdAt: createdAtStr,

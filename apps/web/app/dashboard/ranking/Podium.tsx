@@ -10,6 +10,7 @@ export interface PodiumMember {
     firstName: string;
     lastName: string;
     avatarUrl?: string | null;
+    equippedFrame?: { styleKey: string } | null;
   };
   xp: number;
   level: number;
@@ -67,7 +68,12 @@ function PodiumStep({ data }: { data: PodiumMember }) {
             👑
           </span>
         )}
-        <Avatar src={data.member.avatarUrl} name={name} size={cfg.avatarSize} />
+        <Avatar
+          src={data.member.avatarUrl}
+          name={name}
+          size={cfg.avatarSize}
+          frameKey={data.member.equippedFrame?.styleKey}
+        />
         <span className="font-black text-sm text-[#0F172A] mt-2 text-center max-w-[130px] truncate">
           {name}
         </span>

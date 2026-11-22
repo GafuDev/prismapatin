@@ -14,6 +14,7 @@ export interface FeedBubblePost {
   authorId: string;
   authorName: string;
   authorAvatarUrl: string | null;
+  authorFrameKey?: string | null;
   badgeName: string;
   title?: string | null;
   createdAt: string;
@@ -52,7 +53,12 @@ function PostTime({ createdAt }: { createdAt: string }) {
 function FeedBubbleHeader({ post }: { post: FeedBubblePost }) {
   return (
     <div className="flex items-center gap-2 mb-2">
-      <Avatar src={post.authorAvatarUrl} name={post.authorName} size="sm" />
+      <Avatar
+        src={post.authorAvatarUrl}
+        name={post.authorName}
+        size="sm"
+        frameKey={post.authorFrameKey}
+      />
       <span className="text-xs font-bold text-slate-800 truncate">
         {post.authorName}
       </span>

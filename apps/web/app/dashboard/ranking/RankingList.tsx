@@ -14,6 +14,7 @@ export interface RankEntry {
     firstName: string;
     lastName: string;
     avatarUrl?: string | null;
+    equippedFrame?: { styleKey: string } | null;
   };
   xp: number;
   level: number;
@@ -38,7 +39,12 @@ function RankingItem({ entry, index }: { entry: RankEntry; index: number }) {
               position
             )}
           </div>
-          <Avatar src={member.avatarUrl} name={fullName} size="md" />
+          <Avatar
+            src={member.avatarUrl}
+            name={fullName}
+            size="md"
+            frameKey={member.equippedFrame?.styleKey}
+          />
           <div className="flex-1 min-w-0">
             <p className="font-black text-main-black truncate">{fullName}</p>
             <p className="text-xs font-bold text-main-gray">Nivel {level}</p>

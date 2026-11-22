@@ -7,6 +7,7 @@ export type CelebrationPayload = {
   levelUp?: number;
   badges?: string[];
   streak?: boolean;
+  frames?: string[];
 };
 
 export async function enqueueCelebration(
@@ -19,10 +20,12 @@ export async function enqueueCelebration(
       select: { pendingCelebration: true },
     });
     const existing = (member?.pendingCelebration as CelebrationPayload) ?? {};
+    const frames = [...(existing.frames ?? []), ...(payload.frames ?? [])];
     const merged: CelebrationPayload = {
       levelUp: payload.levelUp ?? existing.levelUp,
       badges: [...(existing.badges ?? []), ...(payload.badges ?? [])],
       streak: Boolean(payload.streak || existing.streak),
+      ...(frames.length > 0 ? { frames } : {}),
     };
     await prisma.member.update({
       where: { id: memberId },

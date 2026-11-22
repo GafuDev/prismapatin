@@ -1,12 +1,14 @@
 "use client";
 
 import * as React from "react";
+import { getFrameStyle } from "../../lib/frames";
 
 export interface AvatarProps {
   src?: string | null;
   name: string;
   size?: "sm" | "md" | "lg" | "xl" | "2xl";
   className?: string;
+  frameKey?: string | null;
 }
 
 const SIZE_PX_MAP = {
@@ -34,12 +36,12 @@ export function getInitials(name?: string | null): string {
   return `${parts[0]?.[0] ?? ""}${parts[parts.length - 1]?.[0] ?? ""}`.toUpperCase();
 }
 
-export default function Avatar({
+function BaseAvatar({
   src,
   name,
   size = "md",
   className = "",
-}: AvatarProps) {
+}: Omit<AvatarProps, "frameKey">) {
   const px = SIZE_PX_MAP[size];
   const textSize = TEXT_SIZE_MAP[size];
 
@@ -72,3 +74,31 @@ export default function Avatar({
     </div>
   );
 }
+
+export default function Avatar({
+  src,
+  name,
+  size = "md",
+  className = "",
+  frameKey,
+}: AvatarProps) {
+  const frameStyle = getFrameStyle(frameKey);
+
+  if (frameStyle.key === "none") {
+    return <BaseAvatar src={src} name={name} size={size} className={className} />;
+  }
+
+  return (
+    <div
+      className={`relative inline-flex items-center justify-center shrink-0 ${frameStyle.wrapperClass}`}
+    >
+      <div
+        className={`rounded-full overflow-hidden flex items-center justify-center ${frameStyle.innerClass}`}
+      >
+        <BaseAvatar src={src} name={name} size={size} className={className} />
+      </div>
+    </div>
+  );
+}
+
+export { Avatar };

@@ -14,12 +14,14 @@ export interface AvatarUploaderProps {
   currentAvatarUrl?: string | null;
   memberName: string;
   memberId?: string;
+  frameKey?: string | null;
 }
 
 export default function AvatarUploader({
   currentAvatarUrl,
   memberName,
   memberId,
+  frameKey,
 }: AvatarUploaderProps) {
   const router = useRouter();
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -80,7 +82,7 @@ export default function AvatarUploader({
     <div className="flex flex-col items-center gap-4">
       <div className="relative group">
         <div className={isPending ? "animate-pulse ring-4 ring-pink-400 rounded-full" : ""}>
-          <Avatar src={displayAvatar} name={memberName} size="2xl" />
+          <Avatar src={displayAvatar} name={memberName} size="2xl" frameKey={frameKey} />
         </div>
         <button
           type="button"

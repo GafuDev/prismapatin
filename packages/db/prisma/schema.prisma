@@ -167,6 +167,8 @@ model Member {
   progress        Progress[]
   badges          MemberBadge[]
   titles          MemberTitle[]
+  equippedFrameId String?
+  equippedFrame   Frame?          @relation("EquippedFrame", fields: [equippedFrameId], references: [id], onDelete: SetNull)
   frames          MemberFrame[]
   pointLogs       PointLog[] // Eventos de puntos asociados a este miembro
   missions        MemberMission[]
@@ -354,25 +356,37 @@ model MemberTitle {
 }
 
 model Frame {
-  id        String        @id @default(cuid())
-  tenantId  String
-  name      String
-  imageUrl  String
-  members   MemberFrame[]
-  tenant    Tenant        @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  id          String        @id @default(cuid())
+  tenantId    String?
+  name        String        @unique
+  description String?
+  imageUrl    String?
+  styleKey    String        @default("none")
+  unlockLevel Int?
+  unlockBadge String?
+  order       Int           @default(0)
+  isDefault   Boolean       @default(false)
+  createdAt   DateTime      @default(now())
+
+  memberFrames    MemberFrame[]
+  equippedMembers Member[]      @relation("EquippedFrame")
+  tenant          Tenant?       @relation(fields: [tenantId], references: [id], onDelete: Cascade)
 
   @@index([tenantId])
 }
 
 model MemberFrame {
-  id        String   @id @default(cuid())
-  memberId  String
-  frameId   String
-  isActive  Boolean  @default(false)
-  member    Member   @relation(fields: [memberId], references: [id], onDelete: Cascade)
-  frame     Frame    @relation(fields: [frameId], references: [id], onDelete: Cascade)
+  id         String   @id @default(cuid())
+  memberId   String
+  frameId    String
+  isActive   Boolean  @default(false)
+  unlockedAt DateTime @default(now())
+  member     Member   @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  frame      Frame    @relation(fields: [frameId], references: [id], onDelete: Cascade)
 
   @@unique([memberId, frameId])
+  @@index([memberId])
+  @@index([frameId])
 }
 
 // PointLog — Motor unificado de gamificación

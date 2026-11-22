@@ -29,6 +29,7 @@ interface MemberData {
   titles: Array<{ isActive: boolean; title: { name: string } }>;
   progress: Array<{ id: string; score: number; skill: { id: string; name: string; level: number } }>;
   pointLogs: Array<{ id: string; points: number; reason: string; createdAt: Date; coach?: { name: string } | null }>;
+  equippedFrame?: { styleKey: string } | null;
 }
 
 function BadgesGrid({ badges }: { badges: MemberData["badges"] }) {
@@ -133,7 +134,12 @@ export default function MemberFichaView({
     <div className="space-y-6 max-w-5xl mx-auto">
       {/* Header Ficha */}
       <div className="bg-white rounded-3xl border border-slate-100 shadow-xs p-6 flex flex-col md:flex-row items-center gap-6">
-        <AvatarUploader currentAvatarUrl={member.avatarUrl} memberName={`${member.firstName} ${member.lastName}`} memberId={member.id} />
+        <AvatarUploader
+          currentAvatarUrl={member.avatarUrl}
+          memberName={`${member.firstName} ${member.lastName}`}
+          memberId={member.id}
+          frameKey={member.equippedFrame?.styleKey}
+        />
         <div className="space-y-1.5 text-center md:text-left flex-1">
           <div className="flex flex-wrap items-center justify-center md:justify-start gap-2">
             <h1 className="text-2xl font-black text-slate-900">{member.firstName} {member.lastName}</h1>

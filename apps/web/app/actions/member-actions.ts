@@ -61,7 +61,8 @@ export const getMembers = withActionLogging("getMembers", async () => {
       include: {
         user: { select: { email: true } },
         badges: { include: { badge: true } },
-        titles: { include: { title: true } }
+        titles: { include: { title: true } },
+        equippedFrame: { select: { styleKey: true } }
       }
     });
 

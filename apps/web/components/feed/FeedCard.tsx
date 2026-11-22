@@ -27,6 +27,7 @@ export interface FeedPost {
     firstName: string;
     lastName: string;
     avatarUrl?: string | null;
+    equippedFrame?: { styleKey: string } | null;
   };
   reactions: FeedReaction[];
 }
