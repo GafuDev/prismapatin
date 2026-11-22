@@ -71,9 +71,9 @@ describe("BottomNav — Rutas y roles", () => {
     expect(hrefs).toEqual([
       "/dashboard/profile",
       "/dashboard/missions",
-      "/dashboard/feed",
+      "/dashboard/training/links",
       "/dashboard/ranking",
-      "/dashboard/seasons",
+      "/dashboard/feed",
     ]);
   });
 

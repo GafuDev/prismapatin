@@ -17,12 +17,25 @@ export interface MilestoneEvent {
 }
 
 const ALLOWED_BADGE_IDS = new Set([
+  // Existentes
   "esfuerzo",
   "constancia",
   "dedicacion",
   "perseverancia",
-  "prisma"
+  "prisma",
+  // Motor oficial BADGE_RULES
+  "tecnica inicial",
+  "tecnica intermedia",
+  "tecnica avanzada",
+  // Variantes y extras
+  "imparable",
+  "constante",
+  "racha",
+  "primer paso",
+  "primer-paso",
+  "primer_paso",
 ]);
+
 const ALLOWED_TRIGGERS = new Set([
   "BADGE_UNLOCKED",
   "LEVEL_UP",
@@ -33,22 +46,32 @@ const ALLOWED_TRIGGERS = new Set([
 /**
  * Valida si un evento de hito cumple con la política de seguridad y whitelist.
  */
-function isValidMilestone(event: MilestoneEvent): boolean {
+export function isValidMilestone(event: MilestoneEvent): boolean {
   if (!ALLOWED_TRIGGERS.has(event.type)) {
+    logger.warn("[feed-service] Trigger no permitido", { type: event.type });
     return false;
   }
 
   if (event.type === "BADGE_UNLOCKED") {
-    if (!event.badgeId) return false;
+    if (!event.badgeId) {
+      logger.warn("[feed-service] BADGE_UNLOCKED sin badgeId");
+      return false;
+    }
     // Normalizamos: minúsculas + sin tildes para tolerar "Dedicación" vs "dedicacion"
     const normalized = event.badgeId
       .toLowerCase()
       .normalize("NFD")
       .replace(/[\u0300-\u036f]/g, "");
-    if (!ALLOWED_BADGE_IDS.has(normalized)) return false;
+    if (!ALLOWED_BADGE_IDS.has(normalized)) {
+      logger.warn("[feed-service] Badge fuera de whitelist", {
+        badgeId: event.badgeId,
+        normalized,
+      });
+      return false;
+    }
   }
 
-  return true; 
+  return true;
 }
 
 /**
@@ -62,10 +85,13 @@ export async function emitIfMilestone(memberId: string, event: MilestoneEvent) {
   // Derivar tenantId exclusivamente desde el registro persistido del miembro
   const member = await prisma.member.findUnique({
     where: { id: memberId },
-    select: { tenantId: true }
+    select: { tenantId: true },
   });
 
-  if (!member) return null;
+  if (!member) {
+    logger.warn("[feed-service] Member no encontrado", { memberId });
+    return null;
+  }
 
   try {
     const post = await prisma.achievementPost.create({
@@ -75,14 +101,14 @@ export async function emitIfMilestone(memberId: string, event: MilestoneEvent) {
         type: event.type,
         title: event.title,
         subtitle: event.subtitle || null,
-        icon: event.icon
-      }
+        icon: event.icon,
+      },
     });
 
     logger.info("Hito publicado en el muro de logros", {
       postId: post.id,
       memberId,
-      type: event.type
+      type: event.type,
     });
     return post;
   } catch (error) {
@@ -90,4 +116,3 @@ export async function emitIfMilestone(memberId: string, event: MilestoneEvent) {
     return null;
   }
 }
-

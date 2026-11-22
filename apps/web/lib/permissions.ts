@@ -30,7 +30,12 @@ export type Permission =
   | "manageGroups"
   | "viewAttendance"
   | "manageAttendance"
-  | "viewClubAttendance";
+  | "viewClubAttendance"
+  | "viewTraining"
+  | "viewTrainingLinks"
+  | "viewTrainingMissions"
+  | "viewTrainingReview"
+  | "viewTrainingTemplates";
 
 // Matriz exhaustiva de permisos por rol del sistema
 export const PERMISSIONS: Record<Role, readonly Permission[]> = {
@@ -57,6 +62,11 @@ export const PERMISSIONS: Record<Role, readonly Permission[]> = {
     "viewAttendance",
     "manageAttendance",
     "viewClubAttendance",
+    "viewTraining",
+    "viewTrainingLinks",
+    "viewTrainingMissions",
+    "viewTrainingReview",
+    "viewTrainingTemplates",
   ],
   ADMIN: [
     "viewDashboardSummary",
@@ -81,6 +91,11 @@ export const PERMISSIONS: Record<Role, readonly Permission[]> = {
     "viewAttendance",
     "manageAttendance",
     "viewClubAttendance",
+    "viewTraining",
+    "viewTrainingLinks",
+    "viewTrainingMissions",
+    "viewTrainingReview",
+    "viewTrainingTemplates",
   ],
   COACH: [
     "viewDashboardSummary",
@@ -101,6 +116,11 @@ export const PERMISSIONS: Record<Role, readonly Permission[]> = {
     "viewAttendance",
     "manageAttendance",
     "viewClubAttendance",
+    "viewTraining",
+    "viewTrainingLinks",
+    "viewTrainingMissions",
+    "viewTrainingReview",
+    "viewTrainingTemplates",
   ],
   MEMBER: [
     "viewProfile",
@@ -109,6 +129,9 @@ export const PERMISSIONS: Record<Role, readonly Permission[]> = {
     "viewRanking",
     "reactFeed",
     "viewLinks",
+    "viewTraining",
+    "viewTrainingLinks",
+    "viewTrainingMissions",
   ],
 } as const;
 
@@ -126,7 +149,7 @@ export const NAV_ITEMS: readonly NavItemConfig[] = [
   { name: "Ranking", href: "/dashboard/ranking", permission: "viewRanking" },
   { name: "Feed", href: "/dashboard/feed", permission: "reactFeed" },
   { name: "Temporadas", href: "/dashboard/seasons", permission: "viewSeasons" },
-  { name: "Entrenamientos", href: "/dashboard/links", permission: "viewLinks" },
+  { name: "Entrenamientos", href: "/dashboard/training/links", permission: "viewTraining" },
   { name: "Asistencia", href: "/dashboard/attendance", permission: "viewClubAttendance" },
   { name: "Blog", href: "/dashboard/blog", permission: "manageBlog" },
   { name: "Configuración", href: "/dashboard/settings", permission: "manageSettings" },

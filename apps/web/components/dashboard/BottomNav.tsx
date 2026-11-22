@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { User, Target, Home, Trophy, Calendar, Users, Settings, Dumbbell } from "lucide-react";
+import { User, Target, Home, Trophy, Users, Settings, Dumbbell } from "lucide-react";
 import { cn } from "../../lib/utils";
 import type { Role } from "@repo/types";
 
@@ -16,9 +16,9 @@ interface NavItem {
 export const MEMBER_NAV: readonly NavItem[] = [
   { href: "/dashboard/profile", icon: User, label: "Perfil" },
   { href: "/dashboard/missions", icon: Target, label: "Misiones" },
-  { href: "/dashboard/feed", icon: Home, label: "Feed" },
+  { href: "/dashboard/training/links", icon: Dumbbell, label: "Links" },
   { href: "/dashboard/ranking", icon: Trophy, label: "Ranking" },
-  { href: "/dashboard/seasons", icon: Calendar, label: "Temporadas" },
+  { href: "/dashboard/feed", icon: Home, label: "Feed" },
 ];
 
 export const STAFF_NAV: readonly NavItem[] = [
@@ -58,4 +58,3 @@ export default function BottomNav({ role }: { role?: Role }) {
     </nav>
   );
 }
-

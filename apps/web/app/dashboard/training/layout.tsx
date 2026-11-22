@@ -8,7 +8,9 @@ export const dynamic = "force-dynamic";
 
 export default async function TrainingLayout({ children }: { children: React.ReactNode }) {
   const session = await getServerSession(authOptions);
-  requireRole(session, ["COACH", "ADMIN", "OWNER"], "/dashboard/profile");
+  requireRole(session, ["COACH", "ADMIN", "OWNER", "MEMBER"], "/dashboard/profile");
+
+  const isStaff = session?.user?.role !== "MEMBER";
 
   return (
     <div className="space-y-6">
@@ -17,10 +19,12 @@ export default async function TrainingLayout({ children }: { children: React.Rea
           Entrenamiento
         </h1>
         <p className="text-sm text-slate-500 mt-1">
-          Catálogo, plantillas, misiones y recursos del club.
+          {isStaff
+            ? "Catálogo, plantillas, misiones y recursos del club."
+            : "Recursos y entrenamientos asignados por tu coach."}
         </p>
       </div>
-      <TrainingTabs />
+      {isStaff && <TrainingTabs />}
       {children}
     </div>
   );

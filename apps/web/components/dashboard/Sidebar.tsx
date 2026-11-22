@@ -22,7 +22,8 @@ import {
   X,
   Activity,
   ChevronDown,
-  ClipboardCheck
+  ClipboardCheck,
+  Dumbbell
 } from "lucide-react";
 import type { Role } from "@repo/types";
 import type { Permission } from "../../lib/permissions";
@@ -55,6 +56,7 @@ export const menuItems: readonly MenuItem[] = [
   { name: "Mi Perfil", href: "/dashboard/profile", icon: User, permission: "viewProfile" },
   { name: "Deportistas", href: "/dashboard/members", icon: Users, permission: "viewMembers" },
   { name: "Misiones", href: "/dashboard/missions", icon: Target, permission: "viewMissions" },
+  { name: "Entrenamientos", href: "/dashboard/training/links", icon: Dumbbell, permission: "viewTraining" },
   { name: "Ranking", href: "/dashboard/ranking", icon: Medal, permission: "viewRanking" },
   { name: "Feed", href: "/dashboard/feed", icon: MessageSquare, permission: "reactFeed" },
   { name: "Temporadas", href: "/dashboard/seasons", icon: CalendarRange, permission: "viewSeasons" },
@@ -69,6 +71,7 @@ export function getVisibleMenuItems(role?: Role): MenuItem[] {
   return menuItems.filter((item) => {
     if (item.href === "/dashboard/profile" && role === "OWNER") return false;
     if (item.href === "/dashboard/missions" && isCoachOrAbove) return false;
+    if (item.href === "/dashboard/training/links" && isCoachOrAbove) return false;
     return can(role, item.permission);
   });
 }

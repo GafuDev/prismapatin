@@ -2020,3 +2020,24 @@ npm run test -w @repo/web -- __tests__/plans.test.ts
 ### Tests
 - `apps/web/__tests__/hotfix-v2.1.2.test.ts` (6 tests)
 - Total de tests: 271 passing | 3 skipped (61 suites pasadas, 1 skipped).
+
+---
+
+## HOTFIX v2.1.3 — Feed LEVEL_UP + Ruta Member Entrenamientos — 21-11-2026
+
+### Cambios Realizados
+
+- **Tarea 1 — Fix Feed: Emisión de LEVEL_UP y Whitelist de Badges**:
+  - `apps/web/app/actions/gamification-actions.ts`: Incorporada emisión de hitos `LEVEL_UP` hacia el feed en `awardSystemPoints` y `assignManualPoints` mediante `emitIfMilestone(...).catch(() => {})` defensivo sin bloquear el motor de gamificación, y revalidación de ruta `/dashboard/feed`.
+  - `apps/web/services/gamification/feed-service.ts`: Añadido logging detallado de advertencia con `logger.warn` al descartar eventos fuera de triggers permitidos, badges sin ID o fuera de whitelist, y miembros inexistentes. Ampliado el whitelist `ALLOWED_BADGE_IDS` incorporando los nombres normalizados del motor oficial `BADGE_RULES` (`"tecnica inicial"`, `"tecnica intermedia"`, `"tecnica avanzada"`) y variantes reconocidas (`"imparable"`, `"constante"`, `"racha"`, `"primer paso"`).
+- **Tarea 2 — Fix /dashboard/training/links para MEMBER**:
+  - `apps/web/lib/permissions.ts`: Añadidos permisos `viewTraining`, `viewTrainingLinks`, `viewTrainingMissions` para `MEMBER`, y `viewTrainingReview`, `viewTrainingTemplates` para staff. Entrada "Entrenamientos" en `NAV_ITEMS` apuntando a `/dashboard/training/links` habilitada en `getAllowedNavItems("MEMBER")`.
+  - `apps/web/app/dashboard/training/layout.tsx`: Actualizado `requireRole` para admitir `MEMBER`, alternando condicionalmente `TrainingTabs` únicamente para staff.
+  - `apps/web/app/dashboard/training/page.tsx`: Redirección contextual hacia `/dashboard/training/links` para `MEMBER` y `/dashboard/training/exercises` para roles staff.
+  - `apps/web/app/dashboard/training/links/page.tsx`: Eliminada cualquier redirección restrictiva a `/dashboard/profile`; miembros autenticados visualizan exclusivamente los enlaces asignados por audiencia vía `getTenantLinksAction`, mientras staff mantiene acceso a `LinksManager`.
+  - `apps/web/components/dashboard/Sidebar.tsx`: Entrada "Entrenamientos" visible para `MEMBER` en el menú principal; staff preserva el menú desplegable "Actividades".
+  - `apps/web/components/dashboard/BottomNav.tsx`: `MEMBER_NAV` adaptado a un máximo de 5 accesos directos incluyendo "Links" (`/dashboard/training/links`).
+
+### Tests
+- `apps/web/__tests__/hotfix-v2.1.3.test.ts` (3 tests)
+- Total de tests: 274 passing | 3 skipped (62 suites pasadas, 1 skipped).

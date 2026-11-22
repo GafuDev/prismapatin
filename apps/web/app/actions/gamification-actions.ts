@@ -138,6 +138,15 @@ export const assignManualPoints = withActionLogging(
         }).catch(() => {});
       }
 
+      if (isLevelUp) {
+        await emitIfMilestone(memberId, {
+          type: "LEVEL_UP",
+          title: `¡Nivel ${newLevel} alcanzado!`,
+          subtitle: `Has ascendido al nivel ${newLevel}. ¡Sigue entrenando!`,
+          icon: "⭐",
+        }).catch(() => {});
+      }
+
       logger.info("Puntos asignados", {
         memberId,
         points,
@@ -151,6 +160,7 @@ export const assignManualPoints = withActionLogging(
       revalidatePath("/dashboard/profile");
       revalidatePath("/dashboard/members");
       revalidatePath("/dashboard/progress");
+      revalidatePath("/dashboard/feed");
 
       return { success: true, error: null, data: { newTotal: badgeResult.totalXp } };
     } catch (error) {
@@ -236,6 +246,18 @@ export const awardSystemPoints = withActionLogging(
 
       // Publicar hitos en el muro de logros sin modificar los engines.
       // `badgeResult.awarded` son NOMBRES (string[]), no IDs: filtramos por name + tenantId.
+
+      // NUEVO: publicar LEVEL_UP cuando el miembro sube de nivel
+      if (isLevelUp) {
+        await emitIfMilestone(memberId, {
+          type: "LEVEL_UP",
+          title: `¡Nivel ${newLevel} alcanzado!`,
+          subtitle: `Has ascendido al nivel ${newLevel}. ¡Sigue entrenando!`,
+          icon: "⭐",
+        }).catch(() => {});
+      }
+
+      // EXISTENTE: publicar badges desbloqueados
       if (badgeResult.awarded.length > 0) {
         const badgeObjects = await prisma.badge.findMany({
           where: {
@@ -252,7 +274,7 @@ export const awardSystemPoints = withActionLogging(
             title: `¡Nueva Insignia: ${badgeObj.name}!`,
             subtitle: badgeObj.description || undefined,
             icon: badgeObj.icon || "🏅"
-          });
+          }).catch(() => {});
         }
       }
 
@@ -260,6 +282,7 @@ export const awardSystemPoints = withActionLogging(
 
       revalidatePath("/dashboard/profile");
       revalidatePath("/dashboard/progress");
+      revalidatePath("/dashboard/feed");
 
       return { success: true, error: null, data: { newTotal: badgeResult.totalXp } };
     } catch (error) {
