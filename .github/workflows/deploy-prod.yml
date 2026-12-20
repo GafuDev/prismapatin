@@ -14,6 +14,7 @@ on:
         default: false
 
 permissions:
+  actions: read
   contents: read
   packages: write
 
@@ -22,9 +23,12 @@ env:
   IMAGE_NAME: ${{ github.repository_owner }}/patinaje-web
 
 jobs:
-  validate-and-build:
-    name: Build & Push Production Image
+  verify-ci:
+    name: Verify Green CI for Commit
     runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
     steps:
       - name: Validate confirmation
         if: inputs.confirm_env != 'production'
@@ -32,6 +36,32 @@ jobs:
           echo "❌ Deploy cancelado. Debes escribir 'production' exactamente."
           exit 1
 
+      - name: Require completed green CI run on HEAD SHA
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          echo "==> Verificando estado de CI (ci.yml) para commit ${{ github.sha }}..."
+          RESPONSE=$(gh api "repos/${{ github.repository }}/actions/workflows/ci.yml/runs?head_sha=${{ github.sha }}&per_page=5")
+          COUNT=$(echo "$RESPONSE" | jq -r '.workflow_runs | length')
+          if [ "$COUNT" -eq 0 ]; then
+            echo "::error::Deploy bloqueado: no existe ejecución de CI (ci.yml) para el commit ${{ github.sha }}."
+            exit 1
+          fi
+          LATEST_STATUS=$(echo "$RESPONSE" | jq -r '.workflow_runs[0].status')
+          LATEST_CONCLUSION=$(echo "$RESPONSE" | jq -r '.workflow_runs[0].conclusion // "none"')
+          echo "  -> Última ejecución CI: status=${LATEST_STATUS}, conclusion=${LATEST_CONCLUSION}"
+          if [ "$LATEST_STATUS" != "completed" ] || [ "$LATEST_CONCLUSION" != "success" ]; then
+            echo "::error::Deploy bloqueado: CI no está en verde para ${{ github.sha }} (status=${LATEST_STATUS}, conclusion=${LATEST_CONCLUSION})."
+            exit 1
+          fi
+          echo "✅ CI verificado en verde para ${{ github.sha }}."
+
+  validate-and-build:
+    name: Build & Push Production Image
+    needs: verify-ci
+    runs-on: ubuntu-latest
+    steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
