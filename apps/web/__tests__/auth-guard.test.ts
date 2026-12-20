@@ -35,6 +35,12 @@ describe("auth-guard — handleAuth e isProtectedPath", () => {
       expect(isProtectedPath("/api/posts/create")).toBe(true);
     });
 
+    it("reconoce /super-admin como ruta protegida", () => {
+      expect(isProtectedPath("/super-admin")).toBe(true);
+      expect(isProtectedPath("/super-admin/metrics")).toBe(true);
+      expect(isProtectedPath("/super-admin/tenants/new")).toBe(true);
+    });
+
     it("trata rutas públicas como no protegidas", () => {
       expect(isProtectedPath("/")).toBe(false);
       expect(isProtectedPath("/about")).toBe(false);
@@ -108,6 +114,47 @@ describe("auth-guard — handleAuth e isProtectedPath", () => {
 
       expect(res).not.toBeNull();
       expect(res?.status).toBe(307);
+    });
+
+    it("redirige al login cuando se accede a /super-admin sin token", async () => {
+      vi.mocked(getToken).mockResolvedValueOnce(null);
+
+      const req = createRequest("/super-admin");
+      const res = await handleAuth(req);
+
+      expect(res).not.toBeNull();
+      expect(res?.status).toBe(307);
+      expect(res?.headers.get("location")).toBe("http://localhost:3000/auth/login");
+    });
+
+    it("redirige a /dashboard cuando un OWNER sin isSuperAdmin accede a /super-admin", async () => {
+      vi.mocked(getToken).mockResolvedValueOnce({
+        sub: "owner-1",
+        tenantId: "tenant-1",
+        role: "OWNER",
+        isSuperAdmin: false
+      } as JWT);
+
+      const req = createRequest("/super-admin");
+      const res = await handleAuth(req);
+
+      expect(res).not.toBeNull();
+      expect(res?.status).toBe(307);
+      expect(res?.headers.get("location")).toBe("http://localhost:3000/dashboard");
+    });
+
+    it("permite acceso a /super-admin cuando el token tiene isSuperAdmin=true", async () => {
+      vi.mocked(getToken).mockResolvedValueOnce({
+        sub: "sa-1",
+        tenantId: "prisma-platform",
+        role: "OWNER",
+        isSuperAdmin: true
+      } as JWT);
+
+      const req = createRequest("/super-admin/metrics");
+      const res = await handleAuth(req);
+
+      expect(res).toBeNull();
     });
   });
 });

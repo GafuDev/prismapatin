@@ -17,7 +17,7 @@ import { getToken } from "next-auth/jwt";
  * Rutas que el middleware debe proteger.
  * El resto de paths son públicos por defecto.
  */
-const PROTECTED_PREFIXES = ["/dashboard", "/api/posts"] as const;
+const PROTECTED_PREFIXES = ["/dashboard", "/super-admin", "/api/posts"] as const;
 
 /**
  * Verifica si el path requiere autenticación.
@@ -49,6 +49,16 @@ export async function handleAuth(request: NextRequest): Promise<NextResponse | n
     // secureCookie solo en producción; en staging HTTP no funciona con true
     secureCookie: process.env.NODE_ENV === "production"
   });
+
+  if (pathname.startsWith("/super-admin")) {
+    if (!token?.tenantId) {
+      return NextResponse.redirect(new URL("/auth/login", request.url));
+    }
+    if (token.isSuperAdmin !== true) {
+      return NextResponse.redirect(new URL("/dashboard", request.url));
+    }
+    return null;
+  }
 
   // Token con tenantId válido → acceso permitido
   if (token?.tenantId) return null;

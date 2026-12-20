@@ -1,8 +1,11 @@
 import * as React from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@repo/auth";
 import { prisma } from "@repo/db";
 import { ArrowLeft } from "lucide-react";
+import { requireSuperAdmin } from "../../../../lib/permissions";
 import TenantBrandingForm from "./TenantBrandingForm";
 
 export const dynamic = "force-dynamic";
@@ -10,6 +13,9 @@ export const dynamic = "force-dynamic";
 type RouteProps = { params: Promise<{ id: string }> };
 
 export default async function EditTenantPage({ params }: RouteProps) {
+  const session = await getServerSession(authOptions);
+  requireSuperAdmin(session);
+
   const { id } = await params;
   const tenant = await prisma.tenant.findUnique({
     where: { id },

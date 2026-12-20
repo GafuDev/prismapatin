@@ -1,11 +1,17 @@
 import * as React from "react";
 import Link from "next/link";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@repo/auth";
 import { prisma } from "@repo/db";
 import { Building2, Users, Edit3, PlusCircle, BarChart3 } from "lucide-react";
+import { requireSuperAdmin } from "../../lib/permissions";
 
 export const dynamic = "force-dynamic";
 
 export default async function SuperAdminTenantsPage() {
+  const session = await getServerSession(authOptions);
+  requireSuperAdmin(session);
+
   const tenants = await prisma.tenant.findMany({
     include: {
       _count: {

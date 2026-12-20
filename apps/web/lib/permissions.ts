@@ -189,6 +189,18 @@ export function isSuperAdmin(session: Session | null | undefined): boolean {
   return session?.user?.isSuperAdmin === true;
 }
 
+// Asegura que la sesión pertenezca a un Super Administrador o redirige
+export function requireSuperAdmin(session: Session | null | undefined): void {
+  if (!session?.user) {
+    redirect("/auth/login");
+    return;
+  }
+  if (!isSuperAdmin(session)) {
+    redirect("/dashboard");
+    return;
+  }
+}
+
 export const SETTINGS_ACCESS = {
   account: ["OWNER", "ADMIN", "COACH", "MEMBER"] as const,
   profile: ["OWNER", "ADMIN"] as const,

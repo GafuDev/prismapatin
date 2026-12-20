@@ -1,6 +1,9 @@
 import * as React from "react";
 import Link from "next/link";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@repo/auth";
 import { prisma } from "@repo/db";
+import { requireSuperAdmin } from "../../../lib/permissions";
 import {
   Building2,
   Users,
@@ -16,6 +19,9 @@ import {
 export const dynamic = "force-dynamic";
 
 export default async function SuperAdminMetricsPage() {
+  const session = await getServerSession(authOptions);
+  requireSuperAdmin(session);
+
   const now = new Date();
   const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   const thirtyDaysAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
