@@ -8,6 +8,7 @@
  *   SEED_DB=$(grep '^DATABASE_URL=' .env | sed 's/^DATABASE_URL=//' | tr -d '"' | sed 's/@db:5432/@localhost:5400/')
  *   DATABASE_URL="$SEED_DB" npx tsx scripts/seed-multi-club.ts
  */
+import crypto from "node:crypto";
 import bcrypt from "bcryptjs";
 import { prisma } from "../packages/db/src/index";
 import type { PlanTier, Role } from "@repo/db";
@@ -153,8 +154,16 @@ async function ensureMission(
 }
 
 async function main() {
-    const memberPassword = await hashPassword("Member123!");
-    const staffPassword = await hashPassword("Staff123!");
+    if (process.env.NODE_ENV === "production") {
+        throw new Error("seed-multi-club no puede ejecutarse con NODE_ENV=production.");
+    }
+
+    const rawMemberPwd =
+        process.env.SEED_MEMBER_PASSWORD || crypto.randomBytes(16).toString("base64url");
+    const rawStaffPwd =
+        process.env.SEED_STAFF_PASSWORD || crypto.randomBytes(16).toString("base64url");
+    const memberPassword = await hashPassword(rawMemberPwd);
+    const staffPassword = await hashPassword(rawStaffPwd);
 
     for (const club of CLUBS) {
         console.log(`\n🏒 Procesando club: ${club.name} (${club.slug}) [${club.plan}]`);
@@ -204,21 +213,11 @@ async function main() {
     }
 
     console.log("\n═══════════════════════════════════════");
-    console.log("  CREDENCIALES DE PRUEBA");
+    console.log("  CUENTAS DE PRUEBA CREADAS");
     console.log("═══════════════════════════════════════");
-    console.log("Club Hielo Azul (PREMIUM):");
-    console.log("  Owner:  owner1@hielo-azul.cl / Staff123!");
-    console.log("  Coach:  coach1@hielo-azul.cl / Staff123!");
-    console.log("  Member: member1@hielo-azul.cl / Member123!");
-    console.log("");
-    console.log("Club Estrella Polaca (ULTRA):");
-    console.log("  Owner:  owner1@estrella-polaca.cl / Staff123!");
-    console.log("  Coach:  coach1@estrella-polaca.cl / Staff123!");
-    console.log("  Member: member1@estrella-polaca.cl / Member123!");
-    console.log("");
-    console.log("Club Prisma (cambiado a ULTRA):");
-    console.log("  Owner:  admin@prisma.com / prisma1234");
-    console.log("  Member: demo@prismapatin.cl / Demo123!");
+    console.log("Club Hielo Azul (PREMIUM): owner1/coach1/member1@hielo-azul.cl");
+    console.log("Club Estrella Polaca (ULTRA): owner1/coach1/member1@estrella-polaca.cl");
+    console.log("Contraseñas: tomadas de SEED_STAFF_PASSWORD / SEED_MEMBER_PASSWORD (o generadas aleatoriamente).");
     console.log("═══════════════════════════════════════\n");
 }
 

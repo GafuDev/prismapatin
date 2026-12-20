@@ -9,11 +9,13 @@
  * npx tsx packages/db/prisma/seed-demo-user.ts
  */
 import "dotenv/config";
+import crypto from "node:crypto";
 import bcrypt from "bcryptjs";
 import { prisma, type MissionType } from "../src/index";
 
 const DEMO_EMAIL = "demo@prismapatin.cl";
-const DEMO_PASSWORD = "Demo123!";
+const DEMO_PASSWORD =
+  process.env.SEED_DEMO_PASSWORD || crypto.randomBytes(16).toString("base64url");
 const DEMO_XP_LOGS = Array.from({ length: 17 }, (_, index) => ({
   reason: `Demo XP ${String(index + 1).padStart(2, "0")}`,
   points: 500
@@ -182,6 +184,10 @@ async function joinActiveSeason(memberId: string, tenantId: string) {
 }
 
 async function main() {
+  if (process.env.NODE_ENV === "production") {
+    throw new Error("seed-demo-user no puede ejecutarse con NODE_ENV=production.");
+  }
+
   const existingUser = await prisma.user.findFirst({ where: { email: DEMO_EMAIL } });
   const tenant = existingUser
     ? await prisma.tenant.findUniqueOrThrow({ where: { id: existingUser.tenantId } })
@@ -231,10 +237,10 @@ async function main() {
   });
 
   console.log("Usuario demo creado correctamente");
-  console.log("Email:");
-  console.log(DEMO_EMAIL);
-  console.log("Password:");
-  console.log(DEMO_PASSWORD);
+  console.log(`Email: ${DEMO_EMAIL}`);
+  console.log(
+    `Password: ${process.env.SEED_DEMO_PASSWORD ? "[tomada de SEED_DEMO_PASSWORD]" : "[generada aleatoriamente; define SEED_DEMO_PASSWORD en dev]"}`
+  );
 }
 
 main()
