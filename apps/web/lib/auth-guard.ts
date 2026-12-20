@@ -17,7 +17,7 @@ import { getToken } from "next-auth/jwt";
  * Rutas que el middleware debe proteger.
  * El resto de paths son públicos por defecto.
  */
-const PROTECTED_PREFIXES = ["/dashboard", "/super-admin", "/api/posts"] as const;
+const PROTECTED_PREFIXES = ["/dashboard", "/super-admin", "/api/posts", "/api/alerts"] as const;
 
 /**
  * Verifica si el path requiere autenticación.

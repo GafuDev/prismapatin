@@ -7,7 +7,18 @@
  * 3. Resiliencia ante timeouts del webhook sin bloquear la aplicación.
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { NextRequest } from "next/server";
+import { getServerSession } from "next-auth";
 import { sendAlert, sendSlackAlert } from "../lib/alerting";
+import { POST as alertsPost } from "../app/api/alerts/route";
+
+vi.mock("next-auth", () => ({
+  getServerSession: vi.fn(),
+}));
+
+vi.mock("@repo/auth", () => ({
+  authOptions: {},
+}));
 
 describe("V2.3 — Alerting Service (Slack + Email)", () => {
   const originalEnv = process.env;
@@ -96,6 +107,38 @@ describe("V2.3 — Alerting Service (Slack + Email)", () => {
     const alertResult = await sendAlert(payload);
     expect(alertResult.ok).toBe(false);
     expect(alertResult.slack).toBe(false);
+  });
+
+  it("4. POST /api/alerts exige sesión (401 sin cookie) y aplica rate limit (429 >10 req/min)", async () => {
+    vi.mocked(getServerSession).mockResolvedValueOnce(null);
+    const unauthReq = new NextRequest("http://localhost:3000/api/alerts", {
+      method: "POST",
+      body: JSON.stringify({ title: "T", message: "M", level: "info" }),
+    });
+    const unauthRes = await alertsPost(unauthReq);
+    expect(unauthRes.status).toBe(401);
+
+    for (let i = 0; i < 10; i++) {
+      vi.mocked(getServerSession).mockResolvedValueOnce({
+        user: { id: "user-rl-test", tenantId: "tenant-1", role: "MEMBER" },
+      } as never);
+      const okReq = new NextRequest("http://localhost:3000/api/alerts", {
+        method: "POST",
+        body: JSON.stringify({ title: "T", message: "M", level: "info" }),
+      });
+      const okRes = await alertsPost(okReq);
+      expect(okRes.status).toBe(200);
+    }
+
+    vi.mocked(getServerSession).mockResolvedValueOnce({
+      user: { id: "user-rl-test", tenantId: "tenant-1", role: "MEMBER" },
+    } as never);
+    const rlReq = new NextRequest("http://localhost:3000/api/alerts", {
+      method: "POST",
+      body: JSON.stringify({ title: "T", message: "M", level: "info" }),
+    });
+    const rlRes = await alertsPost(rlReq);
+    expect(rlRes.status).toBe(429);
   });
 });
 

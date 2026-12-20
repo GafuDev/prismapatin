@@ -78,6 +78,16 @@ async function handleRateLimits(request: NextRequest, reqId: string): Promise<Ne
     return checkRateLimit(request, reqId, `feed:${ip}`, 30, 60, false);
   }
 
+  if (pathname.startsWith("/api/alerts") && request.method === "POST") {
+    const hasSessionCookie = Boolean(
+      request.cookies.get("__Secure-next-auth.session-token")?.value ??
+        request.cookies.get("next-auth.session-token")?.value
+    );
+    const bucket = hasSessionCookie ? `alerts:${ip}` : `alerts:anon:${ip}`;
+    const maxReq = hasSessionCookie ? 10 : 30;
+    return checkRateLimit(request, reqId, bucket, maxReq, 60, false);
+  }
+
   return null;
 }
 

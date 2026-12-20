@@ -30,9 +30,10 @@ describe("auth-guard — handleAuth e isProtectedPath", () => {
       expect(isProtectedPath("/dashboard/profile")).toBe(true);
     });
 
-    it("reconoce /api/posts como ruta protegida", () => {
+    it("reconoce /api/posts y /api/alerts como rutas protegidas", () => {
       expect(isProtectedPath("/api/posts")).toBe(true);
       expect(isProtectedPath("/api/posts/create")).toBe(true);
+      expect(isProtectedPath("/api/alerts")).toBe(true);
     });
 
     it("reconoce /super-admin como ruta protegida", () => {
@@ -90,7 +91,7 @@ describe("auth-guard — handleAuth e isProtectedPath", () => {
       expect(res?.headers.get("location")).toBe("http://localhost:3000/auth/login");
     });
 
-    it("retorna 401 Unauthorized cuando se accede a /api/posts sin token", async () => {
+    it("retorna 401 Unauthorized cuando se accede a /api/posts o /api/alerts sin token", async () => {
       vi.mocked(getToken).mockResolvedValueOnce(null);
 
       const req = createRequest("/api/posts");
@@ -101,6 +102,10 @@ describe("auth-guard — handleAuth e isProtectedPath", () => {
 
       const body = await res?.json();
       expect(body).toEqual({ error: "Unauthorized" });
+
+      vi.mocked(getToken).mockResolvedValueOnce(null);
+      const alertRes = await handleAuth(createRequest("/api/alerts"));
+      expect(alertRes?.status).toBe(401);
     });
 
     it("bloquea cuando el token existe pero no tiene tenantId", async () => {
