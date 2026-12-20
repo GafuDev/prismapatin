@@ -1,1 +1,1 @@
-export { authOptions } from "./config";
+export { authOptions, findAuthorizedUser } from "./config";

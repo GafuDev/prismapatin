@@ -56,7 +56,7 @@ async function authorizeCredentials(
   }
 }
 
-async function findAuthorizedUser(
+export async function findAuthorizedUser(
   input: z.infer<typeof credentialsSchema>
 ): Promise<AuthUser | null> {
   try {
@@ -65,10 +65,18 @@ async function findAuthorizedUser(
     const user = await prisma.user.findFirst({ where: userWhere(input, tenant.id) });
     if (!user || !(await compare(input.password, user.passwordHash))) return null;
 
-    // Validación COPPA: no permitir login a menores con consentimiento pendiente
     const member = await prisma.member.findFirst({
       where: { userId: user.id, tenantId: tenant.id }
     });
+    // AUD-021: bloquear login de cuentas MEMBER cuya ficha Member fue eliminada
+    if (!member && user.role === "MEMBER" && !user.isSuperAdmin) {
+      logger.warn("Login blocked: member profile missing or deleted", {
+        userId: user.id,
+        tenantId: tenant.id,
+      });
+      return null;
+    }
+    // Validación COPPA: no permitir login a menores con consentimiento pendiente
     if (member && member.consentStatus === "PENDING") {
       logger.warn("Login blocked: minor consent pending", { userId: user.id, memberId: member.id });
       return null;

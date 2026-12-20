@@ -191,6 +191,10 @@ export default async function DashboardLayout({ children }: { children: React.Re
           })
         : null;
 
+    if (session?.user?.role === "MEMBER" && !showSuperAdminBanner && !currentMember) {
+      redirect("/auth/login");
+    }
+
     const fullName = currentMember
       ? `${currentMember.firstName} ${currentMember.lastName}`.trim()
       : undefined;

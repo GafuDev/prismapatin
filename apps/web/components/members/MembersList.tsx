@@ -49,8 +49,12 @@ export default function MembersList({ initialMembers, canDelete = true }: Member
     if (!ok) return;
 
     try {
-      await deleteMember(id);
-      await toastSuccess("Deportista eliminada correctamente");
+      const res = await deleteMember(id);
+      if (res.success) {
+        await toastSuccess("Deportista eliminada correctamente");
+      } else {
+        await toastError("No se pudo eliminar la deportista");
+      }
     } catch {
       await toastError("Error al eliminar la deportista");
     }

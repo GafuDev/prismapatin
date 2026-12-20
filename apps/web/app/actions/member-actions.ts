@@ -247,10 +247,18 @@ export const deleteMember = withActionLogging("deleteMember", async (id: string)
     if (!session?.user?.tenantId || !["ADMIN", "OWNER"].includes(session.user.role ?? "")) {
       return { success: false, error: "UNAUTHORIZED", data: null };
     }
-    await prisma.member.delete({ where: { id, tenantId: session.user.tenantId } });
+    const existing = await prisma.member.findFirst({
+      where: { id, tenantId: session.user.tenantId },
+      select: { id: true },
+    });
+    if (!existing) {
+      return { success: false, error: "NOT_FOUND", data: null };
+    }
+    await prisma.member.delete({ where: { id: existing.id } });
     revalidatePath("/dashboard/members");
     return { success: true, error: null, data: null };
-  } catch {
+  } catch (error) {
+    logger.error("[deleteMember] Error al eliminar deportista", error, { memberId: id });
     return { success: false, error: "INTERNAL_SERVER_ERROR", data: null };
   }
 });
