@@ -23,7 +23,13 @@ export function getUploadDir(tenantId: string): string {
   return path.join(getUploadsDir(), "avatars", tenantId);
 }
 
-// Guarda el buffer del avatar procesado en disco y retorna la URL pública
+// Retorna una URL con versión (?v=<timestamp>) para invalidar caché en cambios sobre ruta estable
+export function versionedAvatarUrl(baseUrl: string, version: number = Date.now()): string {
+  const clean = baseUrl.split("?")[0] ?? baseUrl;
+  return `${clean}?v=${version}`;
+}
+
+// Guarda el buffer del avatar procesado en disco y retorna la URL pública base
 export async function saveAvatar(
   processed: Buffer,
   tenantId: string,

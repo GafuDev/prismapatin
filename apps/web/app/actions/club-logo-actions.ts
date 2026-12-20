@@ -5,7 +5,7 @@ import { authOptions } from "@repo/auth";
 import { prisma } from "@repo/db";
 import { revalidatePath } from "next/cache";
 import { processAvatar } from "../../lib/image-utils";
-import { saveAvatar } from "../../lib/avatar-storage";
+import { saveAvatar, versionedAvatarUrl } from "../../lib/avatar-storage";
 import { withActionLogging } from "../../lib/action-logger";
 import { logger } from "@repo/logger";
 
@@ -31,7 +31,8 @@ export const uploadClubLogoAction = withActionLogging(
             const processed = await processAvatar(buffer);
             if (!processed) return { success: false, error: "invalid_image" };
 
-            const logoUrl = await saveAvatar(processed, session.user.tenantId, "logo-club");
+            const baseLogoUrl = await saveAvatar(processed, session.user.tenantId, "logo-club");
+            const logoUrl = versionedAvatarUrl(baseLogoUrl);
             await prisma.tenant.update({
                 where: { id: session.user.tenantId },
                 data: { logoUrl },

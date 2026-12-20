@@ -10,7 +10,7 @@ import { prisma } from "@repo/db";
 import { revalidatePath } from "next/cache";
 import { withActionLogging } from "../../lib/action-logger";
 import { processAvatar } from "../../lib/image-utils";
-import { saveAvatar, deleteAvatar } from "../../lib/avatar-storage";
+import { saveAvatar, deleteAvatar, versionedAvatarUrl } from "../../lib/avatar-storage";
 import { rateLimit } from "../../lib/rate-limit";
 
 // Revalida las páginas públicas y privadas que muestran el avatar
@@ -62,7 +62,8 @@ export const uploadAvatarAction = withActionLogging(
     const rl = await rateLimit(`avatar:${member.id}`, 5, 3600);
     if (!rl.success) return { success: false, error: "RATE_LIMITED", avatarUrl: null };
 
-    const avatarUrl = await saveAvatar(processed, session.user.tenantId, member.id);
+    const baseAvatarUrl = await saveAvatar(processed, session.user.tenantId, member.id);
+    const avatarUrl = versionedAvatarUrl(baseAvatarUrl);
     await prisma.member.update({ where: { id: member.id }, data: { avatarUrl } });
 
     revalidateAvatarPaths();

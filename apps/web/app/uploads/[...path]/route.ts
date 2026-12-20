@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@repo/auth";
+import crypto from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { isPublicClubLogoUpload } from "../../../lib/auth-guard";
@@ -20,7 +21,7 @@ const MIME: Record<string, string> = {
 };
 
 export async function GET(
-    _req: NextRequest,
+    req: NextRequest,
     { params }: { params: Promise<{ path: string[] }> }
 ): Promise<NextResponse> {
     try {
@@ -60,14 +61,28 @@ export async function GET(
         }
 
         const file = await fs.readFile(filePath);
+        const hash = crypto.createHash("sha256").update(file).digest("hex").slice(0, 16);
+        const etag = `"${hash}"`;
+        const cacheControl = isPublicLogo
+            ? "public, max-age=0, must-revalidate"
+            : "private, max-age=0, must-revalidate";
+
+        if (req.headers.get("if-none-match") === etag) {
+            return new NextResponse(null, {
+                status: 304,
+                headers: {
+                    ETag: etag,
+                    "Cache-Control": cacheControl,
+                },
+            });
+        }
 
         return new NextResponse(file, {
             status: 200,
             headers: {
                 "Content-Type": contentType,
-                "Cache-Control": isPublicLogo
-                    ? "public, max-age=3600"
-                    : "private, max-age=3600",
+                "Cache-Control": cacheControl,
+                ETag: etag,
             },
         });
     } catch {

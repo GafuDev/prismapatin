@@ -7,7 +7,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@repo/auth";
 import { prisma } from "@repo/db";
 import { processAvatar } from "../../../../../lib/image-utils";
-import { saveAvatar, deleteAvatar } from "../../../../../lib/avatar-storage";
+import { saveAvatar, deleteAvatar, versionedAvatarUrl } from "../../../../../lib/avatar-storage";
 import { rateLimit } from "../../../../../lib/rate-limit";
 
 type RouteContext = { params: Promise<{ id: string }> };
@@ -58,7 +58,8 @@ export async function POST(request: NextRequest, context: RouteContext) {
     return NextResponse.json({ error: "rate_limit_exceeded" }, { status: 429 });
   }
 
-  const avatarUrl = await saveAvatar(processed, session.user.tenantId, member.id);
+  const baseAvatarUrl = await saveAvatar(processed, session.user.tenantId, member.id);
+  const avatarUrl = versionedAvatarUrl(baseAvatarUrl);
   await prisma.member.update({ where: { id: member.id }, data: { avatarUrl } });
 
   return NextResponse.json({ ok: true, avatarUrl });

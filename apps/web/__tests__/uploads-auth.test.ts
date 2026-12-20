@@ -6,6 +6,7 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { handleAuth, isProtectedPath } from "../lib/auth-guard";
+import { versionedAvatarUrl } from "../lib/avatar-storage";
 import { GET as uploadsGet } from "../app/uploads/[...path]/route";
 
 vi.mock("next-auth", () => ({
@@ -97,14 +98,37 @@ describe("AUD-013 — Privacidad de /uploads/** por tenant", () => {
       { params: Promise.resolve({ path: ["avatars", "tenant-a", "member-1.webp"] }) }
     );
     expect(okAvatar.status).toBe(200);
-    expect(okAvatar.headers.get("Cache-Control")).toContain("private");
+    expect(okAvatar.headers.get("Cache-Control")).toBe("private, max-age=0, must-revalidate");
+    const etag = okAvatar.headers.get("ETag");
+    expect(etag).toBeTruthy();
 
-    // Logo de club accesible sin sesión
+    // If-None-Match con ETag coincidente retorna 304
+    vi.mocked(getServerSession).mockResolvedValueOnce({
+      user: { id: "u-same", tenantId: "tenant-a", role: "MEMBER", isSuperAdmin: false },
+    } as never);
+    const notModified = await uploadsGet(
+      new NextRequest("http://localhost:3000/uploads/avatars/tenant-a/member-1.webp", {
+        headers: { "if-none-match": etag! },
+      }),
+      { params: Promise.resolve({ path: ["avatars", "tenant-a", "member-1.webp"] }) }
+    );
+    expect(notModified.status).toBe(304);
+
+    // Logo de club accesible sin sesión con ETag y must-revalidate
     const publicLogo = await uploadsGet(
       new NextRequest("http://localhost:3000/uploads/avatars/tenant-a/logo-club.webp"),
       { params: Promise.resolve({ path: ["avatars", "tenant-a", "logo-club.webp"] }) }
     );
     expect(publicLogo.status).toBe(200);
-    expect(publicLogo.headers.get("Cache-Control")).toContain("public");
+    expect(publicLogo.headers.get("Cache-Control")).toBe("public, max-age=0, must-revalidate");
+    expect(publicLogo.headers.get("ETag")).toBeTruthy();
+
+    // versionedAvatarUrl agrega ?v=<timestamp> sin duplicar query params
+    expect(versionedAvatarUrl("/uploads/avatars/t1/m1.webp", 12345)).toBe(
+      "/uploads/avatars/t1/m1.webp?v=12345"
+    );
+    expect(versionedAvatarUrl("/uploads/avatars/t1/m1.webp?v=111", 222)).toBe(
+      "/uploads/avatars/t1/m1.webp?v=222"
+    );
   });
 });
