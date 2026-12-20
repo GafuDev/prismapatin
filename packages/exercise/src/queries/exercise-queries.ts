@@ -16,6 +16,21 @@ export async function findExerciseByNameGlobal(name: string) {
   });
 }
 
+export async function findDuplicateExerciseForTenant(
+  tenantId: string,
+  name: string,
+  excludeId?: string
+) {
+  return prisma.exercise.findFirst({
+    where: {
+      isActive: true,
+      name: { equals: name.trim(), mode: "insensitive" },
+      OR: [{ tenantId: null }, { tenantId }],
+      ...(excludeId ? { id: { not: excludeId } } : {}),
+    },
+  });
+}
+
 export async function createExercise(data: {
   tenantId: string | null;
   name: string;

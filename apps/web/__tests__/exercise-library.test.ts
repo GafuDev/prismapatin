@@ -5,9 +5,11 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import {
   getExercisesAction,
   createCustomExerciseAction,
+  updateCustomExerciseAction,
   deleteCustomExerciseAction,
   getExerciseMissionUsageCountAction,
 } from "@repo/exercise/actions";
+import { mapExerciseError } from "../../../packages/exercise/src/components/ExerciseForm";
 import { getServerSession } from "next-auth";
 import type { Session } from "next-auth";
 import { prisma } from "@repo/db";
@@ -129,5 +131,50 @@ describe("V2.12A Exercise Library", () => {
       where: { id: "ex-used" },
       data: { isActive: false },
     });
+  });
+
+  it("5. AUD-011: createCustomExerciseAction y updateCustomExerciseAction rechazan nombres duplicados (case-insensitive) con DUPLICATE_NAME y mensaje legible", async () => {
+    vi.mocked(getServerSession).mockResolvedValueOnce({
+      user: { id: "u-coach", role: "COACH", tenantId: "t-1" },
+    } as unknown as Session);
+    vi.mocked(prisma.exercise.findFirst).mockResolvedValueOnce({
+      id: "ex-1",
+      name: "Sentadilla",
+      isActive: true,
+    } as never);
+
+    const res = await createCustomExerciseAction({
+      name: "  sentadilla  ",
+      category: "FUERZA",
+      muscleGroup: "LOWER_BODY",
+      equipment: "NONE",
+      defaultSets: 3,
+      defaultReps: 12,
+      defaultRestSec: 60,
+    });
+
+    expect(res).toEqual({ success: false, error: "DUPLICATE_NAME" });
+    expect(prisma.exercise.create).not.toHaveBeenCalled();
+    expect(mapExerciseError(res.error)).toBe(
+      "Ya existe un ejercicio con ese nombre en la biblioteca."
+    );
+
+    vi.mocked(getServerSession).mockResolvedValueOnce({
+      user: { id: "u-coach", role: "COACH", tenantId: "t-1" },
+    } as unknown as Session);
+    vi.mocked(prisma.exercise.findFirst)
+      .mockResolvedValueOnce({ id: "ex-2", tenantId: "t-1", name: "Plancha" } as never)
+      .mockResolvedValueOnce({ id: "ex-1", tenantId: "t-1", name: "Sentadilla" } as never);
+
+    const updRes = await updateCustomExerciseAction("ex-2", {
+      name: "SENTADILLA",
+      category: "FUERZA",
+      muscleGroup: "LOWER_BODY",
+      equipment: "NONE",
+      defaultSets: 3,
+      defaultReps: 12,
+      defaultRestSec: 60,
+    });
+    expect(updRes).toEqual({ success: false, error: "DUPLICATE_NAME" });
   });
 });

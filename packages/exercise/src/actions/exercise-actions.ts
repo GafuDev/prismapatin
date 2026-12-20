@@ -5,6 +5,7 @@ import { authOptions } from "@repo/auth";
 import { prisma } from "@repo/db";
 import { revalidatePath } from "next/cache";
 import { listExercises, addCustomExercise } from "../services/exercise-service";
+import { findDuplicateExerciseForTenant } from "../queries/exercise-queries";
 import { exerciseInputSchema } from "../schemas";
 import { withActionLogging } from "@repo/logger/server";
 
@@ -59,10 +60,18 @@ export async function updateCustomExerciseAction(exerciseId: string, input: unkn
     const parsed = exerciseInputSchema.safeParse(input);
     if (!parsed.success) return { success: false as const, error: "BAD_REQUEST" };
 
+    const trimmedName = parsed.data.name.trim();
+    const duplicate = await findDuplicateExerciseForTenant(
+      session.user.tenantId,
+      trimmedName,
+      exerciseId
+    );
+    if (duplicate) return { success: false as const, error: "DUPLICATE_NAME" };
+
     await prisma.exercise.update({
       where: { id: exerciseId },
       data: {
-        name: parsed.data.name,
+        name: trimmedName,
         category: parsed.data.category,
         muscleGroup: parsed.data.muscleGroup,
         equipment: parsed.data.equipment,

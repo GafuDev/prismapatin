@@ -1,4 +1,8 @@
-import { findExercisesForTenant, createExercise } from "../queries/exercise-queries";
+import {
+  findExercisesForTenant,
+  findDuplicateExerciseForTenant,
+  createExercise,
+} from "../queries/exercise-queries";
 import { exerciseInputSchema } from "../schemas";
 import type { ExerciseInput } from "../schemas";
 
@@ -15,9 +19,15 @@ export async function addCustomExercise(tenantId: string, rawInput: unknown) {
   if (!parsed.success) return { ok: false as const, error: "BAD_REQUEST" as const };
 
   const d: ExerciseInput = parsed.data;
+  const trimmedName = d.name.trim();
+  const duplicate = await findDuplicateExerciseForTenant(tenantId, trimmedName);
+  if (duplicate) {
+    return { ok: false as const, error: "DUPLICATE_NAME" as const };
+  }
+
   const created = await createExercise({
     tenantId,
-    name: d.name,
+    name: trimmedName,
     category: d.category,
     muscleGroup: d.muscleGroup,
     equipment: d.equipment,

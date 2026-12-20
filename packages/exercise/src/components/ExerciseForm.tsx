@@ -40,6 +40,23 @@ function buildPayload(f: FormFields) {
   };
 }
 
+export function mapExerciseError(code?: string): string {
+  switch (code) {
+    case "DUPLICATE_NAME":
+      return "Ya existe un ejercicio con ese nombre en la biblioteca.";
+    case "BAD_REQUEST":
+      return "Los datos del ejercicio no son válidos. Revisa los campos e inténtalo de nuevo.";
+    case "FORBIDDEN":
+      return "No tienes permisos para gestionar ejercicios.";
+    case "NOT_FOUND":
+      return "El ejercicio no se encontró o ya fue archivado.";
+    case "UNAUTHORIZED":
+      return "Tu sesión expiró. Inicia sesión nuevamente.";
+    default:
+      return "Ocurrió un error inesperado. Inténtalo de nuevo.";
+  }
+}
+
 async function notifyAndClose(
   res: { success: boolean; error?: string },
   isEdit: boolean,
@@ -52,7 +69,7 @@ async function notifyAndClose(
     onClose();
     refresh();
   } else {
-    void Swal.fire({ title: "Error al guardar", text: res.error, icon: "error" });
+    void Swal.fire({ title: "Error al guardar", text: mapExerciseError(res.error), icon: "error" });
   }
 }
 
