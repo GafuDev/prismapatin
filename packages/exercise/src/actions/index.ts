@@ -3,4 +3,6 @@ export {
   createCustomExerciseAction,
   updateCustomExerciseAction,
   deleteCustomExerciseAction,
+  getExerciseMissionUsageCountAction,
+  restoreCustomExerciseAction,
 } from "./exercise-actions";

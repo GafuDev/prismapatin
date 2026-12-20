@@ -79,17 +79,60 @@ export async function updateCustomExerciseAction(exerciseId: string, input: unkn
   })();
 }
 
+export async function getExerciseMissionUsageCountAction(exerciseId: string) {
+  return withActionLogging("getExerciseMissionUsageCountAction", async () => {
+    const { session, error } = await getAuthorizedSession();
+    if (error || !session) return { success: false as const, error: error ?? "UNAUTHORIZED", count: 0 };
+
+    const count = await prisma.missionExercise.count({
+      where: {
+        exerciseId,
+        mission: { tenantId: session.user.tenantId },
+      },
+    });
+    return { success: true as const, count };
+  })();
+}
+
 export async function deleteCustomExerciseAction(exerciseId: string) {
   return withActionLogging("deleteCustomExerciseAction", async () => {
     const { session, error } = await getAuthorizedSession();
     if (error || !session) return { success: false as const, error: error ?? "UNAUTHORIZED" };
 
     const existing = await prisma.exercise.findFirst({
-      where: { id: exerciseId, tenantId: session.user.tenantId },
+      where: { id: exerciseId, tenantId: session.user.tenantId, isActive: true },
     });
     if (!existing) return { success: false as const, error: "NOT_FOUND" };
 
-    await prisma.exercise.delete({ where: { id: exerciseId } });
+    await prisma.$transaction([
+      prisma.missionExercise.updateMany({
+        where: { exerciseId, customName: null },
+        data: { customName: existing.name },
+      }),
+      prisma.exercise.update({
+        where: { id: exerciseId },
+        data: { isActive: false },
+      }),
+    ]);
+    revalidateExercisePaths();
+    return { success: true as const };
+  })();
+}
+
+export async function restoreCustomExerciseAction(exerciseId: string) {
+  return withActionLogging("restoreCustomExerciseAction", async () => {
+    const { session, error } = await getAuthorizedSession();
+    if (error || !session) return { success: false as const, error: error ?? "UNAUTHORIZED" };
+
+    const existing = await prisma.exercise.findFirst({
+      where: { id: exerciseId, tenantId: session.user.tenantId, isActive: false },
+    });
+    if (!existing) return { success: false as const, error: "NOT_FOUND" };
+
+    await prisma.exercise.update({
+      where: { id: exerciseId },
+      data: { isActive: true },
+    });
     revalidateExercisePaths();
     return { success: true as const };
   })();

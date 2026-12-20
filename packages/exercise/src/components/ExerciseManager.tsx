@@ -7,7 +7,10 @@ import { Plus } from "lucide-react";
 import type { ExerciseData } from "../types";
 import ExercisePicker from "./ExercisePicker";
 import ExerciseForm from "./ExerciseForm";
-import { deleteCustomExerciseAction } from "../actions/exercise-actions";
+import {
+  deleteCustomExerciseAction,
+  getExerciseMissionUsageCountAction,
+} from "../actions/exercise-actions";
 import Swal from "sweetalert2";
 
 interface ExerciseManagerProps {
@@ -61,9 +64,16 @@ export default function ExerciseManager({ exercises, canCreate }: ExerciseManage
   }
 
   async function handleDelete(ex: ExerciseData) {
+    const usage = await getExerciseMissionUsageCountAction(ex.id);
+    const usageCount = usage.success ? usage.count : 0;
+    const warningText =
+      usageCount > 0
+        ? `"${ex.name}" se utiliza en ${usageCount} misión(es). Se archivará de la biblioteca y las misiones existentes conservarán su nombre.`
+        : `"${ex.name}" se archivará de la biblioteca.`;
+
     const res = await Swal.fire({
       title: "¿Eliminar ejercicio?",
-      text: `"${ex.name}" se eliminará permanentemente.`,
+      text: warningText,
       icon: "warning",
       showCancelButton: true,
       confirmButtonText: "Sí, eliminar",

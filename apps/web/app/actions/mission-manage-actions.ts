@@ -281,7 +281,7 @@ export async function updateMissionDurationAction(missionId: string, durationMin
 
 async function resolveTemplateExercises(exerciseNames: string[], tenantId: string) {
   const exercisesInDb = await prisma.exercise.findMany({
-    where: { name: { in: exerciseNames }, OR: [{ tenantId: null }, { tenantId }] },
+    where: { isActive: true, name: { in: exerciseNames }, OR: [{ tenantId: null }, { tenantId }] },
     select: { id: true, name: true },
   });
   const nameToId = new Map(exercisesInDb.map((e) => [e.name, e.id]));
