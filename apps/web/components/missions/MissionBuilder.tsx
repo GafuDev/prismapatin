@@ -128,6 +128,30 @@ function ItemCard({
   );
 }
 
+export async function runWithRollback<T>(
+  previous: T,
+  optimistic: T,
+  applyState: (val: T) => void,
+  action: () => Promise<{ success: boolean; error?: string }>,
+  onError: (msg: string) => void,
+  errorMessage: string
+): Promise<boolean> {
+  applyState(optimistic);
+  try {
+    const result = await action();
+    if (!result.success) {
+      applyState(previous);
+      onError(errorMessage);
+      return false;
+    }
+    return true;
+  } catch {
+    applyState(previous);
+    onError(errorMessage);
+    return false;
+  }
+}
+
 export default function MissionBuilder({
   missionId,
   durationMinutes,
@@ -176,6 +200,7 @@ export default function MissionBuilder({
   }
 
   function handleMove(index: number, direction: "up" | "down") {
+    const previous = exercises;
     const newList = [...exercises];
     const target = direction === "up" ? index - 1 : index + 1;
     const currentItem = newList[index];
@@ -183,30 +208,62 @@ export default function MissionBuilder({
     if (!currentItem || !targetItem) return;
     newList[index] = targetItem;
     newList[target] = currentItem;
-    setExercises(newList);
     startTransition(async () => {
-      await reorderMissionExercisesAction(missionId, newList.map((e) => e.id));
+      await runWithRollback(
+        previous,
+        newList,
+        setExercises,
+        () => reorderMissionExercisesAction(missionId, newList.map((e) => e.id)),
+        (msg) => void toastError(msg),
+        "No se pudo reordenar el ejercicio"
+      );
     });
   }
 
   function handleUpdateSets(id: string, sets: number) {
+    const previous = exercises;
+    const optimistic = exercises.map((e) => (e.id === id ? { ...e, sets } : e));
     startTransition(async () => {
-      await updateMissionExerciseAction(id, { sets });
-      setExercises((prev) => prev.map((e) => (e.id === id ? { ...e, sets } : e)));
+      await runWithRollback(
+        previous,
+        optimistic,
+        setExercises,
+        () => updateMissionExerciseAction(id, { sets }),
+        (msg) => void toastError(msg),
+        "No se pudo actualizar las series"
+      );
     });
   }
 
   function handleUpdateReps(id: string, reps: number | null) {
+    const previous = exercises;
+    const optimistic = exercises.map((e) =>
+      e.id === id ? { ...e, reps, durationSec: reps ? null : e.durationSec } : e
+    );
     startTransition(async () => {
-      await updateMissionExerciseAction(id, { reps, durationSec: reps ? null : undefined });
-      setExercises((prev) => prev.map((e) => (e.id === id ? { ...e, reps, durationSec: reps ? null : e.durationSec } : e)));
+      await runWithRollback(
+        previous,
+        optimistic,
+        setExercises,
+        () => updateMissionExerciseAction(id, { reps, durationSec: reps ? null : undefined }),
+        (msg) => void toastError(msg),
+        "No se pudo actualizar las repeticiones"
+      );
     });
   }
 
   function handleUpdateRest(id: string, restSec: number) {
+    const previous = exercises;
+    const optimistic = exercises.map((e) => (e.id === id ? { ...e, restSec } : e));
     startTransition(async () => {
-      await updateMissionExerciseAction(id, { restSec });
-      setExercises((prev) => prev.map((e) => (e.id === id ? { ...e, restSec } : e)));
+      await runWithRollback(
+        previous,
+        optimistic,
+        setExercises,
+        () => updateMissionExerciseAction(id, { restSec }),
+        (msg) => void toastError(msg),
+        "No se pudo actualizar el descanso"
+      );
     });
   }
 

@@ -7,6 +7,7 @@ import {
   createMissionFromTemplateAction,
   reorderMissionExercisesAction,
 } from "../app/actions/mission-manage-actions";
+import { runWithRollback } from "../components/missions/MissionBuilder";
 import { getServerSession } from "next-auth";
 import type { Session } from "next-auth";
 import { prisma } from "@repo/db";
@@ -116,5 +117,25 @@ describe("V2.12B Mission + Exercises + Coach Builder", () => {
 
     expect(res.success).toBe(true);
     expect(prisma.$transaction).toHaveBeenCalledTimes(1);
+  });
+
+  it("5. AUD-010: runWithRollback revierte la UI al valor previo y notifica error si el action falla", async () => {
+    let state = [{ id: "me-1", sets: 3 }];
+    const errors: string[] = [];
+
+    const ok = await runWithRollback(
+      state,
+      [{ id: "me-1", sets: 5 }],
+      (next) => {
+        state = next;
+      },
+      async () => ({ success: false, error: "INTERNAL_ERROR" }),
+      (msg) => errors.push(msg),
+      "No se pudo actualizar las series"
+    );
+
+    expect(ok).toBe(false);
+    expect(state).toEqual([{ id: "me-1", sets: 3 }]);
+    expect(errors).toEqual(["No se pudo actualizar las series"]);
   });
 });

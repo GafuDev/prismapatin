@@ -191,10 +191,10 @@ Fecha de auditoría: 2026-12-20 · Commit auditado: `6c987a6` (árbol de trabajo
 | F2 | 2.2 Alinear versión de Node | AUD-016 | [x] |
 | F2 | 2.3 Deploy condicionado a CI | AUD-022 | [x] (pendiente disparo manual en GitHub Actions) |
 | F2 | 2.4 Alinear versiones de paquetes | AUD-027 | [x] |
-| F3 | 3.1 Borrado seguro de ejercicio | AUD-006 | [ ] |
-| F3 | 3.2 Ejercicios duplicados | AUD-011 | [ ] |
-| F3 | 3.3 Borrado de deportista/usuario | AUD-021 | [ ] |
-| F3 | 3.4 Rollback en MissionBuilder | AUD-010 | [ ] |
+| F3 | 3.1 Borrado seguro de ejercicio | AUD-006 | [x] |
+| F3 | 3.2 Ejercicios duplicados | AUD-011 | [x] |
+| F3 | 3.3 Borrado de deportista/usuario | AUD-021 | [x] |
+| F3 | 3.4 Rollback en MissionBuilder | AUD-010 | [x] |
 | F4 | 4.0 Reproducir síntoma | AUD-005 | [ ] |
 | F4 | 4.1 Avatar versionado | AUD-004 | [ ] |
 | F4 | 4.2 Helper central de revalidación | AUD-005 | [ ] |
