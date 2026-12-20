@@ -11,7 +11,12 @@
   ],
   "overrides": {
     "zod": "^4.6.7",
-    "deepmerge-ts": "^8.0.0"
+    "deepmerge-ts": "^8.0.0",
+    "cross-spawn": "^7.1.2",
+    "effect": "^3.22.6",
+    "postcss": "^8.5.35",
+    "ws": "^8.23.4",
+    "engine.io": "^6.6.13"
   },
   "scripts": {
     "postinstall": "npm run db:generate",
@@ -29,7 +34,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^9.18.0",
-    "@next/eslint-plugin-next": "^15.1.4",
+    "@next/eslint-plugin-next": "^15.5.31",
     "@playwright/test": "^1.65.0",
     "@types/node": "^22.19.19",
     "eslint": "^9.18.0",

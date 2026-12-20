@@ -19,12 +19,15 @@ Todas las siguientes son **devDependencies** o requieren breaking changes que ro
 **Mitigación:** Vitest solo se ejecuta en CI y local, con tests controlados por el equipo. Nunca en producción, nunca con inputs externos.
 **Revisión pendiente:** v2.1.10 (migrar a `esbuild.jsx: automatic`) + actualización a Vitest 5 en un sprint dedicado.
 
-### Grupo B — Next.js internals (high, sin fix upstream)
+### Grupo B/E — Next.js internals (`postcss`) — RESUELTO / `critters` (`css-what`, moderate)
 
-**Paquete:** `postcss` (via `next` interno)
-**Vector:** XSS y arbitrary file read en sourceMappingURL.
-**Por qué NO se arregló:** requiere Next 16 (breaking). Todo nuestro CSS es estático y controlado por el equipo. No procesamos CSS de usuarios.
-**Revisión pendiente:** cuando Next 16 sea estable.
+**Paquetes resueltos:** `postcss` (`^8.5.35` via `overrides`), `next` (`^15.5.31`).
+**Estado:** ✅ **RESUELTO** para severidad High/Critical sin migrar a Next 16.
+**Moderada aceptada:** `css-what` (`6.x`, vía `css-select` → `critters` en `optimizeCss: true` durante `next build`). `css-what@8.1.0` es ESM-only y rompe `require('css-what')` en `css-select` (CJS). Mitigación: `critters` solo procesa hojas CSS propias generadas en tiempo de compilación, nunca selectores ni CSS provenientes del usuario.
+
+### Grupo F — Dependencias transitivas de producción (`cross-spawn`, `effect`, `ws`, `engine.io`) — RESUELTO
+
+**Estado:** ✅ **RESUELTO** el 2026-12-20 (AUD-003) mediante `overrides` (`cross-spawn@^7.1.2`, `effect@^3.22.6`, `ws@^8.23.4`, `engine.io@^6.6.13`) y alineación de `@prisma/config@^7.8.0` / `dotenv@^17.4.2` (AUD-027). Resultado de `npm audit --audit-level=high --omit=dev`: **exit 0 (0 critical, 0 high)**.
 
 ### Grupo C — React Email ecosystem (RESUELTO en V2.5)
 
@@ -62,6 +65,7 @@ npm audit
 | 2026-11-09 (V2.4) | 5 → **0**        | 14 → **1** (postcss/Next) | Overrides `zod@^4.6.7`, `deepmerge-ts@^8.0.0` + MITIGATE documentado            |
 | 2026-11-10 (V2.5) | **0**            | **1** (postcss/Next)      | Migración `react-email` unificado: eliminación completa de moderate `deepmerge` |
 | 2026-11-10 (V2.6) | **0**            | **1** (postcss/Next)      | Backups cifrados a S3 verificados mensualmente y drill en CI efímero            |
+| 2026-12-20 (AUD-003) | **0**         | **0** (exit 0 en CI)      | Next `15.5.31` + overrides `cross-spawn`, `effect`, `postcss`, `ws`, `engine.io` |
 | 2026-11-10 (V2.5) | 0                | 1 (postcss/Next)          | 1 → 0 (deepmerge eliminado)                                                     | `react-email@^6.11.11` unificado |
 
 ## Referencias
