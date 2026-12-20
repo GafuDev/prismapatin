@@ -17,12 +17,26 @@ import { getToken } from "next-auth/jwt";
  * Rutas que el middleware debe proteger.
  * El resto de paths son públicos por defecto.
  */
-const PROTECTED_PREFIXES = ["/dashboard", "/super-admin", "/api/posts", "/api/alerts"] as const;
+const PROTECTED_PREFIXES = [
+  "/dashboard",
+  "/super-admin",
+  "/api/posts",
+  "/api/alerts",
+  "/uploads",
+] as const;
+
+const PUBLIC_CLUB_LOGO_REGEX =
+  /^\/uploads\/avatars\/[a-zA-Z0-9_-]+\/logo-club(?:-[a-zA-Z0-9_-]+)?\.webp$/i;
+
+export function isPublicClubLogoUpload(pathname: string): boolean {
+  return PUBLIC_CLUB_LOGO_REGEX.test(pathname);
+}
 
 /**
  * Verifica si el path requiere autenticación.
  */
 export function isProtectedPath(pathname: string): boolean {
+  if (isPublicClubLogoUpload(pathname)) return false;
   return PROTECTED_PREFIXES.some((prefix) => pathname.startsWith(prefix));
 }
 
@@ -56,6 +70,18 @@ export async function handleAuth(request: NextRequest): Promise<NextResponse | n
     }
     if (token.isSuperAdmin !== true) {
       return NextResponse.redirect(new URL("/dashboard", request.url));
+    }
+    return null;
+  }
+
+  if (pathname.startsWith("/uploads")) {
+    if (!token?.tenantId) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+    const parts = pathname.split("/").filter(Boolean); // ["uploads", category, tenantId, file]
+    const targetTenantId = parts[2];
+    if (token.isSuperAdmin !== true && (!targetTenantId || token.tenantId !== targetTenantId)) {
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
     return null;
   }

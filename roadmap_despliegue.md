@@ -182,10 +182,11 @@ Fecha de auditoría: 2026-12-20 · Commit auditado: `6c987a6` (árbol de trabajo
 
 | Fase | Tarea | Hallazgo | Estado |
 |---|---|---|---|
-| F1 | 1.1 Guardar `/super-admin` | AUD-001 | [ ] |
-| F1 | 1.2 Proteger `/api/alerts` | AUD-007 | [ ] |
-| F1 | 1.3 Health sin detalle de error | AUD-023 | [ ] |
-| F1 | 1.4 Seeds sin contraseña fija | AUD-015 | [ ] |
+| F1 | 1.1 Guardar `/super-admin` | AUD-001 | [x] |
+| F1 | 1.2 Proteger `/api/alerts` | AUD-007 | [x] |
+| F1 | 1.3 Health sin detalle de error | AUD-023 | [x] |
+| F1 | 1.4 Seeds sin contraseña fija | AUD-015 | [x] |
+| F1 | 1.5 Proteger avatares en `/uploads` por tenant (logos públicos) | AUD-013 | [x] |
 | F2 | 2.1 Dependencias vulnerables | AUD-003 | [ ] |
 | F2 | 2.2 Alinear versión de Node | AUD-016 | [ ] |
 | F2 | 2.3 Deploy condicionado a CI | AUD-022 | [ ] |

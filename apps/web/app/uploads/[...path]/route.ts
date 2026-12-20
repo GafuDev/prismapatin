@@ -1,10 +1,16 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@repo/auth";
 import fs from "node:fs/promises";
 import path from "node:path";
+import { isPublicClubLogoUpload } from "../../../lib/auth-guard";
 
-const UPLOADS_DIR =
-    process.env.UPLOADS_DIR ??
-    path.join(process.cwd(), "apps", "web", "public", "uploads");
+function resolveUploadsDir(): string {
+    return (
+        process.env.UPLOADS_DIR ??
+        path.join(process.cwd(), "apps", "web", "public", "uploads")
+    );
+}
 
 const MIME: Record<string, string> = {
     ".webp": "image/webp",
@@ -32,14 +38,36 @@ export async function GET(
             return NextResponse.json({ error: "unsupported_type" }, { status: 415 });
         }
 
-        const filePath = path.join(UPLOADS_DIR, rel);
+        const isPublicLogo = isPublicClubLogoUpload(`/uploads/${rel}`);
+        if (!isPublicLogo) {
+            const session = await getServerSession(authOptions);
+            if (!session?.user?.tenantId) {
+                return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+            }
+            const targetTenantId = segments[1];
+            if (
+                !session.user.isSuperAdmin &&
+                (!targetTenantId || session.user.tenantId !== targetTenantId)
+            ) {
+                return NextResponse.json({ error: "forbidden" }, { status: 403 });
+            }
+        }
+
+        const baseDir = path.resolve(resolveUploadsDir());
+        const filePath = path.resolve(baseDir, rel);
+        if (!filePath.startsWith(baseDir + path.sep)) {
+            return NextResponse.json({ error: "forbidden" }, { status: 403 });
+        }
+
         const file = await fs.readFile(filePath);
 
         return new NextResponse(file, {
             status: 200,
             headers: {
                 "Content-Type": contentType,
-                "Cache-Control": "public, max-age=3600, immutable",
+                "Cache-Control": isPublicLogo
+                    ? "public, max-age=3600"
+                    : "private, max-age=3600",
             },
         });
     } catch {
