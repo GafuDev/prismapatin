@@ -3,10 +3,10 @@
 # Prisma Patín — Multi-stage Dockerfile
 # Optimizado para Next.js 15 standalone + monorepo npm workspaces.
 # Non-root user (nextjs:nodejs), npm ci (sin pnpm), HEALTHCHECK activo.
-# Node 20 LTS fijado en .nvmrc y en el tag base de esta imagen.
+# Node 22 LTS fijado en .nvmrc y en el tag base de esta imagen.
 # ─────────────────────────────────────────────────────────────────────────────
 
-FROM node:20-alpine AS base
+FROM node:22-alpine AS base
 WORKDIR /app
 
 # ── deps: instala dependencias con npm ci (reproducible, sin pnpm) ───────────
@@ -38,7 +38,7 @@ RUN npm run db:generate
 RUN npm run build
 
 # ── runner: imagen mínima de producción (non-root) ───────────────────────────
-FROM node:20-alpine AS runner
+FROM node:22-alpine AS runner
 WORKDIR /app
 ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
