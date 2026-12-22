@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 const envSchema = z.object({
-  ALLOWED_ORIGINS: z.string().min(1),
+  ALLOWED_ORIGINS: z.string().optional(),
   DATABASE_URL: z.string().url().startsWith("postgres"),
   NEXTAUTH_SECRET: z.string().min(32),
   NEXTAUTH_URL: z.string().url(),

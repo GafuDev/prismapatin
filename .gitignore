@@ -20,8 +20,10 @@ playwright-report/
 .env.local
 .env.production
 .env.staging
+.env.docker
 staging.env
 prod.env
+compose.local.yml
 
 # Logs
 *.log
