@@ -38,6 +38,9 @@ services:
       NODE_ENV: production
       PORT: 3000
       HOSTNAME: "0.0.0.0"
+      UPLOADS_DIR: /app/apps/web/public/uploads
+    volumes:
+      - uploads_staging_data:/app/apps/web/public/uploads
     networks:
       - staging_network
     security_opt:
@@ -71,6 +74,8 @@ services:
 
 volumes:
   postgres_staging_data:
+    driver: local
+  uploads_staging_data:
     driver: local
   caddy_data:
   caddy_config:
