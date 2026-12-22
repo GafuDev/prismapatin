@@ -42,6 +42,6 @@ packages/db/prisma/*.db-journal
 # Uploads locales
 apps/web/public/uploads/
 
-
-apps/web/public/uploads/
-apps/web/public/uploads/
+# Caches y compilación incremental
+.npm-cache/
+*.tsbuildinfo
