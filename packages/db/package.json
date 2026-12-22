@@ -8,10 +8,10 @@
   },
   "scripts": {
     "build": "tsc -p tsconfig.json --noEmit",
-    "deploy": "prisma migrate deploy --schema prisma/schema.prisma",
+    "deploy": "prisma migrate deploy --config ../../prisma.config.mjs --schema prisma/schema.prisma",
     "generate": "prisma generate --schema prisma/schema.prisma",
     "lint": "eslint .",
-    "migrate": "prisma migrate dev --schema prisma/schema.prisma",
+    "migrate": "prisma migrate dev --config ../../prisma.config.mjs --schema prisma/schema.prisma",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
