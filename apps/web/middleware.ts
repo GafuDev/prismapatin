@@ -159,7 +159,11 @@ function withSecurityHeaders(
       "max-age=31536000; includeSubDomains; preload"
     );
     response.headers.set("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
-    response.headers.set("Content-Security-Policy", csp());
+    response.headers.set("Content-Security-Policy", buildCspHeader(process.env.NODE_ENV === "production"));
+    if (process.env.CSP_REPORT_ONLY === "true") {
+      const nonce = Buffer.from(crypto.randomUUID()).toString("base64");
+      response.headers.set("Content-Security-Policy-Report-Only", buildStrictReportCsp(nonce));
+    }
     setCorsHeaders(response, request);
     return response;
   } catch {
@@ -233,18 +237,41 @@ function getRequestId(request: NextRequest): string {
   return request.headers.get("x-request-id") || crypto.randomUUID();
 }
 
-function csp(): string {
+export function buildCspHeader(isProd: boolean): string {
+  const scriptSrc = isProd
+    ? "script-src 'self' 'unsafe-inline'"
+    : "script-src 'self' 'unsafe-inline' 'unsafe-eval'";
+  const connectSrc = isProd
+    ? "connect-src 'self'"
+    : "connect-src 'self' http://localhost:3000 http://127.0.0.1:3000";
+
   return [
     "default-src 'self'",
-    "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+    scriptSrc,
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob: https://www.transparenttextures.com",
     "font-src 'self' data:",
-    "connect-src 'self' http://localhost:3000 http://127.0.0.1:3000",
+    connectSrc,
     "worker-src 'self' blob:",
     "child-src 'self' blob:",
     "frame-ancestors 'none'",
     "form-action 'self'",
-    "base-uri 'self'"
+    "base-uri 'self'",
+  ].join("; ");
+}
+
+export function buildStrictReportCsp(nonce: string): string {
+  return [
+    "default-src 'self'",
+    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'`,
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data: blob: https://www.transparenttextures.com",
+    "font-src 'self' data:",
+    "connect-src 'self'",
+    "worker-src 'self' blob:",
+    "child-src 'self' blob:",
+    "frame-ancestors 'none'",
+    "form-action 'self'",
+    "base-uri 'self'",
   ].join("; ");
 }

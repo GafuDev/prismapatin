@@ -37,13 +37,22 @@ export const metadata: Metadata = {
   },
 };
 
+const HEX_COLOR_RE = /^#(?:[0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/;
+
+function sanitizeHexColor(value: string | null | undefined, fallback: string): string {
+  return value && HEX_COLOR_RE.test(value) ? value : fallback;
+}
+
 // Genera la hoja de estilos dinámica con las variables de marca del tenant
 function buildBrandCss(tenant: { primaryColor: string; secondaryColor: string; accentColor: string } | null): string {
+  const primary = sanitizeHexColor(tenant?.primaryColor, "#F472B6");
+  const secondary = sanitizeHexColor(tenant?.secondaryColor, "#A78BFA");
+  const accent = sanitizeHexColor(tenant?.accentColor, "#FBBF24");
   return `
     :root {
-      --brand-primary: ${tenant?.primaryColor ?? "#F472B6"};
-      --brand-secondary: ${tenant?.secondaryColor ?? "#A78BFA"};
-      --brand-accent: ${tenant?.accentColor ?? "#FBBF24"};
+      --brand-primary: ${primary};
+      --brand-secondary: ${secondary};
+      --brand-accent: ${accent};
     }
   `;
 }
