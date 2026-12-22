@@ -114,7 +114,6 @@ if (!isBuildPhase && process.env.NODE_ENV !== "test") {
     throw new Error(`\n[env] Variables inválidas:\n${issues}\n`);
   }
   validateRuntime(_parsed.data);
-  console.log("[env] Server environment validated");
 }
 
 // Exportación tipada de variables de entorno

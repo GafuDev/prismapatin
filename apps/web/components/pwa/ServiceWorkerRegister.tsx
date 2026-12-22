@@ -10,15 +10,13 @@ export default function ServiceWorkerRegister() {
     navigator.serviceWorker
       .register("/sw.js", { scope: "/" })
       .then((registration) => {
-        console.log("[SW] Registrado:", registration.scope);
-
         // Verificar actualizaciones cada 1h
         setInterval(() => {
           registration.update();
         }, 60 * 60 * 1000);
       })
-      .catch((error) => {
-        console.error("[SW] Error al registrar:", error);
+      .catch(() => {
+        // Fallo silencioso si el navegador bloquea Service Worker
       });
   }, []);
 
