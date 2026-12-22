@@ -37,6 +37,18 @@ RUN npm run db:generate
 # Build de producción con output standalone
 RUN npm run build
 
+# ── migrator: imagen dedicada con Prisma 7 CLI + migraciones ─────────────────
+FROM base AS migrator
+WORKDIR /app
+COPY --from=deps /app/node_modules ./node_modules
+COPY package.json prisma.config.mjs ./
+COPY packages/db ./packages/db
+RUN addgroup --system --gid 1001 nodejs \
+     && adduser --system --uid 1001 nextjs \
+     && chown -R nextjs:nodejs /app
+USER nextjs
+CMD ["npx", "prisma", "migrate", "deploy", "--schema=packages/db/prisma/schema.prisma"]
+
 # ── runner: imagen mínima de producción (non-root) ───────────────────────────
 FROM node:22-alpine AS runner
 WORKDIR /app

@@ -51,6 +51,17 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
+      - name: Build and Push Migrator Image
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          file: apps/web/Dockerfile
+          target: migrator
+          push: true
+          tags: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}-migrator:staging
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
   deploy:
     name: Deploy to Staging Server
     needs: build-and-push
@@ -77,11 +88,12 @@ jobs:
             # FIX: Usamos un PAT dedicado de solo-lectura para evitar fuga de tokens en el servidor
             echo "${{ secrets.GHCR_PAT }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
 
-            echo "==> Descargando imagen de staging..."
+            echo "==> Descargando imágenes de staging..."
             docker compose -f docker-compose.staging.yml pull web
+            docker compose -f docker-compose.staging.yml --profile migrate pull migrator
 
             echo "==> Ejecutando migraciones de Prisma en staging..."
-            docker compose -f docker-compose.staging.yml run --rm web npx prisma migrate deploy --schema=packages/db/prisma/schema.prisma
+            docker compose -f docker-compose.staging.yml --profile migrate run --rm migrator
 
             echo "==> Reiniciando servicios de staging..."
             docker compose -f docker-compose.staging.yml up -d --remove-orphans

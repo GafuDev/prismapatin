@@ -66,6 +66,22 @@ services:
           cpus: "0.50"
           memory: 512M
 
+  migrator:
+    image: ${PROD_MIGRATOR_IMAGE:-ghcr.io/patinaje/patinaje-web-migrator:latest}
+    profiles: ["migrate"]
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file:
+      - path: prod.env
+        required: false
+    networks:
+      - prod_network
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+
   proxy:
     image: caddy:2-alpine
     container_name: patinaje-prod-proxy

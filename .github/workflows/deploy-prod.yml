@@ -11,7 +11,7 @@ on:
         description: 'Ejecutar migraciones Prisma antes de deploy'
         required: false
         type: boolean
-        default: false
+        default: true
 
 permissions:
   actions: read
@@ -94,6 +94,19 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
+      - name: Build and Push Migrator Image
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          file: apps/web/Dockerfile
+          target: migrator
+          push: true
+          tags: |
+            ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}-migrator:latest
+            ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}-migrator:${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
   deploy:
     name: Deploy to Production Server
     needs: validate-and-build
@@ -164,11 +177,12 @@ jobs:
             echo "==> Descargando nueva imagen de producción..."
             docker compose -f docker-compose.prod.yml pull web
 
-            # ── Migraciones (opcional) ────────────────────────────────────
+            # ── Migraciones (true por defecto; etapa migrator con CLI Prisma) ──
             if [ "${{ inputs.run_migrations }}" = "true" ]; then
+              echo "==> Descargando imagen migrator..."
+              docker compose -f docker-compose.prod.yml --profile migrate pull migrator
               echo "==> Ejecutando migraciones de Prisma en producción..."
-              docker compose -f docker-compose.prod.yml run --rm web \
-                npx prisma migrate deploy --schema=packages/db/prisma/schema.prisma
+              docker compose -f docker-compose.prod.yml --profile migrate run --rm migrator
             fi
 
             # ── Levantar nueva versión ────────────────────────────────────
@@ -200,6 +214,13 @@ jobs:
               else
                 echo "::error::No hay imagen previa para rollback (primer deploy?). Requiere intervención manual."
               fi
+              exit 1
+            fi
+
+            echo "==> ✅ Health check HTTP OK. Verificando migraciones pendientes..."
+            if ! docker compose -f docker-compose.prod.yml --profile migrate run --rm migrator \
+                npx prisma migrate status --schema=packages/db/prisma/schema.prisma; then
+              echo "::error::Existen migraciones Prisma pendientes tras el despliegue."
               exit 1
             fi
 
