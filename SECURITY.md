@@ -25,9 +25,9 @@ Todas las siguientes son **devDependencies** o requieren breaking changes que ro
 **Estado:** ✅ **RESUELTO** para severidad High/Critical sin migrar a Next 16.
 **Moderada aceptada:** `css-what` (`6.x`, vía `css-select` → `critters` en `optimizeCss: true` durante `next build`). `css-what@8.1.0` es ESM-only y rompe `require('css-what')` en `css-select` (CJS). Mitigación: `critters` solo procesa hojas CSS propias generadas en tiempo de compilación, nunca selectores ni CSS provenientes del usuario.
 
-### Grupo F — Dependencias transitivas de producción (`cross-spawn`, `effect`, `ws`, `engine.io`) — RESUELTO
+### Grupo F — Dependencias transitivas de producción (`cross-spawn`, `effect`, `ws`, `engine.io`, `mysql2`) — RESUELTO
 
-**Estado:** ✅ **RESUELTO** el 2026-12-20 (AUD-003) mediante `overrides` (`cross-spawn@^7.1.2`, `effect@^3.22.6`, `ws@^8.23.4`, `engine.io@^6.6.13`) y alineación de `@prisma/config@^7.8.0` / `dotenv@^17.4.2` (AUD-027). Resultado de `npm audit --audit-level=high --omit=dev`: **exit 0 (0 critical, 0 high)**.
+**Estado:** ✅ **RESUELTO** (AUD-003 y verificación Fase 9) mediante `overrides` (`cross-spawn@^7.1.2`, `effect@^3.22.6`, `ws@^8.23.4`, `engine.io@^6.6.13`, `mysql2@^3.27.0`), reubicación de `prisma` CLI en `devDependencies` de `@repo/db` y alineación de `@prisma/config@^7.8.0` / `dotenv@^17.4.2` (AUD-027). Resultado de `npm audit --audit-level=high --omit=dev`: **exit 0 (0 critical, 0 high; 3 moderate `css-what` en `critters` documentadas arriba)**.
 
 ### Grupo C — React Email ecosystem (RESUELTO en V2.5)
 

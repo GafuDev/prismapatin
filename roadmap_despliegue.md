@@ -219,7 +219,7 @@ Fecha de auditoría: 2026-12-20 · Commit auditado: `6c987a6` (árbol de trabajo
 | F8 | 8.4 Un solo Dockerfile | AUD-016 | [x] |
 | F8 | 8.5 Endurecer VPS | — (buena práctica, `setup-prod.sh`) | [ ] (script endurecido; pendiente ejecución en VPS real) |
 | F8 | 8.6 DNS/TLS | — (checklist de despliegue) | [ ] (pendiente verificación DNS/HTTPS en `prismapatin.cl`) |
-| F9 | 9.1 Verificación completa y go-live | todos | [ ] |
+| F9 | 9.1 Verificación completa y go-live | todos | [x] (verificación offline completa en verde: `npm ci`, `audit`, `db:generate`, `typecheck`, `lint`, `check-revalidate`, Vitest, `build`; pendientes E2E/Lighthouse y smoke/VPS por Docker Daemon inactivo y entorno VPS externo) |
 
 AUD-013 (uploads públicos sin auth) queda pendiente de decisión del dueño (ver abajo); si se decide protegerlos, añadir una tarea 1.5.
 
