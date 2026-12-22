@@ -41,7 +41,6 @@ export default function NewTenantForm() {
       if (res.success && tenantId) {
         await toastSuccess("Club y cuenta OWNER creados exitosamente");
         router.push(`/super-admin/tenants/${tenantId}`);
-        router.refresh();
       } else {
         await toastError(
           res.error === "slug_already_exists"

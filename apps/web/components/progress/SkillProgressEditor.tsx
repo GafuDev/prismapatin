@@ -23,6 +23,7 @@
 
 import * as React from "react";
 import { useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
 import { updateSkillProgress } from "../../app/actions/progress-actions";
 
 const QUICK_SCORES = [
@@ -40,6 +41,7 @@ interface Props {
 }
 
 export default function SkillProgressEditor({ memberId, skillId, skillName, currentScore }: Props) {
+  const router = useRouter();
   // Valor del slider — inicia con el puntaje actual de la patinadora
   const [score, setScore] = useState(currentScore);
   // Controlamos si el panel de edición está abierto
@@ -55,6 +57,7 @@ export default function SkillProgressEditor({ memberId, skillId, skillName, curr
         if (result.success) {
           // Mensaje distinto si completó el skill
           setFeedback(score === 100 ? "🎉 ¡Habilidad completada!" : "✓ Guardado");
+          router.refresh();
           setTimeout(() => {
             setFeedback(null);
             setEditing(false);

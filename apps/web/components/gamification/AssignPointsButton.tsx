@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
 import { assignManualPoints } from "../../app/actions/gamification-actions";
 
 const POINT_OPTIONS = [
@@ -19,6 +20,7 @@ interface Props {
 }
 
 export default function AssignPointsButton({ memberId, memberName }: Props) {
+  const router = useRouter();
   const [open, setOpen] = useState(false);
   const [selected, setSelected] = useState<(typeof POINT_OPTIONS)[0] | null>(null);
   const [reason, setReason] = useState("");
@@ -42,6 +44,7 @@ export default function AssignPointsButton({ memberId, memberName }: Props) {
           emoji: selected.emoji,
           text: `¡${selected.points} pts asignados! Total: ${result.data?.newTotal} pts`
         });
+        router.refresh();
 
         setTimeout(() => {
           setFeedback(null);

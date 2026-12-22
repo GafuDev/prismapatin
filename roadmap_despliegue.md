@@ -195,11 +195,11 @@ Fecha de auditoría: 2026-12-20 · Commit auditado: `6c987a6` (árbol de trabajo
 | F3 | 3.2 Ejercicios duplicados | AUD-011 | [x] |
 | F3 | 3.3 Borrado de deportista/usuario | AUD-021 | [x] |
 | F3 | 3.4 Rollback en MissionBuilder | AUD-010 | [x] |
-| F4 | 4.0 Reproducir síntoma | AUD-005 | [ ] |
-| F4 | 4.1 Avatar versionado | AUD-004 | [ ] |
-| F4 | 4.2 Helper central de revalidación | AUD-005 | [ ] |
-| F4 | 4.3 Eliminar estados duplicados / push+refresh | AUD-005 | [ ] |
-| F4 | 4.4 Regla de arquitectura + chequeo | AUD-005 | [ ] |
+| F4 | 4.0 Reproducir síntoma | AUD-005 | [x] |
+| F4 | 4.1 Avatar versionado | AUD-004 | [x] |
+| F4 | 4.2 Helper central de revalidación | AUD-005 | [x] |
+| F4 | 4.3 Eliminar estados duplicados / push+refresh | AUD-005 | [x] |
+| F4 | 4.4 Regla de arquitectura + chequeo | AUD-005 | [x] |
 | F5 | 5.1 loading / not-found | AUD-019 | [ ] |
 | F5 | 5.2 Accesibilidad de formularios | AUD-020 | [ ] |
 | F5 | 5.3 Mensajes de error legibles | AUD-026 | [ ] |

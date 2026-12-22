@@ -171,9 +171,9 @@ Leyenda: ✅ correcto · ⚠️ parcial · ❌ roto · `?` no revisado a fondo. 
 | Misión | ✅ (con `DUPLICATE_NAME` y sobrescritura) | ✅ | ✅ | `?` | ✅ | `NewMissionForm.tsx:56-79` |
 | Plantilla de misión | `?` | `?` | `?` | `?` | `?` | `template-actions.ts:88` (revalida `/dashboard/training`) |
 | Deportista (`Member`) | ✅ | ✅ | `?` | ✅ bloquea login de `MEMBER` sin ficha activa + loguea error | ✅ | `member-actions.ts`, `packages/auth/src/config.ts` |
-| Enlace externo | ✅ | ✅ | ✅ | ✅ | ⚠️ copia local de props | `LinksManager.tsx:42,105-123` |
-| Temporada | ✅ | ✅ | ✅ | ✅ | ⚠️ copia local de props | `SeasonManager.tsx:23,61-95` |
-| Avatar | ✅ | ❌ no se ve el nuevo hasta ≤1 h | ✅ | ✅ | ✅ (⚠️ en Docker sin volumen: se pierde) | `avatar-storage.ts:34-37`, `uploads/[...path]/route.ts:42` |
+| Enlace externo | ✅ | ✅ | ✅ | ✅ | ✅ `router.refresh()` + resync con props | `LinksManager.tsx` |
+| Temporada | ✅ | ✅ | ✅ | ✅ | ✅ `router.refresh()` + resync con props | `SeasonManager.tsx` |
+| Avatar | ✅ | ✅ URL versionada (`?v=ts`) + ETag | ✅ | ✅ | ✅ (⚠️ en Docker sin volumen: se pierde hasta F8.1) | `avatar-storage.ts`, `uploads/[...path]/route.ts` |
 | Club/Tenant (super admin) | ✅ | ✅ protegido con `requireSuperAdmin` + middleware | ✅ (action protegida) | `?` | ✅ | `super-admin/page.tsx`, `auth-guard.ts` |
 Entidades no trazadas a fondo: Post/Feed, Banner, Grupo, Asistencia, Badge/Title/Frame, ApiKey/WebhookEvent, PushSubscription.
 

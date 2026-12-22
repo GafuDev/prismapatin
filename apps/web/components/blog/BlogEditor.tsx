@@ -166,7 +166,6 @@ export default function BlogEditor({ initial }: BlogEditorProps) {
       if (res.success) {
         toastSuccess(initial ? "Post actualizado" : "Post creado");
         router.push("/dashboard/blog");
-        router.refresh();
       } else {
         toastError("Error al guardar");
       }

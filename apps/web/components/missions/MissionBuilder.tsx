@@ -178,6 +178,23 @@ export default function MissionBuilder({
         restSec: ex.defaultRestSec,
       });
       if (result.success) {
+        if (result.missionExerciseId) {
+          setExercises((prev) => [
+            ...prev,
+            {
+              id: result.missionExerciseId!,
+              exerciseId: ex.id,
+              customName: null,
+              exerciseName: ex.name,
+              sets: ex.defaultSets,
+              reps: ex.defaultReps ?? null,
+              durationSec: ex.defaultDurationSec ?? null,
+              restSec: ex.defaultRestSec,
+              order: prev.length,
+              notes: null,
+            },
+          ]);
+        }
         void toastSuccess(`${ex.name} agregado`);
         router.refresh();
       } else {

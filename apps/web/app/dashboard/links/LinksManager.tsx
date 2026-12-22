@@ -1,7 +1,8 @@
 "use client";
 
 import * as React from "react";
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import { Plus, Edit2, Trash2, ExternalLink, X, ClipboardCheck } from "lucide-react";
 import {
   createLinkAction,
@@ -39,7 +40,12 @@ export default function LinksManager({
   initialLinks: ExternalLinkItem[];
   canManage: boolean;
 }) {
+  const router = useRouter();
   const [links, setLinks] = useState(initialLinks);
+
+  useEffect(() => {
+    setLinks(initialLinks);
+  }, [initialLinks]);
   const [isOpen, setIsOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [name, setName] = useState("");
@@ -71,13 +77,20 @@ export default function LinksManager({
   };
 
   const handleToggle = async (id: string) => {
+    const prevLinks = links;
+    setLinks((prev) => prev.map((l) => (l.id === id ? { ...l, isActive: !l.isActive } : l)));
     try {
       const res = await toggleLinkAction(id);
       if (res.success && res.data) {
         setLinks((prev) => prev.map((l) => (l.id === id ? { ...l, isActive: res.data!.isActive } : l)));
         await toastSuccess("Estado del enlace actualizado");
+        router.refresh();
+      } else {
+        setLinks(prevLinks);
+        await toastError("Error al alternar enlace");
       }
     } catch {
+      setLinks(prevLinks);
       await toastError("Error al alternar enlace");
     }
   };
@@ -89,13 +102,19 @@ export default function LinksManager({
       confirmButtonText: "Sí, eliminar",
     });
     if (!ok) return;
+    const prevLinks = links;
+    setLinks((prev) => prev.filter((l) => l.id !== id));
     try {
       const res = await deleteLinkAction(id);
       if (res.success) {
-        setLinks((prev) => prev.filter((l) => l.id !== id));
         await toastSuccess("Enlace eliminado");
+        router.refresh();
+      } else {
+        setLinks(prevLinks);
+        await toastError("Error al eliminar enlace");
       }
     } catch {
+      setLinks(prevLinks);
       await toastError("Error al eliminar enlace");
     }
   };
@@ -107,6 +126,7 @@ export default function LinksManager({
       setLinks((prev) => prev.map((l) => (l.id === editingId ? (res.data as ExternalLinkItem) : l)));
       await toastSuccess("Enlace actualizado");
       setIsOpen(false);
+      router.refresh();
     } else if (res.error) {
       await toastError(res.error);
     }
@@ -122,6 +142,7 @@ export default function LinksManager({
       setLinks((prev) => [res.data as ExternalLinkItem, ...prev]);
       await toastSuccess("Enlace creado exitosamente");
       setIsOpen(false);
+      router.refresh();
     } else if (res.error) {
       await toastError(res.error);
     }

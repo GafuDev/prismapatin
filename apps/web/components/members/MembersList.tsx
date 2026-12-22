@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 import MotionWrapper from "../ui/MotionWrapper";
 import MemberForm from "./MemberForm";
@@ -29,6 +30,7 @@ interface MembersListProps {
 }
 
 export default function MembersList({ initialMembers, canDelete = true }: MembersListProps) {
+  const router = useRouter();
   const [showForm, setShowForm] = useState(false);
   const [selectedMember, setSelectedMember] = useState<Member | null>(null);
   const [search, setSearch] = useState("");
@@ -52,6 +54,7 @@ export default function MembersList({ initialMembers, canDelete = true }: Member
       const res = await deleteMember(id);
       if (res.success) {
         await toastSuccess("Deportista eliminada correctamente");
+        router.refresh();
       } else {
         await toastError("No se pudo eliminar la deportista");
       }
@@ -247,7 +250,13 @@ export default function MembersList({ initialMembers, canDelete = true }: Member
       </MotionWrapper>
 
       {showForm && (
-        <MemberForm onClose={() => setShowForm(false)} onSuccess={() => setShowForm(false)} />
+        <MemberForm
+          onClose={() => setShowForm(false)}
+          onSuccess={() => {
+            setShowForm(false);
+            router.refresh();
+          }}
+        />
       )}
 
       {selectedMember && (

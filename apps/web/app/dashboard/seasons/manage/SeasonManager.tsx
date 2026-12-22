@@ -1,7 +1,8 @@
 "use client";
 
 import * as React from "react";
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import { Plus, Edit2, Trash2, X, Calendar } from "lucide-react";
 import {
   createSeasonAction,
@@ -20,7 +21,12 @@ interface SeasonItem {
 }
 
 export default function SeasonManager({ initialSeasons }: { initialSeasons: SeasonItem[] }) {
+  const router = useRouter();
   const [seasons, setSeasons] = useState(initialSeasons);
+
+  useEffect(() => {
+    setSeasons(initialSeasons);
+  }, [initialSeasons]);
   const [isOpen, setIsOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [name, setName] = useState("");
@@ -57,13 +63,19 @@ export default function SeasonManager({ initialSeasons }: { initialSeasons: Seas
     });
     if (!ok) return;
 
+    const prevSeasons = seasons;
+    setSeasons((prev) => prev.filter((s) => s.id !== id));
     try {
       const res = await deleteSeasonAction(id);
       if (res.success) {
-        setSeasons((prev) => prev.filter((s) => s.id !== id));
         await toastSuccess("Temporada eliminada");
+        router.refresh();
+      } else {
+        setSeasons(prevSeasons);
+        await toastError("Error al eliminar temporada");
       }
     } catch {
+      setSeasons(prevSeasons);
       await toastError("Error al eliminar temporada");
     }
   };
@@ -75,6 +87,7 @@ export default function SeasonManager({ initialSeasons }: { initialSeasons: Seas
       setSeasons((prev) => prev.map((s) => (s.id === editingId ? (res.data as SeasonItem) : s)));
       await toastSuccess("Temporada actualizada");
       setIsOpen(false);
+      router.refresh();
     } else if (res.error) {
       await toastError(res.error);
     }
@@ -94,6 +107,7 @@ export default function SeasonManager({ initialSeasons }: { initialSeasons: Seas
       setSeasons((prev) => [res.data as SeasonItem, ...prev]);
       await toastSuccess("Temporada creada");
       setIsOpen(false);
+      router.refresh();
     } else if (res.error) {
       await toastError(res.error);
     }

@@ -180,6 +180,6 @@ export function revalidateSuperAdmin(tenantId?: string): void {
  * Marcador explícito para mutaciones one-shot que no deben disparar re-render RSC
  * (ej. limpiar flag `pendingCelebration` tras reproducir confetti en cliente).
  */
-export function noRevalidateNeeded(_reason: string): void {
-  // intencionalmente vacío
+export function noRevalidateNeeded(reason: string): void {
+  void reason;
 }

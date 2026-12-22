@@ -203,7 +203,6 @@ async function submitBranding(tenantId: string, payload: TenantBrandingInput, ro
   if (res.success) {
     await toastSuccess("Identidad de marca actualizada con éxito");
     router.push("/super-admin");
-    router.refresh();
   } else {
     await toastError("Error al guardar la configuración");
   }

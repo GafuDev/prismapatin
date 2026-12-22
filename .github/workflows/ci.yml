@@ -24,6 +24,7 @@ jobs:
       - run: npm run db:generate
       - run: npm run typecheck
       - run: npm run lint
+      - run: node scripts/check-revalidate.mjs
 
   prisma:
     name: Prisma Validate
