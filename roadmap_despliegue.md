@@ -210,9 +210,9 @@ Fecha de auditoría: 2026-12-20 · Commit auditado: `6c987a6` (árbol de trabajo
 | F6 | 6.3 console.log / TODO | AUD-025 | [x] |
 | F6 | 6.4 Licencia | AUD-029 | [x] |
 | F6 | 6.5 README definitivo | AUD-017 | [x] |
-| F7 | 7.1 Medición Lighthouse | AUD-028 | [ ] |
-| F7 | 7.2 CSP | AUD-012 | [ ] |
-| F7 | 7.3 Cabeceras duplicadas | AUD-024 | [ ] |
+| F7 | 7.1 Medición Lighthouse | AUD-028 | [ ] (pendiente BD/servidor runtime para medir `/` y `/dashboard/*`) |
+| F7 | 7.2 CSP | AUD-012 | [x] (pendiente `curl -sI` en dominio HTTPS y consola browser en staging) |
+| F7 | 7.3 Cabeceras duplicadas | AUD-024 | [x] (pendiente `curl -I` contra Caddy en staging/prod) |
 | F8 | 8.1 Volumen de uploads | AUD-002 | [ ] |
 | F8 | 8.2 Migraciones en deploy | AUD-008 | [ ] |
 | F8 | 8.3 Backups reales + restore | AUD-009 | [ ] |

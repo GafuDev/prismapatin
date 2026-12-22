@@ -31,4 +31,19 @@ describe("CSP y cabeceras de seguridad (AUD-012, AUD-024)", () => {
     expect(src).toContain("HEX_COLOR_RE");
     expect(src).toContain("sanitizeHexColor");
   });
+
+  it("evita cabeceras de seguridad duplicadas entre middleware y Caddy (AUD-024)", () => {
+    const mwSrc = fs.readFileSync(path.resolve(__dirname, "../middleware.ts"), "utf8");
+    expect(mwSrc).not.toContain('"X-Frame-Options"');
+    expect(mwSrc).not.toContain('"Strict-Transport-Security"');
+    expect(mwSrc).not.toContain('"Referrer-Policy"');
+
+    for (const file of ["../../Caddyfile.prod", "../../Caddyfile.staging"]) {
+      const caddy = fs.readFileSync(path.resolve(__dirname, "../", file), "utf8");
+      expect(caddy).toContain('X-Frame-Options "DENY"');
+      expect(caddy).toContain('Referrer-Policy "strict-origin-when-cross-origin"');
+      expect(caddy).toContain('X-Content-Type-Options "nosniff"');
+      expect(caddy).toContain("Strict-Transport-Security");
+    }
+  });
 });

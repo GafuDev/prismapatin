@@ -151,13 +151,9 @@ function withSecurityHeaders(
   try {
     response.headers.set("x-request-id", requestId);
     response.headers.set("x-correlation-id", requestId);
-    response.headers.set("X-Frame-Options", "DENY");
-    response.headers.set("X-Content-Type-Options", "nosniff");
-    response.headers.set("Referrer-Policy", "no-referrer");
-    response.headers.set(
-      "Strict-Transport-Security",
-      "max-age=31536000; includeSubDomains; preload"
-    );
+    // HSTS, X-Frame-Options, X-Content-Type-Options y Referrer-Policy se emiten
+    // únicamente en Caddy (Caddyfile.prod/staging) para evitar cabeceras duplicadas
+    // o contradictorias (AUD-024).
     response.headers.set("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
     response.headers.set("Content-Security-Policy", buildCspHeader(process.env.NODE_ENV === "production"));
     if (process.env.CSP_REPORT_ONLY === "true") {
