@@ -7,18 +7,15 @@ import { getServerSession } from "next-auth";
 import type { Session } from "next-auth";
 import { authOptions } from "@repo/auth";
 import { prisma } from "@repo/db";
-import { revalidatePath } from "next/cache";
+import { revalidateAvatar } from "../../lib/revalidate";
 import { withActionLogging } from "../../lib/action-logger";
 import { processAvatar } from "../../lib/image-utils";
 import { saveAvatar, deleteAvatar, versionedAvatarUrl } from "../../lib/avatar-storage";
 import { rateLimit } from "../../lib/rate-limit";
 
-// Revalida las páginas públicas y privadas que muestran el avatar
+// Revalida las páginas que muestran el avatar (incluido el layout del dashboard)
 function revalidateAvatarPaths(): void {
-  revalidatePath("/dashboard/profile");
-  revalidatePath("/dashboard/feed");
-  revalidatePath("/dashboard/ranking");
-  revalidatePath("/dashboard/members");
+  revalidateAvatar();
 }
 
 // Resuelve y autoriza el miembro a modificar según sesión y rol

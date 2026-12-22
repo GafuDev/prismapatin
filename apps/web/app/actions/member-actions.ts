@@ -7,7 +7,7 @@ import { logger } from "@repo/logger";
 import { getServerSession } from "next-auth";
 import type { Session } from "next-auth";
 import { authOptions } from "@repo/auth";
-import { revalidatePath } from "next/cache";
+import { revalidateMembers } from "../../lib/revalidate";
 import { withActionLogging } from "../../lib/action-logger";
 import { sendGuardianConsentEmail } from "../../lib/email";
 import { calculateAge } from "../../lib/date-utils";
@@ -146,12 +146,12 @@ async function executeMemberCreation(
     if (existing) return { errors: { email: ["Ya existe un usuario con este correo electrónico."] } };
 
     const res = await createMemberWithUser(data, tenantId, birthDate, isMinor);
-    revalidatePath("/dashboard/members");
+    revalidateMembers();
     return { success: true, data: { memberId: res.member.id, tempPassword: res.tempPassword, memberEmail: res.email } };
   }
 
   const res = await createMemberOnly(data, tenantId, birthDate, isMinor);
-  revalidatePath("/dashboard/members");
+  revalidateMembers();
   return { success: true, data: { memberId: res.member.id } };
 }
 
@@ -233,7 +233,7 @@ export const revokeGuardianConsentAction = withActionLogging(
         where: { id: memberId },
         data: { guardianConsent: false, consentStatus: "REVOKED", consentDate: null }
       });
-      revalidatePath("/dashboard/members");
+      revalidateMembers();
       return { success: true, error: null, data: null };
     } catch {
       return { success: false, error: "INTERNAL_SERVER_ERROR", data: null };
@@ -255,7 +255,7 @@ export const deleteMember = withActionLogging("deleteMember", async (id: string)
       return { success: false, error: "NOT_FOUND", data: null };
     }
     await prisma.member.delete({ where: { id: existing.id } });
-    revalidatePath("/dashboard/members");
+    revalidateMembers();
     return { success: true, error: null, data: null };
   } catch (error) {
     logger.error("[deleteMember] Error al eliminar deportista", error, { memberId: id });

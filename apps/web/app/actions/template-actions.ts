@@ -5,7 +5,7 @@ import { prisma } from "@repo/db";
 import { getServerSession } from "next-auth";
 import type { Session } from "next-auth";
 import { authOptions } from "@repo/auth";
-import { revalidatePath } from "next/cache";
+import { revalidateTrainingTemplates, revalidateTrainingMissions } from "../../lib/revalidate";
 import { withActionLogging } from "@repo/logger/server";
 
 // Schema para UN ejercicio dentro de una plantilla
@@ -85,7 +85,7 @@ export async function createCustomTemplateAction(input: unknown): Promise<Create
       if (!parsed.success) return { success: false, error: "BAD_REQUEST" };
 
       const result = await executeCreateTemplate(session.user.tenantId, parsed.data);
-      if (result.success) revalidatePath("/dashboard/training");
+      if (result.success) revalidateTrainingTemplates();
       return result;
     } catch {
       return { success: false, error: "INTERNAL_ERROR" };
@@ -120,7 +120,7 @@ export async function updateCustomTemplateAction(templateId: string, input: unkn
           exercises: parsed.data.exercises as never,
         },
       });
-      revalidatePath("/dashboard/training");
+      revalidateTrainingTemplates();
       return { success: true };
     } catch {
       return { success: false, error: "INTERNAL_ERROR" };
@@ -140,7 +140,7 @@ export async function deleteCustomTemplateAction(templateId: string) {
       if (!existing) return { success: false, error: "NOT_FOUND" };
 
       await prisma.missionTemplate.delete({ where: { id: templateId } });
-      revalidatePath("/dashboard/training");
+      revalidateTrainingTemplates();
       return { success: true };
     } catch {
       return { success: false, error: "INTERNAL_ERROR" };
@@ -188,8 +188,8 @@ export async function applyCustomTemplateAction(templateId: string) {
           },
         },
       });
-      revalidatePath("/dashboard/training");
-      revalidatePath("/dashboard/training/missions");
+      revalidateTrainingTemplates();
+      revalidateTrainingMissions(mission.id);
       return { success: true, missionId: mission.id };
     } catch {
       return { success: false, error: "INTERNAL_ERROR" };

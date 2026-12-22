@@ -11,7 +11,7 @@ import { prisma } from "@repo/db";
 import { logger } from "@repo/logger";
 import { getServerSession, type Session } from "next-auth";
 import { authOptions } from "@repo/auth";
-import { revalidatePath } from "next/cache";
+import { revalidateFeed } from "../../lib/revalidate";
 import { rateLimit } from "../../lib/rate-limit";
 import { withActionLogging } from "../../lib/action-logger";
 
@@ -115,7 +115,7 @@ export const toggleReactionAction = withActionLogging(
         });
       }
 
-      revalidatePath("/dashboard/feed");
+      revalidateFeed();
       return { success: true, error: null, data: { toggled: !existing } };
     } catch (error) {
       logger.error("[toggleReactionAction] Error", { error });

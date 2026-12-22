@@ -5,7 +5,7 @@ import { getServerSession, type Session } from "next-auth";
 import { authOptions } from "@repo/auth";
 import { prisma } from "@repo/db";
 import { logger } from "@repo/logger";
-import { revalidatePath } from "next/cache";
+import { revalidateMembers } from "../../lib/revalidate";
 import { withActionLogging } from "../../lib/action-logger";
 import { validatePasswordComplexity } from "../../lib/password-utils";
 
@@ -94,9 +94,7 @@ export const updateMemberAction = withActionLogging(
         }
       });
 
-      revalidatePath("/dashboard/members");
-      revalidatePath(`/dashboard/members/${memberId}`);
-      revalidatePath("/dashboard/profile");
+      revalidateMembers(memberId);
 
       return { success: true, error: null, data: updated };
     } catch (error) {

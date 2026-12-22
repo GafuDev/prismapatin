@@ -10,7 +10,7 @@ import type { Session } from "next-auth";
 import { authOptions } from "@repo/auth";
 import { prisma } from "@repo/db";
 import { z } from "zod";
-import { revalidatePath } from "next/cache";
+import { revalidateMissionProgress } from "../../lib/revalidate";
 import {
   completeMemberMission,
   ensureDefaultMissions,
@@ -135,8 +135,7 @@ async function executeCompleteMission(memberId: string, tenantId: string, missio
   const newLevel = calculateLevelProgress(after._sum.points ?? 0).currentLevel;
   const levelUp = newLevel > beforeLevel;
 
-  revalidatePath("/dashboard/missions");
-  revalidatePath("/dashboard/profile");
+  revalidateMissionProgress();
   return { success: true, levelUp, newLevel: levelUp ? newLevel : undefined, badgesAwarded: badgeResult.awarded };
 }
 

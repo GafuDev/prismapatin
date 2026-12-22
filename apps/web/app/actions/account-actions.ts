@@ -4,7 +4,7 @@ import { z } from "zod";
 import { prisma } from "@repo/db";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@repo/auth";
-import { revalidatePath } from "next/cache";
+import { revalidateAccount } from "../../lib/revalidate";
 import { withActionLogging } from "../../lib/action-logger";
 
 // Schema interno sin export (regla use server)
@@ -28,8 +28,7 @@ async function saveMemberAccount(memberId: string, data: AccountData) {
       email: data.email?.trim() || null,
     },
   });
-  revalidatePath("/dashboard/settings/account");
-  revalidatePath("/dashboard/profile");
+  revalidateAccount();
 }
 
 // Actualiza los datos personales del miembro autenticado

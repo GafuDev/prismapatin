@@ -22,7 +22,7 @@ import type { Skill, Progress } from "@repo/db";
 import { logger } from "@repo/logger";
 import { getServerSession, type Session } from "next-auth";
 import { authOptions } from "@repo/auth";
-import { revalidatePath } from "next/cache";
+import { revalidateProgress } from "../../lib/revalidate";
 import { z } from "zod";
 import { awardSystemPoints } from "./gamification-actions";
 import { withActionLogging } from "../../lib/action-logger";
@@ -198,8 +198,7 @@ export const updateSkillProgress = withActionLogging(
     }
 
     // Invalidamos el caché de las páginas relacionadas con el progreso
-    revalidatePath("/dashboard/progress");
-    revalidatePath("/dashboard/profile");
+    revalidateProgress();
 
     return { success: true, error: null, data: progress };
   } catch (error) {

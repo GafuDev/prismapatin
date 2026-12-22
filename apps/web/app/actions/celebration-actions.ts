@@ -8,6 +8,7 @@ import type { Session } from "next-auth";
 import { authOptions } from "@repo/auth";
 import { prisma, Prisma } from "@repo/db";
 import { withActionLogging } from "@repo/logger/server";
+import { noRevalidateNeeded } from "../../lib/revalidate";
 
 export async function consumeCelebrationAction(
   explicitMemberId?: string
@@ -35,6 +36,7 @@ export async function consumeCelebrationAction(
       where: { id: memberId },
       data: { pendingCelebration: Prisma.DbNull },
     });
+    noRevalidateNeeded("consumeCelebrationAction limpia flag tras mostrar confetti sin re-render RSC");
 
     return { success: true };
   })();

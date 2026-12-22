@@ -8,7 +8,7 @@ import { getServerSession } from "next-auth";
 import type { Session } from "next-auth";
 import { authOptions } from "@repo/auth";
 import { prisma } from "@repo/db";
-import { revalidatePath } from "next/cache";
+import { revalidateGroups } from "../../lib/revalidate";
 import { withActionLogging } from "@repo/logger/server";
 
 export type GroupSummary = {
@@ -74,8 +74,7 @@ export async function createGroup(
           name: parsed.data,
         },
       });
-      revalidatePath("/dashboard/settings/groups");
-      revalidatePath("/dashboard/links");
+      revalidateGroups();
       return { success: true, id: group.id };
     } catch {
       return { success: false, error: "Ya existe un grupo con ese nombre" };
@@ -102,8 +101,7 @@ export async function updateGroup(
         where: { id: parsedId.data, tenantId: auth.tenantId },
         data: { name: parsedName.data },
       });
-      revalidatePath("/dashboard/settings/groups");
-      revalidatePath("/dashboard/links");
+      revalidateGroups();
       return { success: true };
     } catch {
       return { success: false, error: "Error al actualizar grupo" };
@@ -125,8 +123,7 @@ export async function deleteGroup(
       await prisma.group.delete({
         where: { id: parsedId.data, tenantId: auth.tenantId },
       });
-      revalidatePath("/dashboard/settings/groups");
-      revalidatePath("/dashboard/links");
+      revalidateGroups();
       return { success: true };
     } catch {
       return { success: false, error: "Error al eliminar grupo" };
@@ -159,8 +156,7 @@ export async function addMemberToGroup(
       create: { memberId: member.id, groupId: group.id },
       update: {},
     });
-    revalidatePath("/dashboard/settings/groups");
-    revalidatePath("/dashboard/links");
+    revalidateGroups();
     return { success: true };
   })();
 }
@@ -181,8 +177,7 @@ export async function removeMemberFromGroup(
       await prisma.memberGroup.delete({
         where: { memberId_groupId: { memberId: parsedM.data, groupId: parsedG.data } },
       });
-      revalidatePath("/dashboard/settings/groups");
-      revalidatePath("/dashboard/links");
+      revalidateGroups();
       return { success: true };
     } catch {
       return { success: false, error: "No se pudo remover miembro" };

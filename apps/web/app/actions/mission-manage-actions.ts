@@ -7,7 +7,7 @@ import { authOptions } from "@repo/auth";
 import { prisma } from "@repo/db";
 import { logger } from "@repo/logger";
 import { withActionLogging } from "@repo/logger/server";
-import { revalidatePath } from "next/cache";
+import { revalidateTrainingMissions } from "../../lib/revalidate";
 import { canCreateMission } from "../../lib/plan-guard";
 import { MISSION_TEMPLATES } from "../../lib/mission-templates";
 
@@ -73,9 +73,8 @@ async function getNextOrder(missionId: string): Promise<number> {
   return (last?.order ?? -1) + 1;
 }
 
-function revalidateMissionPaths() {
-  revalidatePath("/dashboard/missions");
-  revalidatePath("/dashboard/missions/manage");
+function revalidateMissionPaths(missionId?: string) {
+  revalidateTrainingMissions(missionId);
 }
 
 async function checkDuplicateMission(tenantId: string, name: string) {
@@ -199,8 +198,8 @@ export async function addExerciseToMissionAction(input: unknown) {
       const created = await prisma.missionExercise.create({
         data: { missionId, exerciseId: exerciseId ?? null, customName: customName ?? null, sets, reps: reps ?? null, durationSec: durationSec ?? null, restSec, notes: notes ?? null, order },
       });
-      revalidatePath("/dashboard/missions/manage");
-      return { success: true, missionExerciseId: created.id };
+      revalidateTrainingMissions(missionId);
+      return { success: true, missionExerciseId: created.id, created };
     } catch {
       return { success: false, error: "INTERNAL_ERROR" };
     }
@@ -217,12 +216,12 @@ export async function updateMissionExerciseAction(
 
     const existing = await prisma.missionExercise.findFirst({
       where: { id: missionExerciseId, mission: { tenantId: session.user.tenantId } },
-      select: { id: true },
+      select: { id: true, missionId: true },
     });
     if (!existing) return { success: false, error: "NOT_FOUND" };
 
     await prisma.missionExercise.update({ where: { id: missionExerciseId }, data });
-    revalidatePath("/dashboard/missions/manage");
+    revalidateTrainingMissions(existing.missionId);
     return { success: true };
   })();
 }
@@ -238,7 +237,7 @@ export async function deleteMissionExerciseAction(missionExerciseId: string) {
     if (!existing) return { success: false, error: "NOT_FOUND" };
 
     await prisma.missionExercise.delete({ where: { id: missionExerciseId } });
-    revalidatePath("/dashboard/missions/manage");
+    revalidateTrainingMissions(existing.missionId);
     return { success: true };
   })();
 }
@@ -253,7 +252,7 @@ export async function reorderMissionExercisesAction(missionId: string, orderedId
       await prisma.$transaction(
         orderedIds.map((id, index) => prisma.missionExercise.update({ where: { id }, data: { order: index } }))
       );
-      revalidatePath("/dashboard/missions/manage");
+      revalidateTrainingMissions(missionId);
       return { success: true };
     } catch {
       return { success: false, error: "INTERNAL_ERROR" };
@@ -271,7 +270,7 @@ export async function updateMissionDurationAction(missionId: string, durationMin
     try {
       await assertMissionOwnership(missionId, session.user.tenantId);
       await prisma.mission.update({ where: { id: missionId }, data: { durationMinutes } });
-      revalidatePath("/dashboard/missions/manage");
+      revalidateTrainingMissions(missionId);
       return { success: true };
     } catch {
       return { success: false, error: "INTERNAL_ERROR" };
@@ -318,7 +317,7 @@ export async function createMissionFromTemplateAction(templateKey: string) {
           },
         },
       });
-      revalidatePath("/dashboard/missions/manage");
+      revalidateTrainingMissions(mission.id);
       return { success: true, missionId: mission.id };
     } catch {
       return { success: false, error: "INTERNAL_ERROR" };

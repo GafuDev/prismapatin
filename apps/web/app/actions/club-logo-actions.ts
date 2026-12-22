@@ -3,7 +3,7 @@
 import { getServerSession } from "next-auth";
 import { authOptions } from "@repo/auth";
 import { prisma } from "@repo/db";
-import { revalidatePath } from "next/cache";
+import { revalidateClubProfile } from "../../lib/revalidate";
 import { processAvatar } from "../../lib/image-utils";
 import { saveAvatar, versionedAvatarUrl } from "../../lib/avatar-storage";
 import { withActionLogging } from "../../lib/action-logger";
@@ -39,8 +39,7 @@ export const uploadClubLogoAction = withActionLogging(
             });
 
             logger.info("Logo del club actualizado", { tenantId: session.user.tenantId });
-            revalidatePath("/dashboard/settings/profile");
-            revalidatePath("/dashboard");
+            revalidateClubProfile();
 
             return { success: true, logoUrl };
         } catch (error) {

@@ -7,7 +7,7 @@ import { getServerSession } from "next-auth";
 import type { Session } from "next-auth";
 import { authOptions } from "@repo/auth";
 import { prisma } from "@repo/db";
-import { revalidatePath } from "next/cache";
+import { revalidateAvatar } from "../../lib/revalidate";
 import { withActionLogging } from "@repo/logger/server";
 
 export interface FrameInfo {
@@ -130,11 +130,7 @@ export async function equipFrameAction(frameId: string): Promise<{
       data: { equippedFrameId: targetFrame.id },
     });
 
-    revalidatePath("/dashboard");
-    revalidatePath("/dashboard/profile");
-    revalidatePath("/dashboard/feed");
-    revalidatePath("/dashboard/ranking");
-    revalidatePath("/dashboard/members");
+    revalidateAvatar();
 
     return { success: true };
   })();

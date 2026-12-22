@@ -5,7 +5,7 @@ import type { Session } from "next-auth";
 import { authOptions } from "@repo/auth";
 import { prisma } from "@repo/db";
 import { logger } from "@repo/logger";
-import { revalidatePath } from "next/cache";
+import { revalidateSeasons } from "../../lib/revalidate";
 import { withActionLogging } from "../../lib/action-logger";
 import { canCreateSeason } from "../../lib/plan-guard";
 
@@ -22,8 +22,7 @@ function checkSeasonPermissions(session: Session | null): boolean {
 }
 
 function revalidateSeasonPaths() {
-  revalidatePath("/dashboard/seasons");
-  revalidatePath("/dashboard/seasons/manage");
+  revalidateSeasons();
 }
 
 function validateSeasonDates(startsAt: Date, endsAt: Date): string | null {

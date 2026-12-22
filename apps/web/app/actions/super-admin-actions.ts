@@ -9,7 +9,7 @@ import { authOptions } from "@repo/auth";
 import { prisma } from "@repo/db";
 import type { PlanTier, Prisma } from "@repo/db";
 import { z } from "zod";
-import { revalidatePath } from "next/cache";
+import { revalidateSuperAdmin } from "../../lib/revalidate";
 import { withActionLogging } from "../../lib/action-logger";
 import { logger } from "@repo/logger";
 
@@ -89,9 +89,7 @@ export const updateTenantBranding = withActionLogging(
       data: buildBrandingUpdateData(parsed.data),
     });
 
-    revalidatePath("/super-admin");
-    revalidatePath(`/super-admin/tenants/${tenantId}`);
-    revalidatePath("/dashboard");
+    revalidateSuperAdmin(tenantId);
     return { success: true };
   }
 );
@@ -128,7 +126,7 @@ export const createTenantWithOwner = withActionLogging(
         },
       });
 
-      revalidatePath("/super-admin");
+      revalidateSuperAdmin(tenant.id);
       return { success: true, data: { tenantId: tenant.id } };
     } catch {
       return { success: false, error: "slug_already_exists" };
@@ -149,9 +147,7 @@ async function applyTenantPlanUpdate(data: z.infer<typeof updatePlanSchema>) {
 }
 
 function revalidatePlanPaths(tenantId: string) {
-  revalidatePath("/super-admin");
-  revalidatePath(`/super-admin/tenants/${tenantId}`);
-  revalidatePath("/dashboard");
+  revalidateSuperAdmin(tenantId);
 }
 
 // Actualiza el plan y límites de un tenant desde super admin

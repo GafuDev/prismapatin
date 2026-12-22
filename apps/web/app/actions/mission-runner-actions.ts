@@ -4,7 +4,7 @@ import { getServerSession } from "next-auth";
 import type { Session } from "next-auth";
 import { authOptions } from "@repo/auth";
 import { prisma } from "@repo/db";
-import { revalidatePath } from "next/cache";
+import { revalidateMissionProgress } from "../../lib/revalidate";
 import { withActionLogging } from "@repo/logger/server";
 import { awardSystemPoints } from "./gamification-actions";
 import { emitMissionCompletedPost } from "../../services/gamification/mission-feed";
@@ -123,7 +123,7 @@ async function executeStartMission(missionId: string): Promise<StartMissionResul
     if (earlyReturn) return earlyReturn;
 
     const mm = await upsertMemberMissionStart(member.id, mission.id, periodKey, existing?.id);
-    revalidatePath("/dashboard/missions");
+    revalidateMissionProgress();
     return { success: true, memberMissionId: mm.id, alreadyStarted: false };
   } catch {
     return { success: false, error: "INTERNAL_ERROR" };
@@ -181,8 +181,7 @@ async function finishWithPoints(
     xpReward: mm.mission.xpReward,
     rpe: rpe ?? null,
   }).catch(() => {});
-  revalidatePath("/dashboard/missions");
-  revalidatePath("/dashboard/profile");
+  revalidateMissionProgress();
   return {
     success: true,
     requiresProof: false as const,
@@ -208,7 +207,7 @@ async function finishWithProof(
       rpe: rpe ?? null,
     },
   });
-  revalidatePath("/dashboard/missions");
+  revalidateMissionProgress();
   return { success: true, requiresProof: true as const, memberMissionId: mmId };
 }
 

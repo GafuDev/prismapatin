@@ -33,7 +33,7 @@ import { prisma } from "@repo/db";
 import { logger } from "@repo/logger";
 import { getServerSession, type Session } from "next-auth";
 import { authOptions } from "@repo/auth";
-import { revalidatePath } from "next/cache";
+import { revalidateGamification, revalidateClubProfile } from "../../lib/revalidate";
 import { evaluateAndAwardBadges } from "../../services/gamification/badge-engine";
 import { evaluateAndAwardTitles } from "../../services/gamification/title-engine";
 import { evaluateAndAwardStreak } from "../../services/gamification/streak-service";
@@ -170,10 +170,7 @@ export const assignManualPoints = withActionLogging(
         streakRewards: streakResult.rewarded
       });
 
-      revalidatePath("/dashboard/profile");
-      revalidatePath("/dashboard/members");
-      revalidatePath("/dashboard/progress");
-      revalidatePath("/dashboard/feed");
+      revalidateGamification();
 
       return { success: true, error: null, data: { newTotal: badgeResult.totalXp } };
     } catch (error) {
@@ -305,9 +302,7 @@ export const awardSystemPoints = withActionLogging(
 
       await sendGamificationPush(memberId, badgeResult.awarded, titleResult.unlocked);
 
-      revalidatePath("/dashboard/profile");
-      revalidatePath("/dashboard/progress");
-      revalidatePath("/dashboard/feed");
+      revalidateGamification();
 
       return { success: true, error: null, data: { newTotal: badgeResult.totalXp } };
     } catch (error) {
@@ -409,8 +404,7 @@ export const awardBadge = withActionLogging(
       });
 
       logger.info("Badge otorgada manualmente", { memberId, badgeId });
-      revalidatePath("/dashboard/profile");
-      revalidatePath("/dashboard/members");
+      revalidateGamification();
       return { success: true, error: null, data: null };
     } catch (error) {
       logger.error("[awardBadge] Error", {
@@ -464,7 +458,7 @@ export const setActiveTitle = withActionLogging(
         where: { memberId_titleId: { memberId: member.id, titleId: title.id } },
         data: { isActive: parsed.data.active }
       });
-      revalidatePath("/dashboard/settings");
+      revalidateClubProfile();
       return { success: true, error: null, data: null };
     } catch (error) {
       logger.error("[setActiveTitle] Error", {

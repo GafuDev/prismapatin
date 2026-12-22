@@ -5,7 +5,7 @@ import { prisma } from "@repo/db";
 import { getServerSession } from "next-auth";
 import type { Session } from "next-auth";
 import { authOptions } from "@repo/auth";
-import { revalidatePath } from "next/cache";
+import { revalidateBanners } from "../../lib/revalidate";
 import { withActionLogging } from "../../lib/action-logger";
 
 const bannerInputSchema = z.object({
@@ -52,8 +52,7 @@ async function insertBanner(tenantId: string, data: BannerInput) {
       endsAt: parseDateOrNull(data.endsAt),
     },
   });
-  revalidatePath("/dashboard");
-  revalidatePath("/dashboard/settings/banners");
+  revalidateBanners();
   return { success: true as const, bannerId: banner.id };
 }
 
@@ -97,8 +96,7 @@ export async function updateBannerAction(bannerId: string, input: unknown) {
       },
     });
 
-    revalidatePath("/dashboard");
-    revalidatePath("/dashboard/settings/banners");
+    revalidateBanners();
     return { success: true };
   })();
 }
@@ -119,8 +117,7 @@ export async function toggleBannerAction(bannerId: string) {
       data: { isActive: nextActive },
     });
 
-    revalidatePath("/dashboard");
-    revalidatePath("/dashboard/settings/banners");
+    revalidateBanners();
     return { success: true, isActive: nextActive };
   })();
 }
@@ -136,8 +133,7 @@ export async function deleteBannerAction(bannerId: string) {
     if (!existing) return { success: false, error: "NOT_FOUND" };
 
     await prisma.newsBanner.delete({ where: { id: bannerId } });
-    revalidatePath("/dashboard");
-    revalidatePath("/dashboard/settings/banners");
+    revalidateBanners();
     return { success: true };
   })();
 }

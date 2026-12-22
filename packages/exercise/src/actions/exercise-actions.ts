@@ -19,8 +19,10 @@ async function getAuthorizedSession() {
 }
 
 function revalidateExercisePaths() {
-  revalidatePath("/dashboard/training");
-  revalidatePath("/dashboard/exercises");
+  revalidatePath("/dashboard/training/exercises");
+  revalidatePath("/dashboard/training/templates");
+  revalidatePath("/dashboard/training/missions/new");
+  revalidatePath("/dashboard/training/missions/[id]", "page");
 }
 
 export async function getExercisesAction() {

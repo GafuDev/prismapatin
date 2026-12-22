@@ -12,7 +12,7 @@ import { prisma } from "@repo/db";
 import { logger } from "@repo/logger";
 import { getServerSession, type Session } from "next-auth";
 import { authOptions } from "@repo/auth";
-import { revalidatePath } from "next/cache";
+import { revalidateFeed } from "../../lib/revalidate";
 import { withActionLogging } from "../../lib/action-logger";
 
 const hidePostSchema = z.object({
@@ -71,7 +71,7 @@ export const hidePostAction = withActionLogging(
         reason: parsed.data.reason
       });
 
-      revalidatePath("/dashboard/feed");
+      revalidateFeed();
       return { success: true, error: null, data: { postId } };
     } catch (error) {
       logger.error("[hidePostAction] Error", { error });

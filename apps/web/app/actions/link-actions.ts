@@ -8,7 +8,7 @@ import { getServerSession } from "next-auth";
 import type { Session } from "next-auth";
 import { authOptions } from "@repo/auth";
 import { prisma } from "@repo/db";
-import { revalidatePath } from "next/cache";
+import { revalidateTrainingLinks } from "../../lib/revalidate";
 import { withActionLogging } from "@repo/logger/server";
 import { canCreateExternalLink } from "../../lib/plan-guard";
 import * as att from "./attendance-actions";
@@ -172,8 +172,7 @@ export async function createLinkAction(data: LinkInput) {
       });
 
       await persistAudience(prisma, link.id, session!.user.tenantId, data.audience);
-      revalidatePath("/dashboard/links");
-      revalidatePath("/dashboard/training/links");
+      revalidateTrainingLinks();
       return { success: true, error: null, data: link };
     } catch {
       return { success: false, error: "INTERNAL_SERVER_ERROR", data: null };
@@ -207,8 +206,7 @@ export async function updateLinkAction(id: string, data: Partial<LinkInput>) {
       if (data.audience) {
         await persistAudience(prisma, existing.id, session!.user.tenantId, data.audience);
       }
-      revalidatePath("/dashboard/links");
-      revalidatePath("/dashboard/training/links");
+      revalidateTrainingLinks();
       return { success: true, error: null, data: updated };
     } catch {
       return { success: false, error: "INTERNAL_SERVER_ERROR", data: null };
@@ -232,8 +230,7 @@ export async function toggleLinkAction(id: string) {
         data: { isActive: !existing.isActive },
       });
 
-      revalidatePath("/dashboard/links");
-      revalidatePath("/dashboard/training/links");
+      revalidateTrainingLinks();
       return { success: true, error: null, data: updated };
     } catch {
       return { success: false, error: "INTERNAL_SERVER_ERROR", data: null };
@@ -251,8 +248,7 @@ export async function deleteLinkAction(id: string) {
         where: { id, tenantId: session!.user.tenantId },
       });
 
-      revalidatePath("/dashboard/links");
-      revalidatePath("/dashboard/training/links");
+      revalidateTrainingLinks();
       return { success: true, error: null, data: null };
     } catch {
       return { success: false, error: "INTERNAL_SERVER_ERROR", data: null };
@@ -271,8 +267,7 @@ export async function updateLinkAudienceAction(linkId: string, audience: Audienc
     if (!link) return { success: false, error: "NOT_FOUND" };
 
     await persistAudience(prisma, linkId, session!.user.tenantId, audience);
-    revalidatePath("/dashboard/links");
-    revalidatePath("/dashboard/training/links");
+    revalidateTrainingLinks();
     return { success: true };
   })();
 }

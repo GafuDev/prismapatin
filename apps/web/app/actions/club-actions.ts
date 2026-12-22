@@ -4,7 +4,7 @@ import { getServerSession, type Session } from "next-auth";
 import { authOptions } from "@repo/auth";
 import { prisma } from "@repo/db";
 import { logger } from "@repo/logger";
-import { revalidatePath } from "next/cache";
+import { revalidateClubProfile } from "../../lib/revalidate";
 import { withActionLogging } from "../../lib/action-logger";
 
 export interface UpdateClubProfileInput {
@@ -49,8 +49,7 @@ export const updateClubProfileAction = withActionLogging(
       });
 
       logger.info("Perfil de club actualizado", { tenantId: session.user.tenantId });
-      revalidatePath("/dashboard/settings/profile");
-      revalidatePath("/dashboard");
+      revalidateClubProfile();
 
       return { success: true, error: null, data: updated };
     } catch (error) {

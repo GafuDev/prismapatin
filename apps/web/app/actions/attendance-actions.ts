@@ -7,7 +7,7 @@ import { getServerSession } from "next-auth";
 import type { Session } from "next-auth";
 import { authOptions } from "@repo/auth";
 import { prisma } from "@repo/db";
-import { revalidatePath } from "next/cache";
+import { revalidateAttendance } from "../../lib/revalidate";
 import { withActionLogging } from "@repo/logger/server";
 
 function isStaffSession(session: Session | null): boolean {
@@ -61,9 +61,7 @@ export async function markAttendanceAction(
         markedAt: new Date(),
       },
     });
-    revalidatePath("/dashboard/attendance");
-    revalidatePath("/dashboard/links");
-    revalidatePath("/dashboard/profile");
+    revalidateAttendance();
     return { success: true };
   })();
 }
@@ -80,9 +78,7 @@ export async function markAttendanceBatchAction(
     for (const item of records) {
       await markAttendanceAction(linkId, item.memberId, item.status);
     }
-    revalidatePath("/dashboard/attendance");
-    revalidatePath("/dashboard/links");
-    revalidatePath("/dashboard/profile");
+    revalidateAttendance();
     return { success: true };
   })();
 }
@@ -119,9 +115,7 @@ export async function selfCheckInAction(linkId: string) {
         markedAt: new Date(),
       },
     });
-    revalidatePath("/dashboard/attendance");
-    revalidatePath("/dashboard/links");
-    revalidatePath("/dashboard/profile");
+    revalidateAttendance();
     return { success: true };
   })();
 }

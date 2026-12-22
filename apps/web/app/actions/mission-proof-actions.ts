@@ -4,7 +4,7 @@ import { getServerSession } from "next-auth";
 import type { Session } from "next-auth";
 import { authOptions } from "@repo/auth";
 import { prisma } from "@repo/db";
-import { revalidatePath } from "next/cache";
+import { revalidateMissionReview } from "../../lib/revalidate";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { withActionLogging } from "@repo/logger/server";
@@ -114,8 +114,7 @@ async function executeSubmitProof(
       data: { proofUrl, proofNote: note, proofStatus: "SUBMITTED" },
     });
     await notifyCoachesNewProof(member.tenantId, `${member.firstName} ${member.lastName}`, mm.mission.name);
-    revalidatePath("/dashboard/missions");
-    revalidatePath("/dashboard/training/review");
+    revalidateMissionReview();
     return { success: true, proofUrl };
   } catch {
     return { success: false, error: "INTERNAL_ERROR" };
@@ -215,9 +214,7 @@ async function handleReviewApproval(
   note?: string
 ): Promise<ReviewProofResult> {
   const result = await approveProof(mm, reviewerId, note);
-  revalidatePath("/dashboard/training/review");
-  revalidatePath("/dashboard/missions");
-  revalidatePath("/dashboard/profile");
+  revalidateMissionReview();
   return {
     success: true,
     approved: true,
@@ -232,8 +229,7 @@ async function handleReviewRejection(
   note?: string
 ): Promise<ReviewProofResult> {
   await rejectProof(mm, reviewerId, note);
-  revalidatePath("/dashboard/training/review");
-  revalidatePath("/dashboard/missions");
+  revalidateMissionReview();
   return { success: true, approved: false };
 }
 

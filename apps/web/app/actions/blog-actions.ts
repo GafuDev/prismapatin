@@ -5,7 +5,7 @@ import { prisma } from "@repo/db";
 import { getServerSession } from "next-auth";
 import type { Session } from "next-auth";
 import { authOptions } from "@repo/auth";
-import { revalidatePath } from "next/cache";
+import { revalidateBlog } from "../../lib/revalidate";
 import { withActionLogging } from "../../lib/action-logger";
 
 // Schema de validacion para articulos del blog (sin export)
@@ -70,7 +70,7 @@ async function insertPost(session: Session, data: PostInput) {
     },
   });
 
-  revalidatePath("/dashboard/blog");
+  revalidateBlog();
   return { success: true, postId: post.id, slug: post.slug };
 }
 
@@ -111,8 +111,7 @@ export async function updatePostAction(postId: string, input: unknown) {
       },
     });
 
-    revalidatePath("/dashboard/blog");
-    revalidatePath(`/blog/${existing.slug}`);
+    revalidateBlog(existing.slug);
     return { success: true };
   })();
 }
@@ -137,9 +136,7 @@ export async function togglePublishAction(postId: string) {
       },
     });
 
-    revalidatePath("/dashboard/blog");
-    revalidatePath("/blog");
-    revalidatePath(`/blog/${existing.slug}`);
+    revalidateBlog(existing.slug);
     return { success: true, published: nextPublished };
   })();
 }
@@ -156,8 +153,7 @@ export async function deletePostAction(postId: string) {
     if (!existing) return { success: false, error: "NOT_FOUND" };
 
     await prisma.post.delete({ where: { id: postId } });
-    revalidatePath("/dashboard/blog");
-    revalidatePath("/blog");
+    revalidateBlog(existing.slug);
     return { success: true };
   })();
 }
