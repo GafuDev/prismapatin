@@ -1,3 +1,8 @@
+# NOTA OPERATIVA (AUD-009):
+# En el VPS con docker-compose.prod.yml el contenedor PostgreSQL no expone el puerto 5432
+# al exterior. Por ello, los respaldos de producción (BD + volumen uploads_prod_data)
+# deben ejecutarse localmente en el VPS con cron usando `scripts/backup-vps-cron.sh`.
+# Este workflow queda disponible para bases externas accesibles vía secrets.DATABASE_URL.
 name: Database Backup Automation
 
 on:

@@ -91,3 +91,27 @@ Finalizada la verificación manual:
 ```bash
 docker stop patinaje-restore-drill && docker rm patinaje-restore-drill
 ```
+
+---
+
+## 5. Respaldo Programado en VPS (BD + Uploads) y Restauración
+
+Dado que PostgreSQL corre aislado dentro de `prod_network` sin puertos públicos (por seguridad en `docker-compose.prod.yml`), el respaldo de producción se ejecuta directamente en el VPS mediante `scripts/backup-vps-cron.sh`.
+
+### Configuración de Cron en el VPS (`/etc/cron.d/patinaje-backup` o `crontab -e`):
+```cron
+0 3 * * * /opt/patinaje-prod/scripts/backup-vps-cron.sh >> /var/log/patinaje-backup.log 2>&1
+```
+
+### Restauración de Base de Datos + Uploads en VPS:
+```bash
+# 1. Descifrar dump de BD y restaurar en el contenedor db
+gpg --batch --yes --decrypt --passphrase "$BACKUP_ENCRYPTION_KEY" db_YYYYMMDD_HHMMSS.dump.gpg > restore.dump
+docker compose -f docker-compose.prod.yml exec -T db \
+  pg_restore --clean --if-exists -U "$POSTGRES_USER" -d "$POSTGRES_DB" < restore.dump
+
+# 2. Descifrar y restaurar uploads en el volumen persistente uploads_prod_data
+gpg --batch --yes --decrypt --passphrase "$BACKUP_ENCRYPTION_KEY" uploads_YYYYMMDD_HHMMSS.tar.gz.gpg > uploads.tar.gz
+docker compose -f docker-compose.prod.yml exec -T web \
+  tar -xzf - -C /app/apps/web/public < uploads.tar.gz
+```
