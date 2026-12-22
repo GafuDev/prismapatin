@@ -6,10 +6,11 @@ import { useRouter } from "next/navigation";
 import { Plus } from "lucide-react";
 import type { ExerciseData } from "../types";
 import ExercisePicker from "./ExercisePicker";
-import ExerciseForm from "./ExerciseForm";
+import ExerciseForm, { mapExerciseError } from "./ExerciseForm";
 import {
   deleteCustomExerciseAction,
   getExerciseMissionUsageCountAction,
+  restoreCustomExerciseAction,
 } from "../actions/exercise-actions";
 import Swal from "sweetalert2";
 
@@ -85,10 +86,42 @@ export default function ExerciseManager({ exercises, canCreate }: ExerciseManage
     startTransition(async () => {
       const result = await deleteCustomExerciseAction(ex.id);
       if (result.success) {
-        void Swal.fire({ title: "Eliminado", icon: "success", timer: 1500, showConfirmButton: false });
         router.refresh();
+        void Swal.fire({
+          toast: true,
+          position: "bottom-end",
+          title: "Ejercicio eliminado",
+          icon: "success",
+          timer: 5000,
+          timerProgressBar: true,
+          showConfirmButton: true,
+          confirmButtonText: "Deshacer",
+          confirmButtonColor: "#0f172a",
+        }).then(async (undo) => {
+          if (!undo.isConfirmed) return;
+          const restored = await restoreCustomExerciseAction(ex.id);
+          if (restored.success) {
+            void Swal.fire({
+              title: "Ejercicio restaurado",
+              icon: "success",
+              timer: 1500,
+              showConfirmButton: false,
+            });
+            router.refresh();
+          } else {
+            void Swal.fire({
+              title: "No se pudo restaurar",
+              text: mapExerciseError(restored.error),
+              icon: "error",
+            });
+          }
+        });
       } else {
-        void Swal.fire({ title: "Error al eliminar", text: result.error, icon: "error" });
+        void Swal.fire({
+          title: "Error al eliminar",
+          text: mapExerciseError(result.error),
+          icon: "error",
+        });
       }
     });
   }

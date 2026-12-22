@@ -13,6 +13,7 @@ import {
   type AudienceInput,
 } from "../../actions/link-actions";
 import { confirmDanger, toastSuccess, toastError, showPlanLimitReached } from "../../../lib/confirm";
+import { mapActionError } from "../../../lib/error-messages";
 import StatusBadge from "../../../components/ui/StatusBadge";
 import { LinkAudienceSelector } from "../../../components/links/LinkAudienceSelector";
 import { AttendanceModal } from "../../../components/links/AttendanceModal";
@@ -128,7 +129,7 @@ export default function LinksManager({
       setIsOpen(false);
       router.refresh();
     } else if (res.error) {
-      await toastError(res.error);
+      await toastError(mapActionError(res.error, "Error al actualizar el enlace."));
     }
   };
 
@@ -144,7 +145,7 @@ export default function LinksManager({
       setIsOpen(false);
       router.refresh();
     } else if (res.error) {
-      await toastError(res.error);
+      await toastError(mapActionError(res.error, "Error al crear el enlace."));
     }
   };
 

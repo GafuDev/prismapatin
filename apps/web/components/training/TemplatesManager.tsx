@@ -15,6 +15,7 @@ import {
 } from "../../app/actions/template-actions";
 import { createMissionFromTemplateAction } from "../../app/actions/mission-manage-actions";
 import { confirmDanger, toastSuccess, toastError } from "../../lib/confirm";
+import { mapActionError } from "../../lib/error-messages";
 
 // Extendemos el item para incluir exercises (necesario para editar)
 type TemplateItemWithExercises = TemplateCardItem & {
@@ -73,7 +74,7 @@ export default function TemplatesManager({
         toastSuccess("Misión creada a partir de la plantilla");
         router.push(`/dashboard/training/missions/${res.missionId}`);
       } else {
-        toastError(res.error ?? "Error al aplicar plantilla");
+        toastError(mapActionError(res.error, "Error al aplicar plantilla"));
       }
     });
   }

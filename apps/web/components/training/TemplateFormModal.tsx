@@ -10,6 +10,7 @@ import {
   updateCustomTemplateAction,
 } from "../../app/actions/template-actions";
 import { toastSuccess, toastError, confirmAction } from "../../lib/confirm";
+import { mapActionError } from "../../lib/error-messages";
 
 export interface SelectedTemplateExercise {
   exerciseId?: string;
@@ -142,7 +143,7 @@ export default function TemplateFormModal({
       if (res.error === "DUPLICATE_NAME" && (res as { existingId?: string }).existingId) {
         return promptOverwrite((res as { existingId: string }).existingId, payload);
       }
-      toastError(res.error ?? "Error al guardar");
+      toastError(mapActionError(res.error, "Error al guardar"));
     });
   }
 

@@ -10,6 +10,7 @@ import {
   deleteSeasonAction
 } from "../../../actions/season-manage-actions";
 import { confirmDanger, toastSuccess, toastError, showPlanLimitReached } from "../../../../lib/confirm";
+import { mapActionError } from "../../../../lib/error-messages";
 import StatusBadge from "../../../../components/ui/StatusBadge";
 
 interface SeasonItem {
@@ -89,7 +90,7 @@ export default function SeasonManager({ initialSeasons }: { initialSeasons: Seas
       setIsOpen(false);
       router.refresh();
     } else if (res.error) {
-      await toastError(res.error);
+      await toastError(mapActionError(res.error, "Error al actualizar la temporada."));
     }
   };
 
@@ -109,7 +110,7 @@ export default function SeasonManager({ initialSeasons }: { initialSeasons: Seas
       setIsOpen(false);
       router.refresh();
     } else if (res.error) {
-      await toastError(res.error);
+      await toastError(mapActionError(res.error, "Error al crear la temporada."));
     }
   };
 
