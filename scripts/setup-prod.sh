@@ -113,7 +113,11 @@ setup_deploy_directory() {
   echo "==> Configurando directorio $DEPLOY_DIR..."
   mkdir -p "$DEPLOY_DIR"
   chown -R "$DEPLOY_USER:$DEPLOY_USER" "$DEPLOY_DIR"
-  chmod 775 "$DEPLOY_DIR"
+  chmod 750 "$DEPLOY_DIR"
+  if [ -f "$DEPLOY_DIR/prod.env" ]; then
+    chown "$DEPLOY_USER:$DEPLOY_USER" "$DEPLOY_DIR/prod.env"
+    chmod 600 "$DEPLOY_DIR/prod.env"
+  fi
 }
 
 # Flujo principal de ejecución

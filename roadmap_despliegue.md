@@ -213,12 +213,12 @@ Fecha de auditoría: 2026-12-20 · Commit auditado: `6c987a6` (árbol de trabajo
 | F7 | 7.1 Medición Lighthouse | AUD-028 | [ ] (pendiente BD/servidor runtime para medir `/` y `/dashboard/*`) |
 | F7 | 7.2 CSP | AUD-012 | [x] (pendiente `curl -sI` en dominio HTTPS y consola browser en staging) |
 | F7 | 7.3 Cabeceras duplicadas | AUD-024 | [x] (pendiente `curl -I` contra Caddy en staging/prod) |
-| F8 | 8.1 Volumen de uploads | AUD-002 | [ ] |
-| F8 | 8.2 Migraciones en deploy | AUD-008 | [ ] |
-| F8 | 8.3 Backups reales + restore | AUD-009 | [ ] |
-| F8 | 8.4 Un solo Dockerfile | AUD-016 | [ ] |
-| F8 | 8.5 Endurecer VPS | — (buena práctica, `setup-prod.sh`) | [ ] |
-| F8 | 8.6 DNS/TLS | — (checklist de despliegue) | [ ] |
+| F8 | 8.1 Volumen de uploads | AUD-002 | [x] (config Compose lista; pendiente prueba de recreación de contenedor en VPS/Docker) |
+| F8 | 8.2 Migraciones en deploy | AUD-008 | [x] (etapa `migrator` y `run_migrations: true` listos; pendiente prueba en staging/Docker) |
+| F8 | 8.3 Backups reales + restore | AUD-009 | [x] (`scripts/backup-vps-cron.sh` y runbook listos; pendiente cron real + restore drill en VPS) |
+| F8 | 8.4 Un solo Dockerfile | AUD-016 | [x] |
+| F8 | 8.5 Endurecer VPS | — (buena práctica, `setup-prod.sh`) | [ ] (script endurecido; pendiente ejecución en VPS real) |
+| F8 | 8.6 DNS/TLS | — (checklist de despliegue) | [ ] (pendiente verificación DNS/HTTPS en `prismapatin.cl`) |
 | F9 | 9.1 Verificación completa y go-live | todos | [ ] |
 
 AUD-013 (uploads públicos sin auth) queda pendiente de decisión del dueño (ver abajo); si se decide protegerlos, añadir una tarea 1.5.
