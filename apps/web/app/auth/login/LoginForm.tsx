@@ -47,38 +47,41 @@ export default function LoginForm() {
       )}
 
       <div className="space-y-1">
-        <label className="text-xs font-bold text-slate-500 ml-1">Email</label>
+        <label htmlFor="login-email" className="text-xs font-bold text-slate-600 ml-1">Email</label>
         <input
+          id="login-email"
           name="email"
           type="email"
           autoComplete="email"
           required
           placeholder="tu@email.com"
-          className="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-primary/50 transition-all text-sm"
+          className="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-primary/50 transition-all text-sm"
         />
       </div>
 
       <div className="space-y-1">
-        <label className="text-xs font-bold text-slate-500 ml-1">Contraseña</label>
+        <label htmlFor="login-password" className="text-xs font-bold text-slate-600 ml-1">Contraseña</label>
         <input
+          id="login-password"
           name="password"
           type="password"
           autoComplete="current-password"
           required
           placeholder="••••••••"
-          className="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-primary/50 transition-all text-sm"
+          className="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-primary/50 transition-all text-sm"
         />
       </div>
 
       <div className="space-y-1">
-        <label className="text-xs font-bold text-slate-500 ml-1">Club (Tenant)</label>
+        <label htmlFor="login-tenant" className="text-xs font-bold text-slate-600 ml-1">Club (Tenant)</label>
         <input
+          id="login-tenant"
           name="tenantSlug"
           type="text"
           autoComplete="organization"
           required
           placeholder="ej: prisma"
-          className="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-primary/50 transition-all text-sm"
+          className="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-primary/50 transition-all text-sm"
         />
       </div>
 

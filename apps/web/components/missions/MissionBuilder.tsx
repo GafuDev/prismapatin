@@ -92,8 +92,9 @@ function ItemCard({
       </div>
       <div className="grid grid-cols-3 gap-2">
         <div>
-          <label className="text-[9px] font-bold text-slate-500 block">Series</label>
+          <label htmlFor={`mb-sets-${ex.id}`} className="text-[9px] font-bold text-slate-600 block">Series</label>
           <input
+            id={`mb-sets-${ex.id}`}
             type="number"
             value={ex.sets}
             onChange={(e) => onUpdateSets(ex.id, Number(e.target.value))}
@@ -103,8 +104,9 @@ function ItemCard({
           />
         </div>
         <div>
-          <label className="text-[9px] font-bold text-slate-500 block">Reps</label>
+          <label htmlFor={`mb-reps-${ex.id}`} className="text-[9px] font-bold text-slate-600 block">Reps</label>
           <input
+            id={`mb-reps-${ex.id}`}
             type="number"
             value={ex.reps ?? ""}
             onChange={(e) => onUpdateReps(ex.id, e.target.value === "" ? null : Number(e.target.value))}
@@ -113,8 +115,9 @@ function ItemCard({
           />
         </div>
         <div>
-          <label className="text-[9px] font-bold text-slate-500 block">Descanso (s)</label>
+          <label htmlFor={`mb-rest-${ex.id}`} className="text-[9px] font-bold text-slate-600 block">Descanso (s)</label>
           <input
+            id={`mb-rest-${ex.id}`}
             type="number"
             value={ex.restSec}
             onChange={(e) => onUpdateRest(ex.id, Number(e.target.value))}
@@ -302,8 +305,9 @@ export default function MissionBuilder({
       <section className="bg-white rounded-3xl border border-slate-100 shadow-sm p-5">
         <div className="flex items-center gap-3 flex-wrap">
           <Clock className="w-5 h-5 text-[var(--brand-primary)]" />
-          <label className="text-sm font-bold text-slate-700">Duración estimada (minutos)</label>
+          <label htmlFor="mission-duration-min" className="text-sm font-bold text-slate-700">Duración estimada (minutos)</label>
           <input
+            id="mission-duration-min"
             type="number"
             value={duration}
             onChange={(e) => setDuration(e.target.value === "" ? "" : Number(e.target.value))}

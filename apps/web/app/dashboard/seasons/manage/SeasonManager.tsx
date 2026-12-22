@@ -205,8 +205,10 @@ export default function SeasonManager({ initialSeasons }: { initialSeasons: Seas
                 {editingId ? "Editar Temporada" : "Nueva Temporada"}
               </h3>
               <button
+                type="button"
                 onClick={() => setIsOpen(false)}
-                className="text-slate-400 hover:text-slate-600 min-h-[44px] min-w-[44px] flex items-center justify-center"
+                aria-label="Cerrar modal"
+                className="text-slate-600 hover:text-slate-800 min-h-[44px] min-w-[44px] flex items-center justify-center"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -214,8 +216,9 @@ export default function SeasonManager({ initialSeasons }: { initialSeasons: Seas
 
             <form onSubmit={handleSubmit} className="space-y-3">
               <div className="space-y-1">
-                <label className="text-xs font-bold text-slate-600">Nombre de la Temporada</label>
+                <label htmlFor="season-name" className="text-xs font-bold text-slate-700">Nombre de la Temporada</label>
                 <input
+                  id="season-name"
                   required
                   value={name}
                   onChange={(e) => setName(e.target.value)}
@@ -225,8 +228,9 @@ export default function SeasonManager({ initialSeasons }: { initialSeasons: Seas
               </div>
 
               <div className="space-y-1">
-                <label className="text-xs font-bold text-slate-600">Descripción (opcional)</label>
+                <label htmlFor="season-description" className="text-xs font-bold text-slate-700">Descripción (opcional)</label>
                 <textarea
+                  id="season-description"
                   rows={2}
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
@@ -237,8 +241,9 @@ export default function SeasonManager({ initialSeasons }: { initialSeasons: Seas
 
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1">
-                  <label className="text-xs font-bold text-slate-600">Fecha Inicio</label>
+                  <label htmlFor="season-starts" className="text-xs font-bold text-slate-700">Fecha Inicio</label>
                   <input
+                    id="season-starts"
                     type="date"
                     required
                     value={startsAt}
@@ -247,8 +252,9 @@ export default function SeasonManager({ initialSeasons }: { initialSeasons: Seas
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="text-xs font-bold text-slate-600">Fecha Fin</label>
+                  <label htmlFor="season-ends" className="text-xs font-bold text-slate-700">Fecha Fin</label>
                   <input
+                    id="season-ends"
                     type="date"
                     required
                     value={endsAt}

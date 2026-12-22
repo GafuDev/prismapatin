@@ -154,7 +154,7 @@ export default function TemplateFormModal({
           <h2 className="text-lg font-black text-slate-900">
             {isEdit ? "Editar plantilla" : "Nueva plantilla"}
           </h2>
-          <button onClick={onClose} className="p-1 text-slate-400 hover:text-slate-600" aria-label="Cerrar">
+          <button type="button" onClick={onClose} className="p-1 text-slate-500 hover:text-slate-700" aria-label="Cerrar">
             <X className="w-5 h-5" />
           </button>
         </div>
@@ -162,8 +162,9 @@ export default function TemplateFormModal({
         {/* Contenido SCROLL */}
         <div className="flex-1 overflow-y-auto p-5 space-y-4">
           <div>
-            <label className="text-xs font-bold text-slate-600 block mb-1">Nombre</label>
+            <label htmlFor="tpl-name" className="text-xs font-bold text-slate-600 block mb-1">Nombre</label>
             <input
+              id="tpl-name"
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
@@ -174,8 +175,9 @@ export default function TemplateFormModal({
           </div>
 
           <div>
-            <label className="text-xs font-bold text-slate-600 block mb-1">Descripción (opcional)</label>
+            <label htmlFor="tpl-description" className="text-xs font-bold text-slate-600 block mb-1">Descripción (opcional)</label>
             <textarea
+              id="tpl-description"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               maxLength={300}
@@ -187,8 +189,9 @@ export default function TemplateFormModal({
 
           <div className="grid grid-cols-3 gap-2">
             <div>
-              <label className="text-xs font-bold text-slate-600 block mb-1">Categoría</label>
+              <label htmlFor="tpl-category" className="text-xs font-bold text-slate-600 block mb-1">Categoría</label>
               <select
+                id="tpl-category"
                 value={category}
                 onChange={(e) => setCategory(e.target.value as "TRAINING" | "TECHNIQUE" | "OTHER")}
                 className="w-full px-2.5 py-2 rounded-xl border border-slate-200 text-xs bg-white font-semibold"
@@ -199,8 +202,9 @@ export default function TemplateFormModal({
               </select>
             </div>
             <div>
-              <label className="text-xs font-bold text-slate-600 block mb-1">Tipo</label>
+              <label htmlFor="tpl-type" className="text-xs font-bold text-slate-600 block mb-1">Tipo</label>
               <select
+                id="tpl-type"
                 value={type}
                 onChange={(e) => setType(e.target.value as "DAILY" | "WEEKLY" | "SPECIAL")}
                 className="w-full px-2.5 py-2 rounded-xl border border-slate-200 text-xs bg-white font-semibold"
@@ -211,8 +215,9 @@ export default function TemplateFormModal({
               </select>
             </div>
             <div>
-              <label className="text-xs font-bold text-slate-600 block mb-1">XP</label>
+              <label htmlFor="tpl-xp" className="text-xs font-bold text-slate-600 block mb-1">XP</label>
               <input
+                id="tpl-xp"
                 type="number"
                 value={xpReward}
                 onChange={(e) => setXpReward(Number(e.target.value))}
@@ -225,8 +230,9 @@ export default function TemplateFormModal({
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="text-xs font-bold text-slate-600 block mb-1">Duración (min)</label>
+              <label htmlFor="tpl-duration" className="text-xs font-bold text-slate-600 block mb-1">Duración (min)</label>
               <input
+                id="tpl-duration"
                 type="number"
                 value={durationMinutes}
                 onChange={(e) => setDurationMinutes(Number(e.target.value))}
@@ -236,8 +242,9 @@ export default function TemplateFormModal({
               />
             </div>
             <div>
-              <label className="text-xs font-bold text-slate-600 block mb-1">Icono</label>
+              <label htmlFor="tpl-icon" className="text-xs font-bold text-slate-600 block mb-1">Icono</label>
               <input
+                id="tpl-icon"
                 type="text"
                 value={icon}
                 onChange={(e) => setIcon(e.target.value)}

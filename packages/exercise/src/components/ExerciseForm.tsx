@@ -114,15 +114,21 @@ export default function ExerciseForm({ onClose, initialData }: ExerciseFormProps
         <h3 className="text-base font-black text-slate-900">
           {initialData ? "Editar Ejercicio" : "Crear Ejercicio Personalizado"}
         </h3>
-        <button type="button" onClick={onClose} className="p-1 rounded-lg text-slate-400 hover:text-slate-600">
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Cerrar formulario"
+          className="p-1 rounded-lg text-slate-600 hover:text-slate-800 cursor-pointer"
+        >
           <X className="w-5 h-5" />
         </button>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
-          <label className="text-xs font-bold text-slate-600 block mb-1">Nombre</label>
+          <label htmlFor="exercise-name" className="text-xs font-bold text-slate-700 block mb-1">Nombre</label>
           <input
+            id="exercise-name"
             type="text"
             value={name}
             onChange={(e) => setName(e.target.value)}
@@ -132,8 +138,9 @@ export default function ExerciseForm({ onClose, initialData }: ExerciseFormProps
           />
         </div>
         <div>
-          <label className="text-xs font-bold text-slate-600 block mb-1">Categoría</label>
+          <label htmlFor="exercise-category" className="text-xs font-bold text-slate-700 block mb-1">Categoría</label>
           <select
+            id="exercise-category"
             value={category}
             onChange={(e) => setCategory(e.target.value as typeof category)}
             className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm font-semibold bg-white"
@@ -149,8 +156,9 @@ export default function ExerciseForm({ onClose, initialData }: ExerciseFormProps
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
-          <label className="text-xs font-bold text-slate-600 block mb-1">Grupo Muscular</label>
+          <label htmlFor="exercise-muscle" className="text-xs font-bold text-slate-700 block mb-1">Grupo Muscular</label>
           <select
+            id="exercise-muscle"
             value={muscleGroup}
             onChange={(e) => setMuscleGroup(e.target.value as typeof muscleGroup)}
             className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm font-semibold bg-white"
@@ -164,8 +172,9 @@ export default function ExerciseForm({ onClose, initialData }: ExerciseFormProps
           </select>
         </div>
         <div>
-          <label className="text-xs font-bold text-slate-600 block mb-1">Equipamiento</label>
+          <label htmlFor="exercise-equipment" className="text-xs font-bold text-slate-700 block mb-1">Equipamiento</label>
           <select
+            id="exercise-equipment"
             value={equipment}
             onChange={(e) => setEquipment(e.target.value as typeof equipment)}
             className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm font-semibold bg-white"
@@ -180,19 +189,21 @@ export default function ExerciseForm({ onClose, initialData }: ExerciseFormProps
         </div>
       </div>
 
-      <div className="flex items-center gap-4 py-1">
-        <label className="text-xs font-bold text-slate-700">Tipo de medida:</label>
+      <div className="flex items-center gap-4 py-1" role="group" aria-labelledby="exercise-measure-label">
+        <span id="exercise-measure-label" className="text-xs font-bold text-slate-700">Tipo de medida:</span>
         <button
           type="button"
+          aria-pressed={!isDuration}
           onClick={() => setIsDuration(false)}
-          className={`px-3 py-1 rounded-lg text-xs font-bold ${!isDuration ? "bg-[var(--brand-primary)] text-white" : "bg-slate-100 text-slate-600"}`}
+          className={`px-3 py-1 rounded-lg text-xs font-bold ${!isDuration ? "bg-[var(--brand-primary)] text-white" : "bg-slate-100 text-slate-700"}`}
         >
           Repeticiones
         </button>
         <button
           type="button"
+          aria-pressed={isDuration}
           onClick={() => setIsDuration(true)}
-          className={`px-3 py-1 rounded-lg text-xs font-bold ${isDuration ? "bg-[var(--brand-primary)] text-white" : "bg-slate-100 text-slate-600"}`}
+          className={`px-3 py-1 rounded-lg text-xs font-bold ${isDuration ? "bg-[var(--brand-primary)] text-white" : "bg-slate-100 text-slate-700"}`}
         >
           Tiempo / Segundos
         </button>
@@ -200,8 +211,9 @@ export default function ExerciseForm({ onClose, initialData }: ExerciseFormProps
 
       <div className="grid grid-cols-3 gap-3">
         <div>
-          <label className="text-xs font-bold text-slate-600 block mb-1">Series</label>
+          <label htmlFor="exercise-sets" className="text-xs font-bold text-slate-700 block mb-1">Series</label>
           <input
+            id="exercise-sets"
             type="number"
             min={1}
             max={20}
@@ -211,10 +223,11 @@ export default function ExerciseForm({ onClose, initialData }: ExerciseFormProps
           />
         </div>
         <div>
-          <label className="text-xs font-bold text-slate-600 block mb-1">
+          <label htmlFor="exercise-amount" className="text-xs font-bold text-slate-700 block mb-1">
             {isDuration ? "Segundos" : "Reps"}
           </label>
           <input
+            id="exercise-amount"
             type="number"
             min={1}
             value={isDuration ? durationSec : reps}
@@ -223,8 +236,9 @@ export default function ExerciseForm({ onClose, initialData }: ExerciseFormProps
           />
         </div>
         <div>
-          <label className="text-xs font-bold text-slate-600 block mb-1">Descanso (s)</label>
+          <label htmlFor="exercise-rest" className="text-xs font-bold text-slate-700 block mb-1">Descanso (s)</label>
           <input
+            id="exercise-rest"
             type="number"
             min={0}
             max={600}
@@ -236,10 +250,11 @@ export default function ExerciseForm({ onClose, initialData }: ExerciseFormProps
       </div>
 
 <div>
-  <label className="text-xs font-bold text-slate-600 block mb-1">
+  <label htmlFor="exercise-description" className="text-xs font-bold text-slate-700 block mb-1">
     Descripción técnica (opcional)
   </label>
   <textarea
+    id="exercise-description"
     value={description}
     onChange={(e) => setDescription(e.target.value)}
     maxLength={300}
@@ -247,7 +262,7 @@ export default function ExerciseForm({ onClose, initialData }: ExerciseFormProps
     placeholder="Ej: Pies al ancho de hombros, bajar hasta 90°, subir controlado"
     className="w-full px-4 py-2 rounded-xl border border-slate-200 text-sm resize-none"
   />
-  <p className="text-[10px] text-slate-400 mt-1">{description.length}/300</p>
+  <p className="text-[10px] text-slate-600 mt-1">{description.length}/300</p>
 </div>
 
       <div className="flex justify-end gap-2 pt-2">

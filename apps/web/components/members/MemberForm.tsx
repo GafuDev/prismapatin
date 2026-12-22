@@ -152,25 +152,25 @@ export default function MemberForm({ onClose, onSuccess }: MemberFormProps) {
 
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1">
-              <label className="text-xs font-bold text-slate-700">Nombre *</label>
-              <input name="firstName" required placeholder="Ej. Sofía" className="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 outline-none font-medium min-h-[44px]" />
+              <label htmlFor="member-firstName" className="text-xs font-bold text-slate-700">Nombre *</label>
+              <input id="member-firstName" name="firstName" required placeholder="Ej. Sofía" className="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 outline-none font-medium min-h-[44px]" />
               {errors.firstName && <p className="text-[11px] text-rose-500 font-bold">{errors.firstName[0]}</p>}
             </div>
             <div className="space-y-1">
-              <label className="text-xs font-bold text-slate-700">Apellido *</label>
-              <input name="lastName" required placeholder="Ej. González" className="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 outline-none font-medium min-h-[44px]" />
+              <label htmlFor="member-lastName" className="text-xs font-bold text-slate-700">Apellido *</label>
+              <input id="member-lastName" name="lastName" required placeholder="Ej. González" className="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 outline-none font-medium min-h-[44px]" />
               {errors.lastName && <p className="text-[11px] text-rose-500 font-bold">{errors.lastName[0]}</p>}
             </div>
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1">
-              <label className="text-xs font-bold text-slate-700">Apodo deportivo</label>
-              <input name="displayName" placeholder="Ej. Sofi" className="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 outline-none font-medium min-h-[44px]" />
+              <label htmlFor="member-displayName" className="text-xs font-bold text-slate-700">Apodo deportivo</label>
+              <input id="member-displayName" name="displayName" placeholder="Ej. Sofi" className="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 outline-none font-medium min-h-[44px]" />
             </div>
             <div className="space-y-1">
-              <label className="text-xs font-bold text-slate-700">Nivel (1-10)</label>
-              <select name="level" defaultValue={1} className="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 outline-none font-medium bg-white min-h-[44px]">
+              <label htmlFor="member-level" className="text-xs font-bold text-slate-700">Nivel (1-10)</label>
+              <select id="member-level" name="level" defaultValue={1} className="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 outline-none font-medium bg-white min-h-[44px]">
                 {Array.from({ length: 10 }, (_, i) => i + 1).map((lvl) => (<option key={lvl} value={lvl}>Nivel {lvl}</option>))}
               </select>
             </div>
@@ -178,37 +178,37 @@ export default function MemberForm({ onClose, onSuccess }: MemberFormProps) {
 
           <div className="space-y-1">
             <div className="flex justify-between items-center">
-              <label className="text-xs font-bold text-slate-700">Fecha de Nacimiento</label>
+              <label htmlFor="member-birthDate" className="text-xs font-bold text-slate-700">Fecha de Nacimiento</label>
               {displayAge !== null && (<span className="text-[11px] font-bold px-2 py-0.5 rounded-md bg-slate-100" style={{ color: "var(--brand-primary)" }}>{displayAge} años</span>)}
             </div>
-            <input type="date" name="birthDate" value={birthDate} onChange={(e) => setBirthDate(e.target.value)} className="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 outline-none font-medium text-slate-600 min-h-[44px]" />
+            <input id="member-birthDate" type="date" name="birthDate" value={birthDate} onChange={(e) => setBirthDate(e.target.value)} className="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 outline-none font-medium text-slate-700 min-h-[44px]" />
           </div>
 
           <div className="space-y-1">
-            <label className="text-xs font-bold text-slate-700">Teléfono</label>
-            <input type="tel" name="phone" placeholder="+56 9 1234 5678" className="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 outline-none font-medium min-h-[44px]" />
+            <label htmlFor="member-phone" className="text-xs font-bold text-slate-700">Teléfono</label>
+            <input id="member-phone" type="tel" name="phone" placeholder="+56 9 1234 5678" className="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 outline-none font-medium min-h-[44px]" />
           </div>
 
           <div className="pt-2 border-t border-slate-100">
-            <label className="flex items-center gap-2 cursor-pointer min-h-[44px]">
-              <input type="checkbox" name="createUserAccount" checked={createAccount} onChange={(e) => setCreateAccount(e.target.checked)} className="w-4 h-4 rounded" style={{ accentColor: "var(--brand-primary)" }} />
+            <label htmlFor="member-createAccount" className="flex items-center gap-2 cursor-pointer min-h-[44px]">
+              <input id="member-createAccount" type="checkbox" name="createUserAccount" checked={createAccount} onChange={(e) => setCreateAccount(e.target.checked)} className="w-4 h-4 rounded" style={{ accentColor: "var(--brand-primary)" }} />
               <span className="text-xs font-bold text-slate-800">Crear cuenta de acceso para la deportista</span>
             </label>
           </div>
 
           {createAccount && (
             <div className="space-y-1 bg-slate-50 p-3 rounded-2xl border border-slate-100">
-              <label className="text-xs font-bold text-slate-700">Correo para login *</label>
-              <input type="email" name="email" required={createAccount} placeholder="deportista@club.com" className="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 outline-none font-medium bg-white min-h-[44px]" />
+              <label htmlFor="member-email" className="text-xs font-bold text-slate-700">Correo para login *</label>
+              <input id="member-email" type="email" name="email" required={createAccount} placeholder="deportista@club.com" className="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 outline-none font-medium bg-white min-h-[44px]" />
               {errors.email && <p className="text-[11px] text-rose-500 font-bold">{errors.email[0]}</p>}
-              <p className="text-[10px] text-slate-500">Se generará una contraseña temporal automática al guardar.</p>
+              <p className="text-[10px] text-slate-600">Se generará una contraseña temporal automática al guardar.</p>
             </div>
           )}
 
           {isMinorAthlete && (
             <div className="space-y-1 bg-amber-50/60 p-3 rounded-2xl border border-amber-200">
-              <label className="text-xs font-bold text-amber-900">Email del Tutor Legal * (COPPA)</label>
-              <input type="email" name="guardianEmail" required placeholder="apoderado@familia.cl" className="w-full px-3 py-2 text-sm rounded-xl border border-amber-200 outline-none font-medium bg-white min-h-[44px]" />
+              <label htmlFor="member-guardianEmail" className="text-xs font-bold text-amber-900">Email del Tutor Legal * (COPPA)</label>
+              <input id="member-guardianEmail" type="email" name="guardianEmail" required placeholder="apoderado@familia.cl" className="w-full px-3 py-2 text-sm rounded-xl border border-amber-200 outline-none font-medium bg-white min-h-[44px]" />
               {errors.guardianEmail && <p className="text-[11px] text-rose-500 font-bold">{errors.guardianEmail[0]}</p>}
             </div>
           )}

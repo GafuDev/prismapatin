@@ -243,31 +243,31 @@ export default function LinksManager({
           <div className="w-full max-w-lg bg-white rounded-3xl p-6 shadow-2xl border border-slate-100 space-y-4 max-h-[90vh] overflow-y-auto">
             <div className="flex justify-between items-center pb-2 border-b border-slate-100">
               <h3 className="text-base font-bold text-slate-900">{editingId ? "Editar Enlace" : "Nuevo Enlace de Entrenamiento"}</h3>
-              <button onClick={() => setIsOpen(false)} className="text-slate-400 hover:text-slate-600 min-h-[44px] min-w-[44px] flex items-center justify-center">
+              <button type="button" onClick={() => setIsOpen(false)} aria-label="Cerrar modal" className="text-slate-600 hover:text-slate-800 min-h-[44px] min-w-[44px] flex items-center justify-center">
                 <X className="w-5 h-5" />
               </button>
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-3">
               <div className="space-y-1">
-                <label className="text-xs font-bold text-slate-600">Nombre del Enlace *</label>
-                <input required value={name} onChange={(e) => setName(e.target.value)} placeholder="Ej. Rutina de Core" className="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 outline-none font-medium min-h-[44px]" />
+                <label htmlFor="link-name" className="text-xs font-bold text-slate-700">Nombre del Enlace *</label>
+                <input id="link-name" required value={name} onChange={(e) => setName(e.target.value)} placeholder="Ej. Rutina de Core" className="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 outline-none font-medium min-h-[44px]" />
               </div>
               <div className="space-y-1">
-                <label className="text-xs font-bold text-slate-600">URL Destino *</label>
-                <input type="url" required value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://..." className="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 outline-none font-medium min-h-[44px]" />
+                <label htmlFor="link-url" className="text-xs font-bold text-slate-700">URL Destino *</label>
+                <input id="link-url" type="url" required value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://..." className="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 outline-none font-medium min-h-[44px]" />
               </div>
               <div className="space-y-1">
-                <label className="text-xs font-bold text-slate-600">Categoría</label>
-                <select value={category} onChange={(e) => setCategory(e.target.value as LinkCategory)} className="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 outline-none bg-white font-medium min-h-[44px]">
+                <label htmlFor="link-category" className="text-xs font-bold text-slate-700">Categoría</label>
+                <select id="link-category" value={category} onChange={(e) => setCategory(e.target.value as LinkCategory)} className="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 outline-none bg-white font-medium min-h-[44px]">
                   <option value="PATIN">Patinaje Artístico</option>
                   <option value="PF">Preparación Física</option>
                   <option value="OTRO">Otros Recursos</option>
                 </select>
               </div>
               <div className="space-y-1">
-                <label className="text-xs font-bold text-slate-600">Descripción (opcional)</label>
-                <textarea rows={2} value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Rutina..." className="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 outline-none font-medium" />
+                <label htmlFor="link-description" className="text-xs font-bold text-slate-700">Descripción (opcional)</label>
+                <textarea id="link-description" rows={2} value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Rutina..." className="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 outline-none font-medium" />
               </div>
 
               <LinkAudienceSelector value={audience} onChange={setAudience} />
