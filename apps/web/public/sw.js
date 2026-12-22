@@ -12,9 +12,16 @@
  * Versión: cambiar CACHE_VERSION al modificar assets importantes.
  */
 
-const CACHE_VERSION = "v1";
+const CACHE_VERSION = "v2";
 const STATIC_CACHE = `static-${CACHE_VERSION}`;
 const PAGES_CACHE = `pages-${CACHE_VERSION}`;
+const PRIVATE_PATH_PREFIXES = ["/dashboard", "/super-admin", "/auth", "/uploads", "/api"];
+
+function isPrivatePath(pathname) {
+    return PRIVATE_PATH_PREFIXES.some(
+        (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
+    );
+}
 
 const STATIC_ASSETS = [
     "/icons/icon-192.png",
@@ -57,8 +64,8 @@ self.addEventListener("fetch", (event) => {
     // Solo mismo origen
     if (url.origin !== location.origin) return;
 
-    // API: network-only (nunca cachear datos privados)
-    if (url.pathname.startsWith("/api/")) return;
+    // API y rutas privadas/autenticadas: network-only (nunca cachear datos o HTML privados)
+    if (isPrivatePath(url.pathname)) return;
 
     // Assets estáticos: cache-first
     if (
@@ -81,8 +88,9 @@ self.addEventListener("fetch", (event) => {
         return;
     }
 
-    // Páginas HTML: network-first con fallback a cache
+    // Páginas HTML públicas: network-first con fallback a cache
     if (request.headers.get("accept")?.includes("text/html")) {
+        if (isPrivatePath(url.pathname)) return;
         event.respondWith(
             fetch(request)
                 .then((response) => {
@@ -131,4 +139,18 @@ self.addEventListener("notificationclick", (event) => {
       if (clients.openWindow) return clients.openWindow(url);
     })
   );
+});
+
+self.addEventListener("message", (event) => {
+  if (event.data?.type === "CLEAR_PRIVATE_CACHE") {
+    event.waitUntil(
+      caches.keys().then((keys) =>
+        Promise.all(
+          keys
+            .filter((key) => key === PAGES_CACHE || key.startsWith("pages-"))
+            .map((key) => caches.delete(key))
+        )
+      )
+    );
+  }
 });

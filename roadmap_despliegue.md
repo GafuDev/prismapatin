@@ -200,11 +200,11 @@ Fecha de auditoría: 2026-12-20 · Commit auditado: `6c987a6` (árbol de trabajo
 | F4 | 4.2 Helper central de revalidación | AUD-005 | [x] |
 | F4 | 4.3 Eliminar estados duplicados / push+refresh | AUD-005 | [x] |
 | F4 | 4.4 Regla de arquitectura + chequeo | AUD-005 | [x] |
-| F5 | 5.1 loading / not-found | AUD-019 | [ ] |
-| F5 | 5.2 Accesibilidad de formularios | AUD-020 | [ ] |
-| F5 | 5.3 Mensajes de error legibles | AUD-026 | [ ] |
-| F5 | 5.4 Service Worker sin HTML privado | AUD-014 | [ ] |
-| F5 | 5.5 Deshacer en borrados (opcional) | AUD-020 | [ ] |
+| F5 | 5.1 loading / not-found | AUD-019 | [x] |
+| F5 | 5.2 Accesibilidad de formularios | AUD-020 | [x] (verificación manual de contraste visual y lector pendiente en navegador) |
+| F5 | 5.3 Mensajes de error legibles | AUD-026 | [x] |
+| F5 | 5.4 Service Worker sin HTML privado | AUD-014 | [x] |
+| F5 | 5.5 Deshacer en borrados (opcional) | AUD-020 | [x] |
 | F6 | 6.1 Higiene del repositorio | AUD-017 | [ ] |
 | F6 | 6.2 E2E en CI | AUD-018 | [ ] |
 | F6 | 6.3 console.log / TODO | AUD-025 | [ ] |

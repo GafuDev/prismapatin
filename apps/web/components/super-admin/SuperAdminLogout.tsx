@@ -3,6 +3,7 @@
 import * as React from "react";
 import { signOut } from "next-auth/react";
 import { confirmAction, toastError } from "../../lib/confirm";
+import { clearPrivateSwCache } from "../../lib/sw-cache";
 
 export function SuperAdminLogout() {
   const handleLogout = async () => {
@@ -14,6 +15,7 @@ export function SuperAdminLogout() {
         cancelButtonText: "Cancelar",
       });
       if (ok) {
+        await clearPrivateSwCache();
         await signOut({ callbackUrl: "/" });
       }
     } catch {

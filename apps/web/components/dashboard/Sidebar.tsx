@@ -5,6 +5,7 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { signOut } from "next-auth/react";
+import { clearPrivateSwCache } from "../../lib/sw-cache";
 import { motion } from "framer-motion";
 import {
   User,
@@ -259,7 +260,10 @@ export default function Sidebar({ role }: { role?: Role }) {
       confirmButtonText: "Sí, salir",
       cancelButtonText: "Cancelar",
     });
-    if (ok) void signOut({ callbackUrl: "/" });
+    if (ok) {
+      await clearPrivateSwCache();
+      void signOut({ callbackUrl: "/" });
+    }
   };
 
   const allowedItems = getVisibleMenuItems(role);
