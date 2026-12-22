@@ -1,13 +1,17 @@
 import type { Page } from "@playwright/test";
 
 export const DEMO_USER = {
-  email: "admin@prisma.com",
-  password: "prisma1234",
-  tenantSlug: "prisma", // El campo que faltaba
+  email: process.env.E2E_ADMIN_EMAIL || "admin@prisma.com",
+  password: process.env.E2E_ADMIN_PASSWORD || process.env.SEED_ADMIN_PASSWORD || "",
+  tenantSlug: process.env.E2E_TENANT_SLUG || "prisma",
 };
 
 export async function performLogin(page: Page) {
-  // Usamos la URL por defecto por ahora para validar
+  if (!DEMO_USER.password) {
+    throw new Error(
+      "Define E2E_ADMIN_PASSWORD o SEED_ADMIN_PASSWORD para ejecutar las pruebas E2E."
+    );
+  }
   await page.goto("/auth/login");
   await page.fill('input[name="email"]', DEMO_USER.email);
   await page.fill('input[name="password"]', DEMO_USER.password);

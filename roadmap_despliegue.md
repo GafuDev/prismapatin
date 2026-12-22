@@ -205,11 +205,11 @@ Fecha de auditoría: 2026-12-20 · Commit auditado: `6c987a6` (árbol de trabajo
 | F5 | 5.3 Mensajes de error legibles | AUD-026 | [x] |
 | F5 | 5.4 Service Worker sin HTML privado | AUD-014 | [x] |
 | F5 | 5.5 Deshacer en borrados (opcional) | AUD-020 | [x] |
-| F6 | 6.1 Higiene del repositorio | AUD-017 | [ ] |
-| F6 | 6.2 E2E en CI | AUD-018 | [ ] |
-| F6 | 6.3 console.log / TODO | AUD-025 | [ ] |
-| F6 | 6.4 Licencia | AUD-029 | [ ] |
-| F6 | 6.5 README definitivo | AUD-017 | [ ] |
+| F6 | 6.1 Higiene del repositorio | AUD-017 | [x] |
+| F6 | 6.2 E2E en CI | AUD-018 | [x] (pendiente ejecución runtime con Docker/BD y CI en GitHub) |
+| F6 | 6.3 console.log / TODO | AUD-025 | [x] |
+| F6 | 6.4 Licencia | AUD-029 | [x] |
+| F6 | 6.5 README definitivo | AUD-017 | [x] |
 | F7 | 7.1 Medición Lighthouse | AUD-028 | [ ] |
 | F7 | 7.2 CSP | AUD-012 | [ ] |
 | F7 | 7.3 Cabeceras duplicadas | AUD-024 | [ ] |
