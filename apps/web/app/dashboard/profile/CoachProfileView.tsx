@@ -4,7 +4,9 @@ import * as React from "react";
 import { useState } from "react";
 import { Save, UserCheck, Phone, BookOpen, Shield } from "lucide-react";
 import AvatarUploader from "../../../components/profile/AvatarUploader";
+/* TODO(v3.x): reactivar cambio de contraseña — ticket A1-password
 import ChangePasswordForm from "./ChangePasswordForm";
+*/
 import { updateMemberAction } from "../../actions/member-profile-actions";
 import { toastSuccess, toastError } from "../../../lib/confirm";
 
@@ -151,8 +153,9 @@ export default function CoachProfileView({ member }: { member: CoachMemberData }
         </div>
       </form>
 
-      {/* Seguridad de la Cuenta */}
+      {/* TODO(v3.x): reactivar cambio de contraseña — ticket A1-password
       <ChangePasswordForm />
+      */}
     </div>
   );
 }
