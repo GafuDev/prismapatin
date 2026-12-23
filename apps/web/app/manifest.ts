@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "Prisma Patín — Gestión Deportiva",
     short_name: "Prisma Patín",
     description: "Gestión y gamificación para clubes de patinaje artístico.",
-    start_url: "/dashboard",
+    start_url: "/",
     scope: "/",
     display: "standalone",
     orientation: "portrait",
