@@ -1,3 +1,5 @@
+#!/usr/bin/env node
+/* global process, console */
 import { execSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 
