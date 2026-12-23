@@ -25,15 +25,28 @@ export async function askFinishConfirmation(): Promise<boolean> {
   return Boolean(res.isConfirmed);
 }
 
-export function SeriesBtn({ done, idx, onToggle }: { done: boolean; idx: number; onToggle: () => void }) {
+export function SeriesBtn({
+  done,
+  isNext,
+  idx,
+  onToggle,
+}: {
+  done: boolean;
+  isNext?: boolean;
+  idx: number;
+  onToggle: () => void;
+}) {
   const activeCls = "bg-green-500 text-white shadow-md scale-105";
+  const nextCls =
+    "bg-white border-2 border-[var(--brand-primary,#F472B6)] text-[var(--brand-primary,#F472B6)] ring-2 ring-[var(--brand-primary,#F472B6)]/25";
   const idleCls = "bg-white border-2 border-slate-200 text-slate-400 hover:border-slate-400";
   return (
     <button
       type="button"
       onClick={onToggle}
-      className={`w-12 h-12 rounded-xl flex items-center justify-center text-xs font-black transition-all ${
-        done ? activeCls : idleCls
+      aria-label={`Serie ${idx + 1}${done ? " completada" : isNext ? " siguiente" : ""}`}
+      className={`w-12 h-12 rounded-xl flex items-center justify-center text-xs font-black transition-all cursor-pointer ${
+        done ? activeCls : isNext ? nextCls : idleCls
       }`}
     >
       {done ? <Check className="w-5 h-5" /> : idx + 1}
