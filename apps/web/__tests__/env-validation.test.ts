@@ -70,7 +70,7 @@ describe("env.ts — validateRuntime (reglas de negocio)", () => {
     const parsed = envSchema.safeParse({
       ...VALID_ENV,
       NODE_ENV: "production",
-      ALLOW_DEGRADED_PROD: true,
+      ALLOW_DEGRADED_PROD: "true",
       UPSTASH_REDIS_REST_URL: undefined,
       UPSTASH_REDIS_REST_TOKEN: undefined,
       ENCRYPTION_KEY: undefined,

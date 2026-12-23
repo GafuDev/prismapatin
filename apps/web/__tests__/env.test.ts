@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { getServerEnv, getAllowedOrigins } from "../app/lib/env";
+import { envSchema } from "../env";
 
 describe("app/lib/env — validación de entorno", () => {
   const saved = { ...process.env };
@@ -37,4 +38,34 @@ describe("app/lib/env — validación de entorno", () => {
       "https://b.example",
     ]);
   });
+});
+
+describe("apps/web/env — ALLOW_DEGRADED_PROD", () => {
+  const schema = envSchema.shape.ALLOW_DEGRADED_PROD;
+
+  it("devuelve false cuando no está definida", () => {
+    const result = schema.safeParse(undefined);
+    expect(result.success).toBe(true);
+    if (result.success) expect(result.data).toBe(false);
+  });
+
+  it('transforma "true" a boolean true', () => {
+    const result = schema.safeParse("true");
+    expect(result.success).toBe(true);
+    if (result.success) expect(result.data).toBe(true);
+  });
+
+  it('transforma "false" a boolean false (evita el bug de z.coerce.boolean)', () => {
+    const result = schema.safeParse("false");
+    expect(result.success).toBe(true);
+    if (result.success) expect(result.data).toBe(false);
+  });
+
+  it.each(["0", "1", "yes", "TRUE", "FALSE", ""])(
+    'rechaza el valor inválido "%s"',
+    (invalidValue) => {
+      const result = schema.safeParse(invalidValue);
+      expect(result.success).toBe(false);
+    }
+  );
 });
