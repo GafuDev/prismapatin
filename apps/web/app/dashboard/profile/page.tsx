@@ -5,7 +5,7 @@
  */
 import * as React from "react";
 import { Suspense } from "react";
-import Link from "next/link";
+//import Link from "next/link";
 import { UserCircle2 } from "lucide-react";
 import { redirect } from "next/navigation";
 import { getServerSession } from "next-auth";
@@ -145,7 +145,7 @@ export default async function ProfilePage() {
         </div>
       </div>
 
-      <div className="text-right">
+      {/*<div className="text-right">
         <Link
           href="/dashboard/settings/security"
           className="text-xs font-bold underline"
@@ -153,7 +153,7 @@ export default async function ProfilePage() {
         >
           Cambiar contraseña →
         </Link>
-      </div>
+      </div>*/}
     </div>
   );
 }
