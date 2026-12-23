@@ -351,4 +351,14 @@ Sobreviven (referencia histórica):
 
 ---
 
+## 📌 Sprint C — Post-producción (backlog pre-lanzamiento)
+
+Ítems diferidos desde `ROADMAP_PRELAUNCH.md` para después del lanzamiento inicial:
+
+- **C1 — Feed badges**: contador de nuevas acciones en el feed (reacciones / comentarios no vistos).
+- **C2 — Counters de nuevas misiones/temporadas**: indicadores numéricos de misiones o temporadas nuevas sin revisar para deportistas.
+- **A3-backlog — Auto check-in / aprobación de asistencia**: exponer UI para `selfCheckInAction` (deportista) y flujo opcional de aprobación/confirmación por `COACH` (actualmente `COACH`/`ADMIN`/`OWNER` crean y editan filas de `Attendance` directamente desde `AttendanceModal`).
+
+---
+
 **Fin del ROADMAP_v2.md**
