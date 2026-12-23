@@ -33,6 +33,7 @@ export default async function EditPostPage({
         excerpt: post.excerpt,
         content: post.content,
         coverColor: post.coverColor,
+        coverImage: post.coverImage,
       }}
     />
   );

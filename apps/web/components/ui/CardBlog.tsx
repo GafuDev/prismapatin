@@ -7,19 +7,30 @@ interface CardBlogProps {
   date: string;
   description: string;
   image: string;
+  imageUrl?: string | null;
   title: string;
   slug?: string;
 }
 
-export default function CardBlog({ date, description, image, title, slug }: CardBlogProps) {
+export default function CardBlog({ date, description, image, imageUrl, title, slug }: CardBlogProps) {
   return (
     <div className="group bg-white rounded-4xl overflow-hidden border border-gray-100 hover:shadow-2xl hover:shadow-black/5 transition-all duration-500 hover:-translate-y-2">
       <div className="relative h-56 w-full overflow-hidden">
-        <div className="absolute inset-0 bg-gray-200 animate-pulse" />
-        {/* Usamos un placeholder con gradiente si no hay imagen */}
-        <div
-          className={`absolute inset-0 bg-linear-to-br ${image} opacity-80 group-hover:scale-110 transition-transform duration-700`}
-        />
+        {imageUrl ? (
+          <img
+            src={imageUrl}
+            alt={title}
+            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+          />
+        ) : (
+          <>
+            <div className="absolute inset-0 bg-gray-200 animate-pulse" />
+            {/* Usamos un placeholder con gradiente si no hay imagen */}
+            <div
+              className={`absolute inset-0 bg-linear-to-br ${image} opacity-80 group-hover:scale-110 transition-transform duration-700`}
+            />
+          </>
+        )}
       </div>
       <div className="p-6 space-y-3">
         <span className="text-xs font-semibold text-primary/80 tracking-wider uppercase">

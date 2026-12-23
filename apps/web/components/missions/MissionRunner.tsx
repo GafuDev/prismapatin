@@ -10,6 +10,8 @@ import { celebrateLevelUp, celebrateBadge } from "../../lib/celebrate";
 import MissionProofModal from "./MissionProofModal";
 import RpeModal from "./RpeModal";
 import { askFinishConfirmation, SeriesBtn, RunnerTimer } from "./runner-helpers";
+import Timer from "../Timer";
+import { computeSetTransition } from "../../lib/series-timer";
 
 export type RunnerExercise = {
   id: string;
@@ -34,16 +36,31 @@ interface Props {
 function ExerciseCard({
   ex,
   completed,
+  activeNextSet,
   onToggle,
 }: {
   ex: RunnerExercise;
   completed: Set<string>;
+  activeNextSet: { exerciseId: string; setIndex: number } | null;
   onToggle: (id: string, idx: number) => void;
 }) {
   const detail = ex.durationSec ? `${ex.durationSec}s` : `${ex.reps ?? 0} reps`;
+  const allDone =
+    ex.sets > 0 &&
+    Array.from({ length: ex.sets }, (_, i) => i).every((i) =>
+      completed.has(`${ex.id}:${i}`)
+    );
+
   return (
     <div className="bg-slate-50 rounded-2xl p-4">
-      <p className="text-sm font-black text-slate-800">{ex.exerciseName}</p>
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-sm font-black text-slate-800">{ex.exerciseName}</p>
+        {allDone && (
+          <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[10px] font-bold uppercase tracking-wider">
+            Ejercicio completado
+          </span>
+        )}
+      </div>
       <p className="text-[10px] text-slate-500 mb-3">
         {ex.sets} series × {detail} · descanso {ex.restSec}s
       </p>
@@ -52,6 +69,7 @@ function ExerciseCard({
           <SeriesBtn
             key={i}
             done={completed.has(`${ex.id}:${i}`)}
+            isNext={activeNextSet?.exerciseId === ex.id && activeNextSet.setIndex === i}
             idx={i}
             onToggle={() => onToggle(ex.id, i)}
           />
@@ -134,6 +152,15 @@ export default function MissionRunner({
   const [rpeModalOpen, setRpeModalOpen] = useState(false);
   const [pendingRpe, setPendingRpe] = useState<number | null>(null);
   const [rpeDecided, setRpeDecided] = useState(false);
+  const [restTimer, setRestTimer] = useState<{
+    seconds: number;
+    label: string;
+    pendingNextSet: { exerciseId: string; setIndex: number } | null;
+  } | null>(null);
+  const [activeNextSet, setActiveNextSet] = useState<{
+    exerciseId: string;
+    setIndex: number;
+  } | null>(null);
 
   const totalExpected = durationMinutes ? durationMinutes * 60 : null;
   const isOvertime = totalExpected !== null && elapsed > totalExpected;
@@ -209,13 +236,38 @@ export default function MissionRunner({
   }
 
   function toggleSeries(exerciseId: string, setIndex: number) {
-    setCompleted((prev) => {
-      const next = new Set(prev);
-      const key = `${exerciseId}:${setIndex}`;
-      if (next.has(key)) next.delete(key);
-      else next.add(key);
-      return next;
-    });
+    const result = computeSetTransition(exercises, completed, exerciseId, setIndex);
+    setCompleted(result.nextCompleted);
+
+    if (!result.markedDone) {
+      setRestTimer(null);
+      setActiveNextSet(null);
+      return;
+    }
+
+    const exName = exercises.find((e) => e.id === exerciseId)?.exerciseName ?? "Serie";
+    if (result.exerciseCompleted) {
+      toastSuccess(`¡${exName} completado!`);
+    }
+
+    if (result.startRestSec && result.startRestSec > 0) {
+      setActiveNextSet(null);
+      setRestTimer({
+        seconds: result.startRestSec,
+        label: result.exerciseCompleted
+          ? "Descanso para el siguiente ejercicio"
+          : `Descanso · ${exName}`,
+        pendingNextSet: result.nextSet,
+      });
+    } else {
+      setRestTimer(null);
+      setActiveNextSet(result.nextSet);
+    }
+  }
+
+  function finishRestCountdown() {
+    setActiveNextSet(restTimer?.pendingNextSet ?? null);
+    setRestTimer(null);
   }
 
   if (countdown !== null) {
@@ -241,9 +293,24 @@ export default function MissionRunner({
 
         <RunnerTimer elapsed={elapsed} totalExpected={totalExpected} isOvertime={isOvertime} />
 
+        {restTimer && (
+          <Timer
+            seconds={restTimer.seconds}
+            label={restTimer.label}
+            onComplete={finishRestCountdown}
+            onSkip={finishRestCountdown}
+          />
+        )}
+
         <div className="flex-1 overflow-y-auto p-4 space-y-3">
           {exercises.map((ex) => (
-            <ExerciseCard key={ex.id} ex={ex} completed={completed} onToggle={toggleSeries} />
+            <ExerciseCard
+              key={ex.id}
+              ex={ex}
+              completed={completed}
+              activeNextSet={activeNextSet}
+              onToggle={toggleSeries}
+            />
           ))}
         </div>
 

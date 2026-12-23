@@ -3,12 +3,15 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@repo/auth";
 import { redirect } from "next/navigation";
 import { canAccessSettings } from "../../../../lib/permissions";
+/* TODO(v3.x): reactivar cambio de contraseña — ticket A1-password
 import ChangePasswordForm from "../../../../components/settings/ChangePasswordForm";
+*/
 import PushNotificationsCard from "../../../../components/settings/PushNotificationsCard";
-import { Shield, Lock, KeyRound } from "lucide-react";
+import { Shield, KeyRound } from "lucide-react";
 
 export const dynamic = "force-dynamic";
 
+/* TODO(v3.x): reactivar cambio de contraseña — ticket A1-password
 function PasswordSection() {
   return (
     <section className="bg-white rounded-3xl border border-slate-100 shadow-sm p-6 space-y-4">
@@ -25,6 +28,7 @@ function PasswordSection() {
     </section>
   );
 }
+*/
 
 function TwoFactorSection() {
   return (
@@ -83,7 +87,9 @@ export default async function SecurityPage() {
   return (
     <div className="space-y-6">
       <PushNotificationsCard />
+      {/* TODO(v3.x): reactivar cambio de contraseña — ticket A1-password
       <PasswordSection />
+      */}
       <TwoFactorSection />
       <SessionsSection email={session.user.email} role={session.user.role} />
     </div>

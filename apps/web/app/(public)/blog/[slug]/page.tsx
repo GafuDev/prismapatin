@@ -33,13 +33,21 @@ export default async function BlogPostPage({
       />
       <section className="max-w-4xl mx-auto px-6 md:px-12 py-16">
         <article className="bg-white rounded-4xl p-8 md:p-12 shadow-xl border border-gray-50 space-y-6">
-          {post.coverColor && (
-            <div
-              className="h-32 rounded-3xl"
-              style={{
-                background: `linear-gradient(135deg, ${post.coverColor} 0%, ${post.coverColor}dd 100%)`,
-              }}
+          {post.coverImage ? (
+            <img
+              src={post.coverImage}
+              alt={post.title}
+              className="w-full max-h-80 object-cover rounded-3xl"
             />
+          ) : (
+            post.coverColor && (
+              <div
+                className="h-32 rounded-3xl"
+                style={{
+                  background: `linear-gradient(135deg, ${post.coverColor} 0%, ${post.coverColor}dd 100%)`,
+                }}
+              />
+            )
           )}
           {post.excerpt && (
             <p className="text-lg font-semibold text-slate-700 leading-relaxed border-l-4 border-primary pl-4">

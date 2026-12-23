@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { useTransition } from "react";
+import { useState, useEffect, useTransition } from "react";
 import { EyeOff, Award } from "lucide-react";
 import { toggleReactionAction } from "../../app/actions/feed-actions";
 import { hidePostAction } from "../../app/actions/moderation-actions";
@@ -70,29 +70,33 @@ function FeedBubbleHeader({ post }: { post: FeedBubblePost }) {
 }
 
 function ReactionButtons({
-  post,
+  reactions,
   currentMemberId,
   isPending,
   onReaction,
 }: {
-  post: FeedBubblePost;
+  reactions: Array<{ type: string; memberId: string }>;
   currentMemberId: string | null;
   isPending: boolean;
   onReaction: (type: string) => void;
 }) {
+  const myReaction = currentMemberId
+    ? reactions.find((r) => r.memberId === currentMemberId)?.type ?? null
+    : null;
+
   return (
     <div className="flex items-center gap-1.5 flex-wrap">
       {(["APPLAUSE", "HEART", "FIRE"] as const).map((type) => {
-        const active = post.reactions.some(
-          (r) => r.type === type && r.memberId === currentMemberId
-        );
-        const count = post.reactions.filter((r) => r.type === type).length;
+        const active = myReaction === type;
+        const count = reactions.filter((r) => r.type === type).length;
         const disabled = isPending || !currentMemberId;
         const title = !currentMemberId
           ? "Solo patinadoras pueden reaccionar"
           : active
-            ? "Ya reaccionaste"
-            : `Reaccionar con ${type}`;
+            ? "Quitar reacción"
+            : myReaction
+              ? `Cambiar reacción a ${type}`
+              : `Reaccionar con ${type}`;
 
         return (
           <button
@@ -105,7 +109,7 @@ function ReactionButtons({
             title={title}
             className={`flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold transition active:scale-95 disabled:opacity-50 min-h-[36px] ${
               active
-                ? "bg-[var(--brand-primary,#F472B6)]/20 text-[var(--brand-primary,#F472B6)] font-bold border border-[var(--brand-primary,#F472B6)]/30"
+                ? "bg-[var(--brand-primary,#F472B6)]/20 text-[var(--brand-primary,#F472B6)] font-bold border border-[var(--brand-primary,#F472B6)]/40 ring-1 ring-[var(--brand-primary,#F472B6)]/25"
                 : "bg-slate-100/80 text-slate-600 hover:bg-slate-200/80 border border-transparent"
             }`}
           >
@@ -118,6 +122,17 @@ function ReactionButtons({
   );
 }
 
+function applyOptimisticReaction(
+  reactions: Array<{ type: string; memberId: string }>,
+  memberId: string,
+  type: string
+): Array<{ type: string; memberId: string }> {
+  const existing = reactions.find((r) => r.memberId === memberId);
+  const withoutMine = reactions.filter((r) => r.memberId !== memberId);
+  if (existing?.type === type) return withoutMine;
+  return [...withoutMine, { memberId, type }];
+}
+
 export function FeedBubble({
   post,
   isOwn,
@@ -126,12 +141,23 @@ export function FeedBubble({
   onRefresh,
 }: FeedBubbleProps) {
   const [isPending, startTransition] = useTransition();
+  const [reactions, setReactions] = useState(post.reactions);
   const alignment = getBubbleAlignment(isOwn);
+
+  useEffect(() => {
+    setReactions(post.reactions);
+  }, [post.reactions]);
 
   const handleReaction = (type: string) => {
     if (!currentMemberId) return;
+    const prev = reactions;
+    setReactions((curr) => applyOptimisticReaction(curr, currentMemberId, type));
     startTransition(async () => {
-      await toggleReactionAction(post.id, type);
+      const res = await toggleReactionAction(post.id, type);
+      if (!res?.success) {
+        setReactions(prev);
+        return;
+      }
       onRefresh();
     });
   };
@@ -174,7 +200,7 @@ export function FeedBubble({
         </div>
         <div className="flex items-center justify-between gap-2 pt-2 mt-1 border-t border-slate-100/60">
           <ReactionButtons
-            post={post}
+            reactions={reactions}
             currentMemberId={currentMemberId}
             isPending={isPending}
             onReaction={handleReaction}

@@ -4,7 +4,7 @@ import { authOptions } from "@repo/auth";
 import crypto from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { isPublicClubLogoUpload } from "../../../lib/auth-guard";
+import { isPublicClubLogoUpload, isPublicPostCoverUpload } from "../../../lib/auth-guard";
 
 function resolveUploadsDir(): string {
     return (
@@ -39,8 +39,10 @@ export async function GET(
             return NextResponse.json({ error: "unsupported_type" }, { status: 415 });
         }
 
-        const isPublicLogo = isPublicClubLogoUpload(`/uploads/${rel}`);
-        if (!isPublicLogo) {
+        const isPublicUpload =
+            isPublicClubLogoUpload(`/uploads/${rel}`) ||
+            isPublicPostCoverUpload(`/uploads/${rel}`);
+        if (!isPublicUpload) {
             const session = await getServerSession(authOptions);
             if (!session?.user?.tenantId) {
                 return NextResponse.json({ error: "unauthorized" }, { status: 401 });
@@ -63,7 +65,7 @@ export async function GET(
         const file = await fs.readFile(filePath);
         const hash = crypto.createHash("sha256").update(file).digest("hex").slice(0, 16);
         const etag = `"${hash}"`;
-        const cacheControl = isPublicLogo
+        const cacheControl = isPublicUpload
             ? "public, max-age=0, must-revalidate"
             : "private, max-age=0, must-revalidate";
 
