@@ -30,6 +30,7 @@ Commit actual: `d370da3` → validación Docker local `healthy` | Fecha: `2026-1
 - F8.1 persistencia `uploads`: avatar `image/webp` (`546` B, `sha256` idéntico) accesible `200` tras `--force-recreate web` (`401` sin sesión)
 - F7.1 Lighthouse móvil (`docs/perf/`): `/` (Perf 100, LCP 1.02s, CLS 0), `/auth/login` (100, 0.73s, 0), `/dashboard` (100, 1.06s, 0), `/dashboard/members` (100, 0.92s, 0)
 - 7.2/7.3 Caddy local (`:8080`): cabeceras únicas (`HSTS`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, `nosniff`) y CSP sin `localhost` ni `'unsafe-eval'`
+- A3 asistencia (verificado sin flujo de aprobación separado): el coach/admin/owner crea y edita filas directamente (`COACH`/`ADMIN`/`OWNER`) en `apps/web/components/links/AttendanceModal.tsx:64-73` → `apps/web/app/actions/attendance-actions.ts:29-84`; métricas en `apps/web/app/dashboard/attendance/page.tsx:14-162` (`selfCheckInAction` en `:86` sin UI conectada)
 
 ## Cómo continuar
 - **Staging / VPS:** `Vamos a desplegar en staging/producción siguiendo docs/ESTADO_FASES.md: guíame paso a paso con setup-prod.sh (8.5), DNS/TLS (8.6), restore drill (8.3) y los checklists de F9.`
