@@ -167,7 +167,8 @@ jobs:
             if [ -n "$PREVIOUS_CONTAINER" ]; then
               PREVIOUS_IMAGE=$(docker inspect --format='{{.Config.Image}}' "$PREVIOUS_CONTAINER" 2>/dev/null || true)
               if [ -n "$PREVIOUS_IMAGE" ]; then
-                ROLLBACK_TAG="${PREVIOUS_IMAGE}:rollback-$(date +%s)"
+                BASE_IMAGE="${PREVIOUS_IMAGE%:*}"
+                ROLLBACK_TAG="${BASE_IMAGE}:rollback-$(date +%s)"
                 docker tag "$PREVIOUS_IMAGE" "$ROLLBACK_TAG"
                 echo "  → Imagen anterior guardada: $ROLLBACK_TAG"
               fi
