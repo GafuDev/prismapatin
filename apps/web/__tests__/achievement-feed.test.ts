@@ -22,9 +22,10 @@ vi.mock("@repo/db", () => ({
     member: { findUnique: vi.fn(), findFirst: vi.fn() },
     tenant: { findFirst: vi.fn() },
     achievementPost: { create: vi.fn(), findMany: vi.fn(), findFirst: vi.fn() },
-    reaction: { findUnique: vi.fn(), create: vi.fn(), delete: vi.fn() }
+    reaction: { findUnique: vi.fn(), create: vi.fn(), update: vi.fn(), delete: vi.fn() }
   }
 }));
+vi.mock("../lib/push", () => ({ sendPushToMember: vi.fn().mockResolvedValue({ sent: 0, failed: 0 }) }));
 
 vi.mock("next-auth", () => ({
   getServerSession: vi.fn().mockResolvedValue({
@@ -101,8 +102,8 @@ describe("Fase 7 — Muro de Logros v2.0", () => {
     expect(added.data?.toggled).toBe(true);
     expect(prisma.reaction.create).toHaveBeenCalled();
 
-    // Remover reacción existente
-    vi.mocked(prisma.reaction.findUnique).mockResolvedValue({ id: "rx-1" } as never);
+    // Remover reacción existente del mismo tipo
+    vi.mocked(prisma.reaction.findUnique).mockResolvedValue({ id: "rx-1", type: "HEART" } as never);
     const removed = await toggleReactionAction("p-1", "HEART");
     expect(removed.success).toBe(true);
     expect(removed.data?.toggled).toBe(false);

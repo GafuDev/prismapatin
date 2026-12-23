@@ -14,8 +14,14 @@ import { authOptions } from "@repo/auth";
 import { revalidateFeed } from "../../lib/revalidate";
 import { rateLimit } from "../../lib/rate-limit";
 import { withActionLogging } from "../../lib/action-logger";
+import { sendPushToMember } from "../../lib/push";
 
 const ALLOWED_REACTIONS = new Set(["APPLAUSE", "HEART", "FIRE"]);
+const REACTION_EMOJIS: Record<string, string> = {
+  APPLAUSE: "👏",
+  HEART: "❤️",
+  FIRE: "🔥",
+};
 
 /**
  * Consulta las publicaciones del muro de logros correspondientes al tenant autenticado.
@@ -104,19 +110,45 @@ export const toggleReactionAction = withActionLogging(
       }
 
       const existing = await prisma.reaction.findUnique({
-        where: { postId_memberId_type: { postId, memberId: member.id, type: normalizedType } }
+        where: { postId_memberId: { postId, memberId: member.id } }
       });
 
-      if (existing) {
+      let toggled = false;
+      let action: "created" | "removed" | "replaced" = "created";
+      let resultingType: string | null = normalizedType;
+
+      if (existing && existing.type === normalizedType) {
         await prisma.reaction.delete({ where: { id: existing.id } });
+        toggled = false;
+        action = "removed";
+        resultingType = null;
+      } else if (existing) {
+        await prisma.reaction.update({
+          where: { id: existing.id },
+          data: { type: normalizedType },
+        });
+        toggled = true;
+        action = "replaced";
       } else {
         await prisma.reaction.create({
-          data: { postId, memberId: member.id, type: normalizedType }
+          data: { postId, memberId: member.id, type: normalizedType },
         });
+        toggled = true;
+        action = "created";
+        if (post.memberId !== member.id) {
+          const emoji = REACTION_EMOJIS[normalizedType] ?? "👏";
+          const actorName = `${member.firstName} ${member.lastName}`.trim();
+          void sendPushToMember(post.memberId, {
+            title: "Nueva reacción en tu logro",
+            body: `${actorName} reaccionó ${emoji} a "${post.title}"`,
+            url: "/dashboard/feed",
+            tag: `reaction-${post.id}`,
+          }).catch(() => {});
+        }
       }
 
       revalidateFeed();
-      return { success: true, error: null, data: { toggled: !existing } };
+      return { success: true, error: null, data: { toggled, action, type: resultingType } };
     } catch (error) {
       logger.error("[toggleReactionAction] Error", { error });
       return { success: false, error: "INTERNAL_SERVER_ERROR", data: null };

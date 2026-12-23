@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { useTransition } from "react";
+import { useState, useEffect, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { EyeOff } from "lucide-react";
 import { toggleReactionAction } from "../../app/actions/feed-actions";
@@ -47,6 +47,11 @@ const REACTION_ICONS: Record<string, string> = {
 export default function FeedCard({ post, currentMemberId, canModerate }: FeedCardProps) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
+  const [reactions, setReactions] = useState(post.reactions);
+
+  useEffect(() => {
+    setReactions(post.reactions);
+  }, [post.reactions]);
 
   const handleHide = async () => {
     const reason = await confirmWithInput({
@@ -64,17 +69,31 @@ export default function FeedCard({ post, currentMemberId, canModerate }: FeedCar
 
   const handleReaction = (type: string) => {
     if (!currentMemberId) return;
+    const prev = reactions;
+    setReactions((curr) => {
+      const existing = curr.find((r) => r.memberId === currentMemberId);
+      const withoutMine = curr.filter((r) => r.memberId !== currentMemberId);
+      if (existing?.type === type) return withoutMine;
+      return [...withoutMine, { id: "optimistic", memberId: currentMemberId, type }];
+    });
     startTransition(async () => {
-      await toggleReactionAction(post.id, type);
+      const res = await toggleReactionAction(post.id, type);
+      if (!res?.success) {
+        setReactions(prev);
+        return;
+      }
       router.refresh();
     });
   };
 
-  const getCount = (type: string) =>
-    post.reactions.filter((r) => r.type === type).length;
+  const myReaction = currentMemberId
+    ? reactions.find((r) => r.memberId === currentMemberId)?.type ?? null
+    : null;
 
-  const hasReacted = (type: string) =>
-    post.reactions.some((r) => r.type === type && r.memberId === currentMemberId);
+  const getCount = (type: string) =>
+    reactions.filter((r) => r.type === type).length;
+
+  const hasReacted = (type: string) => myReaction === type;
 
   return (
     <article className="p-6 bg-white rounded-3xl border border-pink-50 shadow-sm hover:shadow-md transition-all space-y-4">
@@ -121,8 +140,10 @@ export default function FeedCard({ post, currentMemberId, canModerate }: FeedCar
           const tooltip = !currentMemberId
             ? "Solo deportistas pueden reaccionar"
             : active
-              ? "Tú ya reaccionaste"
-              : `Reaccionar con ${type}`;
+              ? "Quitar reacción"
+              : myReaction
+                ? `Cambiar reacción a ${type}`
+                : `Reaccionar con ${type}`;
 
           return (
             <button
