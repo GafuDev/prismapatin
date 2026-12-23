@@ -134,7 +134,7 @@ jobs:
           SEED_ADMIN_PASSWORD="$E2E_PW" npx tsx packages/db/scripts/seed-admin.ts
           npm run build
           npx playwright install --with-deps chromium
-          E2E_ADMIN_PASSWORD="$E2E_PW" npm run test:e2e
+          ALLOW_DEGRADED_PROD=true E2E_ADMIN_PASSWORD="$E2E_PW" npm run test:e2e
       - if: failure()
         uses: actions/upload-artifact@v5
         with:
