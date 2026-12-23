@@ -1,15 +1,16 @@
 "use client";
 
 import * as React from "react";
-import { useState, useTransition } from "react";
+import { useState, useRef, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Save, ArrowLeft } from "lucide-react";
+import { Save, ArrowLeft, ImagePlus, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { createPostAction, updatePostAction } from "../../app/actions/blog-actions";
 import { toastSuccess, toastError } from "../../lib/confirm";
 
 const COVER_COLORS = ["#F472B6", "#A78BFA", "#FBBF24", "#0EA5E9", "#10B981", "#EF4444"] as const;
 const DEFAULT_COVER_COLOR = "#F472B6";
+const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 
 export interface BlogEditorProps {
   initial?: {
@@ -18,6 +19,7 @@ export interface BlogEditorProps {
     excerpt: string | null;
     content: string;
     coverColor: string | null;
+    coverImage?: string | null;
   };
 }
 
@@ -146,6 +148,71 @@ function EditorActions({
   );
 }
 
+function CoverImageField({
+  previewUrl,
+  isUploading,
+  onSelectFile,
+  onRemove,
+}: {
+  previewUrl: string | null;
+  isUploading: boolean;
+  onSelectFile: (file: File) => void;
+  onRemove: () => void;
+}) {
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  return (
+    <div className="space-y-2">
+      <label htmlFor="blog-cover-upload" className="text-xs font-bold text-slate-600 block">
+        Imagen de portada (opcional, máx. 5 MB)
+      </label>
+      <input
+        ref={inputRef}
+        id="blog-cover-upload"
+        type="file"
+        accept="image/*"
+        className="hidden"
+        onChange={(e) => {
+          const file = e.target.files?.[0];
+          e.target.value = "";
+          if (file) onSelectFile(file);
+        }}
+      />
+      <div className="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          disabled={isUploading}
+          onClick={() => inputRef.current?.click()}
+          className="flex items-center gap-2 px-4 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-50 disabled:opacity-50 cursor-pointer"
+        >
+          <ImagePlus className="w-4 h-4" />
+          {isUploading ? "Subiendo…" : "Subir imagen"}
+        </button>
+        {previewUrl && (
+          <button
+            type="button"
+            disabled={isUploading}
+            onClick={onRemove}
+            className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold text-rose-600 hover:bg-rose-50 disabled:opacity-50 cursor-pointer"
+          >
+            <Trash2 className="w-3.5 h-3.5" />
+            Quitar imagen
+          </button>
+        )}
+      </div>
+      {previewUrl && (
+        <div className="rounded-2xl overflow-hidden border border-slate-200 max-h-56 bg-slate-50">
+          <img
+            src={previewUrl}
+            alt="Vista previa de portada"
+            className="w-full h-48 object-cover"
+          />
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function BlogEditor({ initial }: BlogEditorProps) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
@@ -153,6 +220,80 @@ export default function BlogEditor({ initial }: BlogEditorProps) {
   const [excerpt, setExcerpt] = useState(initial?.excerpt ?? "");
   const [content, setContent] = useState(initial?.content ?? "");
   const [coverColor, setCoverColor] = useState<string>(initial?.coverColor ?? DEFAULT_COVER_COLOR);
+  const [coverImage, setCoverImage] = useState<string | null>(initial?.coverImage ?? null);
+  const [pendingFile, setPendingFile] = useState<File | null>(null);
+  const [localPreview, setLocalPreview] = useState<string | null>(null);
+  const [isUploading, setIsUploading] = useState(false);
+
+  const previewUrl = localPreview ?? coverImage;
+
+  async function uploadCoverToPost(postId: string, file: File): Promise<string | null> {
+    const fd = new FormData();
+    fd.append("file", file);
+    const res = await fetch(`/api/posts/${postId}/image`, { method: "POST", body: fd });
+    const data = await res.json().catch(() => null);
+    if (!res.ok || !data?.coverImage) {
+      throw new Error(data?.error ?? "upload_failed");
+    }
+    return data.coverImage as string;
+  }
+
+  const handleSelectImage = async (file: File) => {
+    if (!file.type.startsWith("image/")) {
+      void toastError("Solo se permiten archivos de imagen.");
+      return;
+    }
+    if (file.size > MAX_IMAGE_BYTES) {
+      void toastError("La imagen supera el máximo de 5 MB.");
+      return;
+    }
+
+    if (initial?.id) {
+      setIsUploading(true);
+      try {
+        const uploadedUrl = await uploadCoverToPost(initial.id, file);
+        setCoverImage(uploadedUrl);
+        if (localPreview) URL.revokeObjectURL(localPreview);
+        setLocalPreview(null);
+        setPendingFile(null);
+        toastSuccess("Imagen de portada subida");
+        router.refresh();
+      } catch {
+        void toastError("No se pudo subir la imagen.");
+      } finally {
+        setIsUploading(false);
+      }
+      return;
+    }
+
+    if (localPreview) URL.revokeObjectURL(localPreview);
+    setPendingFile(file);
+    setLocalPreview(URL.createObjectURL(file));
+  };
+
+  const handleRemoveImage = async () => {
+    if (localPreview) {
+      URL.revokeObjectURL(localPreview);
+      setLocalPreview(null);
+      setPendingFile(null);
+    }
+    if (initial?.id && coverImage) {
+      setIsUploading(true);
+      try {
+        const res = await fetch(`/api/posts/${initial.id}/image`, { method: "DELETE" });
+        if (!res.ok) throw new Error("delete_failed");
+        setCoverImage(null);
+        toastSuccess("Imagen de portada eliminada");
+        router.refresh();
+      } catch {
+        void toastError("No se pudo eliminar la imagen.");
+      } finally {
+        setIsUploading(false);
+      }
+    } else {
+      setCoverImage(null);
+    }
+  };
 
   const handleSubmit = () => {
     if (title.length < 3) return void toastError("El título debe tener al menos 3 caracteres");
@@ -164,6 +305,13 @@ export default function BlogEditor({ initial }: BlogEditorProps) {
         ? await updatePostAction(initial.id, input)
         : await createPostAction(input);
       if (res.success) {
+        if (!initial && pendingFile && "postId" in res && res.postId) {
+          try {
+            await uploadCoverToPost(String(res.postId), pendingFile);
+          } catch {
+            void toastError("Post creado, pero falló la subida de imagen.");
+          }
+        }
         toastSuccess(initial ? "Post actualizado" : "Post creado");
         router.push("/dashboard/blog");
       } else {
@@ -182,9 +330,15 @@ export default function BlogEditor({ initial }: BlogEditorProps) {
       </div>
       <div className="bg-white rounded-3xl border border-slate-100 shadow-sm p-6 space-y-4">
         <TitleAndExcerptInputs title={title} setTitle={setTitle} excerpt={excerpt} setExcerpt={setExcerpt} />
+        <CoverImageField
+          previewUrl={previewUrl}
+          isUploading={isUploading}
+          onSelectFile={handleSelectImage}
+          onRemove={handleRemoveImage}
+        />
         <ColorPicker selected={coverColor} onSelect={setCoverColor} />
         <ContentTextarea content={content} setContent={setContent} />
-        <EditorActions isPending={isPending} isEdit={Boolean(initial)} onSubmit={handleSubmit} />
+        <EditorActions isPending={isPending || isUploading} isEdit={Boolean(initial)} onSubmit={handleSubmit} />
       </div>
     </div>
   );

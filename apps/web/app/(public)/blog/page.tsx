@@ -17,6 +17,7 @@ export default async function BlogPage() {
           slug: true,
           excerpt: true,
           coverColor: true,
+          coverImage: true,
           publishedAt: true,
           createdAt: true,
           author: { select: { name: true } },
@@ -32,6 +33,7 @@ export default async function BlogPage() {
           slug: true,
           excerpt: true,
           coverColor: true,
+          coverImage: true,
           publishedAt: true,
           createdAt: true,
           author: { select: { name: true } },
@@ -68,6 +70,7 @@ export default async function BlogPage() {
                 title={post.title}
                 description={post.excerpt ?? "Noticias del club de patinaje."}
                 image="from-pink-400 to-rose-500"
+                imageUrl={post.coverImage}
               />
             ))}
           </div>

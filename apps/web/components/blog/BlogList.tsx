@@ -17,10 +17,14 @@ export interface BlogPostItem {
   publishedAt: string | null;
   createdAt: string;
   coverColor: string | null;
+  coverImage?: string | null;
   author: { name: string };
 }
 
-function PostCover({ color }: { color: string | null }) {
+function PostCover({ color, image, title }: { color: string | null; image?: string | null; title: string }) {
+  if (image) {
+    return <img src={image} alt={title} className="w-full h-32 object-cover" />;
+  }
   const bg = color
     ? `linear-gradient(135deg, ${color} 0%, ${color}dd 100%)`
     : `linear-gradient(135deg, var(--brand-primary) 0%, var(--brand-secondary) 100%)`;
@@ -107,7 +111,7 @@ function PostCard({
 }) {
   return (
     <article className="bg-white rounded-3xl border border-slate-100 shadow-sm overflow-hidden hover:shadow-md transition-shadow flex flex-col">
-      <PostCover color={post.coverColor} />
+      <PostCover color={post.coverColor} image={post.coverImage} title={post.title} />
       <div className="p-5 flex-1 flex flex-col gap-2">
         <div className="flex items-center gap-2">
           <PostStatusBadge published={post.published} />

@@ -27,16 +27,22 @@ const PROTECTED_PREFIXES = [
 
 const PUBLIC_CLUB_LOGO_REGEX =
   /^\/uploads\/avatars\/[a-zA-Z0-9_-]+\/logo-club(?:-[a-zA-Z0-9_-]+)?\.webp$/i;
+const PUBLIC_POST_COVER_REGEX =
+  /^\/uploads\/posts\/[a-zA-Z0-9_-]+\/[a-zA-Z0-9_-]+\.webp$/i;
 
 export function isPublicClubLogoUpload(pathname: string): boolean {
   return PUBLIC_CLUB_LOGO_REGEX.test(pathname);
+}
+
+export function isPublicPostCoverUpload(pathname: string): boolean {
+  return PUBLIC_POST_COVER_REGEX.test(pathname);
 }
 
 /**
  * Verifica si el path requiere autenticación.
  */
 export function isProtectedPath(pathname: string): boolean {
-  if (isPublicClubLogoUpload(pathname)) return false;
+  if (isPublicClubLogoUpload(pathname) || isPublicPostCoverUpload(pathname)) return false;
   return PROTECTED_PREFIXES.some((prefix) => pathname.startsWith(prefix));
 }
 

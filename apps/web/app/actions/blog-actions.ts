@@ -7,6 +7,7 @@ import type { Session } from "next-auth";
 import { authOptions } from "@repo/auth";
 import { revalidateBlog } from "../../lib/revalidate";
 import { withActionLogging } from "../../lib/action-logger";
+import { deletePostCover } from "../../lib/avatar-storage";
 
 // Schema de validacion para articulos del blog (sin export)
 const postInputSchema = z.object({
@@ -152,6 +153,7 @@ export async function deletePostAction(postId: string) {
     });
     if (!existing) return { success: false, error: "NOT_FOUND" };
 
+    await deletePostCover(session.user.tenantId, postId);
     await prisma.post.delete({ where: { id: postId } });
     revalidateBlog(existing.slug);
     return { success: true };

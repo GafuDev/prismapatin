@@ -68,6 +68,7 @@ export default async function BlogDashboardPage() {
       publishedAt: true,
       createdAt: true,
       coverColor: true,
+      coverImage: true,
       author: { select: { name: true } },
     },
   });
